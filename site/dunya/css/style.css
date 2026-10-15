@@ -220,7 +220,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #rite b{color:var(--accent)}
 #riteSeg{display:flex;gap:3px}#riteSeg i{width:16px;height:8px;border-radius:4px;background:rgba(242,232,214,.18)}#riteSeg i.on{background:var(--teal)}
 #rite small{color:var(--muted);font-size:13px}
-#acts{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(22px + var(--sab));display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 460px)}
+#acts{position:fixed;z-index:3;left:calc(var(--sal) + 270px);right:calc(var(--sar) + 100px);bottom:calc(22px + var(--sab));display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:none}
+#acts button{pointer-events:auto}
 #acts button{border:1px solid var(--line);background:var(--panel-solid);color:var(--ink);font-weight:700;font-size:16px;padding:12px 18px;border-radius:14px;min-height:54px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #acts button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:18px}
 #acts button kbd{font:600 12px var(--f-body);border:1px solid currentColor;border-radius:4px;padding:0 4px;margin-left:8px;opacity:.7}
@@ -233,7 +234,15 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #hlist li p{margin:0;font-size:13.5px;line-height:1.45}
 #hlist li .gbtn{min-height:36px;padding:6px 12px;font-size:14px}
 body.nolabels .lbl{display:none}
-@media (max-width:820px){#acts{max-width:calc(100vw - 32px);bottom:calc(150px + var(--sab))}}
-@media (max-height:500px){#acts{bottom:calc(10px + var(--sab));max-width:calc(100vw - 330px)}#acts button{min-height:44px;padding:8px 12px;font-size:14px}#placesBtn{top:calc(8px + var(--sat))}#places,#hajj{top:calc(8px + var(--sat))}}
+/* dar ekran (telefon dikey): göstergeler haritanın altında, ibadet düğmeleri çubuğun üstünde; hiçbiri üst üste binmez */
+@media (max-width:820px){
+  #hud{top:calc(214px + var(--sat));bottom:auto;max-width:calc(100vw - 24px)}
+  #alt{display:none}
+  #here{font-size:14px}#rite{font-size:14px;padding:5px 12px}#riteSeg i{width:12px}
+  #toast{top:calc(300px + var(--sat))}
+  #acts{left:12px;right:12px;bottom:calc(158px + var(--sab));gap:8px}
+  #acts button{font-size:15px;padding:10px 14px;min-height:46px}#acts button.p{font-size:16px}#acts kbd{display:none}
+}
+@media (max-height:500px){#acts{bottom:calc(10px + var(--sab));left:calc(var(--sal) + 230px);right:calc(var(--sar) + 90px)}#acts button{min-height:44px;padding:8px 12px;font-size:14px}#placesBtn{top:calc(8px + var(--sat))}#places,#hajj{top:calc(8px + var(--sat))}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

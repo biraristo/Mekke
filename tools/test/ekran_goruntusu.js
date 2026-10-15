@@ -31,6 +31,7 @@ const GORUNUMLER = [
   { ad: '7-tavaf-arayuz', x: 12, z: 12, alt: 1.65, yaw: 0.8, pitch: -0.05, saat: 2, cam: 4, ui: true,
     pre: "T.setVIEW(0);T.actionsHere().find(a=>a.t.includes('Tavafa')).f()", post: "T.flyDone();T.RITE.cnt=3;T.RITE.acc=3*6.2832+0.3;T.showRite();T.renderActs()" },
   { ad: '8-hira-magarasi', cave: 'hira', alt: 1.65, pitch: 0.02, saat: 2, cam: 4 },
+  { ad: '0-telefon-zemzem', x: 25, z: 9.5, alt: 1.65, yaw: 0.35, pitch: -0.08, saat: 1, cam: 3.2, ui: true, pre: 'T.setVIEW(0)' },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
@@ -58,7 +59,8 @@ function sunucu() {
     executablePath: process.env.CHROMIUM || undefined,
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
-  const sayfa = await tarayici.newPage({ viewport: { width: 1280, height: 720 } });
+  const tel = process.argv.includes('--telefon');   // telefon dikey: 390 × 844, dokunmatik
+  const sayfa = await tarayici.newPage(tel ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 720 } });
   sayfa.on('pageerror', e => console.error('SAYFA HATASI:', e.message));
   sayfa.on('console', m => { if (m.type() === 'error') console.error('KONSOL:', m.text()); });
   await sayfa.route('**/*', rota => {

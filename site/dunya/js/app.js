@@ -1124,9 +1124,9 @@ function actionsHere(){
   if(RITE.mode==='say'){A(RITE.auto?'Kendim yürüyeyim':'Otomatik yürü',()=>{RITE.auto=!RITE.auto;walkTo=null});A("Sa'yi bırak",()=>endRite("Sa'y bırakıldı."));return L}
   if(RITE.mode==='vakfe'){A('Vakfeyi bitir',()=>endRite('Vakfe bitirildi.'));return L}
   if(RITE.mode==='cave'){A('Mağaradan çık',exitCave);return L}
-  if(r>6.5&&r<42)A('Tavafa başla',startTawaf);
   if(Math.hypot(x-MAKAM.x,z-MAKAM.z)<8)A('İki rekât namaz kıl',()=>{faceTo(0,0);fadeMsg("Makâm-ı İbrâhim'in arkasında, Kâbe'ye dönülerek iki rekât namaz kılınır.",4200)});
   if(Math.hypot(x-ZEM[0],z-ZEM[1])<6.5)A(RITE.water?'Zemzem iç':'Kuyudan su çek',RITE.water?drinkZemzem:drawZemzem);
+  if(r>6.5&&r<42)A('Tavafa başla',startTawaf);   // yakındaki özel yerin (Zemzem, Makâm) düğmesi önde
   if(Math.hypot(x-SAFA[0],z-SAFA[1])<24)A("Sa'ye başla",startSay);
   if(Math.hypot(x-MERVE[0],z-MERVE[1])<24)A(AV.woman?'Saçının ucundan kes':'Saçını kısalt',cutHair);
   const nc=nearestCem();if(nc.d<28)A('Taş at · '+nc.c.name.replace(/ \(.*\)/,''),()=>throwAt(nc.c),'tas');
@@ -1383,22 +1383,24 @@ function tick(now){
     sun.position.set(cx+sunDir.x*d,cy+sunDir.y*d,cz+sunDir.z*d);sun.target.position.set(cx,cy,cz);
     camera.updateMatrixWorld();const sv=V_SUN.copy(sunDir).transformDirection(camera.matrixWorldInverse);FOG_SUNV.x=sv.x;FOG_SUNV.y=sv.y;FOG_SUNV.z=sv.z }
   const bob=Math.sin(now/600);
-  for(const p of P){const d=Math.hypot(p.x-player.x,p.z-player.z,p.gy-player.y);const s=clamp(d/70,1,90);p.mesh.scale.setScalar(s);p.mesh.position.y=p.gy+s*0.9+bob*0.35*s;p.mesh.rotation.y=now/1400}
+  // yer işaretleri: yakındayken gizlenir (ekranı kaplamasın)
+  for(const p of P){const d=Math.hypot(p.x-player.x,p.z-player.z,p.gy-player.y);const s=clamp(d/70,1,90);p.mesh.scale.setScalar(s);p.mesh.position.y=p.gy+s*0.9+bob*0.35*s;p.mesh.rotation.y=now/1400;p.mesh.visible=air||d>45}
   renderer.render(scene,camera);
 
   const W=innerWidth,Hh=innerHeight;nearP=null;let nd=1e9;
-  for(const p of P){
-    const dist=Math.hypot(p.x-player.x,p.z-player.z);
-    const max=air?1e9:(p.summit||!p.city?30000:2200);
+  for(const p of P){p._d=Math.hypot(p.x-player.x,p.z-player.z);const r=p.summit?60:(p.city?24:150);if(!air&&p._d<r&&p._d<nd){nd=p._d;nearP=p}}
+  // yer adları: yakından uzağa yerleşir, üst üste binen uzaktaki ad gizlenir; bulunduğunuz yerin adı üstte zaten yazılı
+  const placed=[],topSafe=W<821?310:190,botSafe=Hh-(W<821?230:150);
+  for(const p of [...P].sort((a,b)=>a._d-b._d)){
+    const dist=p._d,max=air?1e9:(p.summit||!p.city?30000:2200);
     v3.set(p.x,p.mesh.position.y+p.mesh.scale.x*1.2,p.z).project(camera);
-    const vis=started&&v3.z<1&&dist<max&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;
-    if(!vis){if(!p.el.hidden)p.el.hidden=true}
-    else{if(p.el.hidden)p.el.hidden=false;const far=dist>250;p.el.classList.toggle('far',far);
-      const txt=far?`${p.name} <small>${fmtKm(dist)}</small>`:p.name;if(p.el._t!==txt){p.el.innerHTML=txt;p.el._t=txt}
-      p.el.style.transform=`translate(${(v3.x+1)/2*W}px,${(1-v3.y)/2*Hh}px) translate(-50%,-110%)`}
-    const r=p.summit?60:(p.city?24:150);
-    if(!air&&dist<r&&dist<nd){nd=dist;nearP=p}
-  }
+    const sx=(v3.x+1)/2*W,sy=(1-v3.y)/2*Hh,far=dist>250,w=(p.name.length+(far?6:0))*7.6+34,h=30;
+    let vis=showLabels&&started&&p!==nearP&&v3.z<1&&dist<max&&Math.abs(v3.x)<1.1&&sy>topSafe&&sy<botSafe;
+    if(vis)for(const q of placed)if(Math.abs(q[0]-sx)<(q[2]+w)/2+4&&Math.abs(q[1]-sy)<h+2){vis=false;break}
+    if(!vis){if(!p.el.hidden)p.el.hidden=true;continue}
+    placed.push([sx,sy,w]);if(p.el.hidden)p.el.hidden=false;p.el.classList.toggle('far',far);
+    const txt=far?`${p.name} <small>${fmtKm(dist)}</small>`:p.name;if(p.el._t!==txt){p.el.innerHTML=txt;p.el._t=txt}
+    p.el.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-110%)`}
   const hr=$('here');if(nearP&&started){if(hr.hidden||$('hereTxt').textContent!==nearP.name){hr.hidden=false;$('hereTxt').textContent=nearP.name}}else if(!hr.hidden)hr.hidden=true;
   if(current&&!$('card').hidden&&Math.hypot(current.x-player.x,current.z-player.z)>cardD0+150)closeCard();
   if(frame%3===0){
