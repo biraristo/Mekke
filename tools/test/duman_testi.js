@@ -80,7 +80,7 @@ Promise.resolve(app).then(() => {
     need(at(11440, 4301), 'geceyi', 'Müzdelife').f(); T.RITE.busy = false;
     const tl = need(at(11440, 4301), 'Taş topla', 'Müzdelife'); tl.f(); T.RITE.busy = false; T.RITE.pebbles = 21;
     const c = T.CEM[0]; need(at(c.x + 6, c.z + 6), 'Taş at', 'Cemre').f(); run(40);
-    for (const cv of Object.values(T.CAVES)) { const g = need(at(cv.mouth[0], cv.mouth[1]), 'Mağaraya gir', cv.name); g.f(); settle(); need(T.actionsHere(), 'çık', cv.name).f(); settle(); }
+    for (const cv of Object.values(T.CAVES)) { need(at(cv.mouth[0] + 12, cv.mouth[1] + 12), 'ağzına', cv.name).f(); settle(); T.setPlayer(cv.mouth[0], cv.mouth[1]); run(3); need(T.actionsHere(), 'bak', cv.name).f(); }
     need(at(16340, 7495), 'Vakfeye', 'Arafat').f(); for (let q = 0; q < 4000 && T.RITE.mode === 'vakfe'; q++) run(1);
     if (T.RITE.mode) fail('vakfe gün batımında bitmedi'); console.log('mekân eylemleri tamam (Makâm, Zemzem, Merve, Mina, Müzdelife, cemre, mağaralar, Arafat)');
     // tavaf: otomatik yürüyüşle yedi şavt

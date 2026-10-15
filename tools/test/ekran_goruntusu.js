@@ -33,6 +33,9 @@ const GORUNUMLER = [
   { ad: '8-hira-magarasi', cave: 'hira', alt: 1.65, pitch: 0.02, saat: 2, cam: 4 },
   { ad: '0-telefon-zemzem', x: 25, z: 9.5, alt: 1.65, yaw: 0.35, pitch: -0.08, saat: 1, cam: 3.2, ui: true, pre: 'T.setVIEW(0)' },
   { ad: 'c-carsi-kervan', x: -4, z: 150, alt: 6, yaw: 3.1, pitch: -0.12, saat: 1 },
+  { ad: 'e-evler', x: 110, z: 95, alt: 9, yaw: 0.785, pitch: -0.22, saat: 2 },
+  { ad: 'f-sokak', x: 60, z: 160, alt: 1.65, yaw: 0.6, pitch: 0.02, saat: 1, cam: 3 },
+  { ad: 'k-konak-yeri', x: 0, z: 0, alt: 7, yaw: 0.785, pitch: -0.2, saat: 2, pre: "const f=window.__flames.fires[4];T.setView(f[0]+22,f[1]+22,7,0.785,-0.2,2)" },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
@@ -81,7 +84,7 @@ function sunucu() {
   for (const g of GORUNUMLER.filter(g => !sadece.length || sadece.includes(g.ad[0]))) {
     await sayfa.evaluate(g => { const T = window.__MEKKE_TEST__;
       if (g.cave) { const c = T.CAVES[g.cave], dx = c.mouth[0] - c.x, dz = c.mouth[1] - c.z, d = Math.hypot(dx, dz);
-        g.x = c.mouth[0] + dx / d * 5; g.z = c.mouth[1] + dz / d * 5; g.yaw = Math.atan2(dx, dz); }
+        g.x = c.mouth[0] + dx / d * 7; g.z = c.mouth[1] + dz / d * 7; g.yaw = c.inYaw; }
       T.setCam(g.cam || 4.2); T.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat); if (g.pre) eval(g.pre); }, g);
     await sayfa.waitForTimeout(4000);
     await sayfa.evaluate(g => { const T = window.__MEKKE_TEST__; if (g.post) eval(g.post); else if (!g.pre && !g.cave) T.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat); }, g);
