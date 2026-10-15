@@ -15,8 +15,8 @@ Her kilometre taşı aynı döngüyle ilerler:
 |---|---|---|---|
 | 0 | **Prototip** | Gerçek arazi, mekânlar, insanlar, ihramlı beden, hac rehberi, telefon modu | ✅ Tamam |
 | 1 | **Temel atma** | Vizyon, mimari, kurallar, dönemler, fikir havuzu depoda; prototip düzenli klasörlerde; arazi araçları ve duman testi | ✅ Tamam |
-| 2 | **Yayın** | Site kendi adresinde; üç kapılı ana sayfa; uygulama gibi kurulma ve çevrimdışı çalışma | ⏳ Sırada |
-| 3 | **Sınıfta anlat modu** | Yeni modüler yapı; sahne listesi, sade görünüm, ekrana çizim, dönem ve zaman kontrolü | |
+| 2 | **Yayın** | Site yayında (mekke.bunyaminatalay07.workers.dev; kendi alan adı sonra); üç kapılı ana sayfa; uygulama gibi kurulma ve çevrimdışı çalışma | ✅ Tamam |
+| 3 | **Sınıfta anlat modu** | Yeni modüler yapı; sahne listesi, sade görünüm, ekrana çizim, dönem ve zaman kontrolü | ⏳ Sırada |
 | 4 | **Hac ve umre gösterimi** | Ten'im'den umre ve bütün menâsik, öğretmen kontrolünde adım adım | |
 | 5 | **Sınıfa katıl** | Kodla katılım, ihramlı öğrenciler, öğretmen rehberliğinde ortak hac ve umre | |
 | 6 | **Yaşayan şehrin kalbi** | Gün ve ay döngüsü; insanların evleri ve günlük programları | |
