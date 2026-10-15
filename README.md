@@ -1,4 +1,4 @@
-# Mekke 600
+# Mekke 600+
 
 Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerinde, üç boyutlu ve yaşayan bir dünya olarak canlandıran eğitim projesi.
 
@@ -10,7 +10,7 @@ Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerin
 
 - NASA SRTM uydu ölçümüne dayanan, Kâbe'den Arafat'a 36 × 25 km'lik gerçek arazi
 - Gerçek koordinatlarında Kâbe, Safâ, Merve, Mina, Müzdelife, Arafat, Hira, Sevr ve diğer mekânlar
-- 600 yılı ve 605 sonrası (Kureyş'in tamiri) olmak üzere iki hâliyle Kâbe; Makâm-ı İbrâhim, Zemzem kuyusu, Hira ve Sevr mağaraları
+- Kureyş'in 605'teki tamirinden sonraki hâliyle Kâbe; Makâm-ı İbrâhim, Zemzem kuyusu, Hira ve Sevr mağaraları
 - Kâbe çevresinde sıkışık mahalleler, çarşı, hac yolu ve dört kervan yolu
 - Hareket eden insanlar, tavaf edenler, kervanlar; Mina, Müzdelife ve Arafat'ta kalabalıklar
 - İhramlı oyuncu bedeni: erkekte izâr ve ridâ (tavafta ıztıbâ), kadında tesettürlü elbise; yürüyüş ve ibadet hareketleri

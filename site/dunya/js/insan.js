@@ -1,4 +1,4 @@
-/* Mekke 600 — insan bedeni: oyuncunun ihramlı bedeni ve kalabalıktaki insanlar.
+/* Mekke 600+ — insan bedeni: oyuncunun ihramlı bedeni ve kalabalıktaki insanlar.
  *
  * Bedenler hazır model indirmeden, ölçülü parçalardan kurulur (boy ≈ 1,76 m).
  * Erkek ihramı: dikişsiz iki beyaz örtü. İzâr belden baldıra sarılır, ridâ omuzlara alınır;

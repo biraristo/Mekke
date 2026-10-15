@@ -1,4 +1,4 @@
-/* Mekke 600 — prototip uygulaması (tek dosya). Kilometre taşı 3'ten itibaren modüllere ayrılacak. */
+/* Mekke 600+ — prototip uygulaması (tek dosya). Kilometre taşı 3'ten itibaren modüllere ayrılacak. */
 (async function(){
 "use strict";
 const $=id=>document.getElementById(id);
@@ -418,7 +418,7 @@ const k600=new THREE.Group(),k606=new THREE.Group();
     const m=bx(1.3,1.3,Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+0.15,matHatim,(p0[0]+p1[0])/2,0.65,(p0[1]+p1[1])/2,k606);m.rotation.y=Math.atan2(p1[0]-p0[0],p1[1]-p0[1])}
 }
 [k600,k606].forEach(g=>{const s=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,8),matHacer);s.scale.set(1,0.8,0.6);s.position.set(KX/2+0.05,1.5,KZ/2+0.05);s.rotation.y=Math.PI/4;g.add(s)});
-k606.visible=false;
+k600.visible=false;   // Keşfet'te Kâbe, Kureyş'in 605'teki tamirinden sonraki hâliyle
 
 /* Zemzem */
 {
@@ -603,7 +603,7 @@ const PEOPLE=(()=>{
   const lanePaths=lanes.map(l=>({pts:l.pts,cum:polyLen(l.pts),w:l.w})).filter(l=>l.cum[l.cum.length-1]>20);
   const add=(o)=>{o.woman=o.woman!=null?o.woman:rnd()<0.33;o.ry=o.ry||0;o.ph=rnd()*6.28;o.v=o.v||1.1+rnd()*0.5;A.push(o)};
   for(let i=0;i<300*PF;i++){const L=lanePaths[Math.floor(rnd()*lanePaths.length)],tot=L.cum[L.cum.length-1];add({mode:'street',L,s:rnd()*tot,dir:rnd()<.5?1:-1,off:(rnd()-.5)*Math.max(0,L.w-1.4)})}
-  for(let i=0;i<90*PF;i++)add({mode:'tawaf',r:9.5+Math.sqrt(rnd())*15,phi:rnd()*6.28,v:0.9+rnd()*0.5,woman:rnd()<0.25,white:rnd()<0.8});
+  for(let i=0;i<90*PF;i++)add({mode:'tawaf',r:15.5+Math.sqrt(rnd())*12,phi:rnd()*6.28,v:0.9+rnd()*0.5,woman:rnd()<0.25,white:rnd()<0.8});
   for(let i=0;i<26*PF;i++)add({mode:'say',s:rnd(),dir:rnd()<.5?1:-1,off:(rnd()-.5)*8});
   const idleAt=(cx,cz,R,n,wh)=>{for(let k=0;k<n*PF;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*0.7;if(boxHit(x,z,0.6)||Math.hypot(x,z)<12||Math.hypot(x-ZEM[0],z-ZEM[1])<3)continue;add({mode:'idle',x,z,ry:rnd()*6.28,white:wh&&rnd()<0.7})}};
   idleAt(-8,170,40,45,false);idleAt(-35,-30,14,10,false);idleAt(25,10,8,10,false);
@@ -809,7 +809,7 @@ P.forEach(p=>{
 
 /* ---------- state ---------- */
 const player={x:15,z:22,y:0};
-let yaw=0,pitch=0,air=false,era=600,fly=null,started=false,current=null,nearP=null;
+let yaw=0,pitch=0,air=false,era=606,fly=null,started=false,current=null,nearP=null;
 {const dx=0-player.x,dz=0-player.z;yaw=Math.atan2(-dx,-dz);pitch=0.08}
 player.y=H(player.x,player.z)+1.65;
 
@@ -941,7 +941,7 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyUpd(e)});
 
 /* ---------- UI ---------- */
 let toastT=0;function toast(s,ms){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms||2800)}
-function setEra(e){era=e;k600.visible=e===600;k606.visible=e===606;$('eraTxt').textContent='Kâbe: '+(e===600?'600 yılı':'605 sonrası');
+function setEra(e){era=e;k600.visible=e===600;k606.visible=e===606;
   toast(e===600?"Kâbe 600 yılındaki hâliyle: çatısız ve alçak":"Kâbe Kureyş'in 605 tamirinden sonraki hâliyle");
   if(!air){const [nx,nz]=freeSpot(player.x,player.z);player.x=nx;player.z=nz}
   if(current)openCard(current)}
@@ -960,7 +960,6 @@ function openCard(p){
   f.appendChild(fact('Rakım '+p.elev+' m'));
   if(p.id!=='kabe')f.appendChild(fact("Kâbe'ye "+fmtKm(Math.hypot(p.x,p.z))));
   if(p.id!=='kabe'){const dh=p.elev-Y0;f.appendChild(fact((dh>=0?'Kâbe\'den '+dh+' m yüksek':'Kâbe\'den '+(-dh)+' m alçak')))}
-  if(!Array.isArray(p.text))f.appendChild(fact(era===600?'600 yılı':'605 sonrası'));
   const t=Array.isArray(p.text)?p.text:p.text[era];
   $('cBody').innerHTML='';t.forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
   $('cSrc').textContent='Kaynak: '+p.src+' Rakım: SRTM uydu ölçümü.';
@@ -1046,14 +1045,14 @@ const HERVELE=[0.4,0.6];                      // vadinin en alçak kesimi: Hz. H
 
 /* tavaf */
 function startTawaf(){
-  const rr=clamp(Math.hypot(player.x,player.z),12,19),tx=Math.cos(HACER_A)*rr,tz=-Math.sin(HACER_A)*rr;
+  const rr=clamp(Math.hypot(player.x,player.z),16,20),tx=Math.cos(HACER_A)*rr,tz=-Math.sin(HACER_A)*rr;
   Object.assign(RITE,{mode:'tawaf',cnt:0,acc:0,last:null,wrong:0,auto:false});walkTo=null;
   if(Math.hypot(tx-player.x,tz-player.z)>2)startFly(tx,tz,H(tx,tz)+1.65,HACER_A,0,Math.hypot(tx-player.x,tz-player.z));else{player.x=tx;player.z=tz;yaw=HACER_A}
   AV.body.setIztiba(!AV.woman);showRite();
   toast("Tavaf, Hacerü'l-Esved hizasından başlar. Kâbe solunuzda kalacak biçimde yürüyün; her tur bir şavttır.",5200)}
 function tawafTick(dt){
   const r=Math.hypot(player.x,player.z);
-  if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,12,19);phi+=1.3*SPD/rr*dt;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw=phi}
+  if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,16,21);/* Hicr'in (Hatîm) dışından */phi+=1.3*SPD/rr*dt;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw=phi}
   if(r>70&&!fly){endRite("Kâbe'den uzaklaştınız; tavaf bırakıldı.");return}
   const phi=Math.atan2(-player.z,player.x);
   if(RITE.last!=null&&!fly){let d=phi-RITE.last;d=Math.atan2(Math.sin(d),Math.cos(d));RITE.acc+=d;
@@ -1192,7 +1191,6 @@ $('sndBtn').onclick=toggleSound;
 $('menuBtn').onclick=()=>{const o=!$('tools').classList.contains('open');$('tools').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o)};
 $('tools').addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(b&&['hajjBtn','qrBtn','fsBtn'].includes(b.id)){$('tools').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)}});
 canvas.addEventListener('pointerdown',()=>{$('tools').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)});
-$('eraBtn').onclick=()=>setEra(era===600?606:600);
 /* open on a phone: QR code for the page address */
 function makeQR(url){const box=$('qrcode');box.innerHTML='';
   if(!/^https?:\/\//.test(url)){box.innerHTML='<div class="ph">Karekod için sayfanın herkese açık bağlantısını aşağıya yapıştırın.</div>';return}

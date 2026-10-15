@@ -65,7 +65,7 @@ Promise.resolve(app).then(() => {
   const E = elements;
   try {
     E.startBtn.onclick(); run(5);
-    for (const b of ['eraBtn', 'eraBtn', 'aboutBtn', 'mReg', 'mCity', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn']) { E[b].onclick(); run(3); }
+    for (const b of ['aboutBtn', 'mReg', 'mCity', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn']) { E[b].onclick(); run(3); }
     console.log('düğmeler tamam · rakım', E.altV.textContent);
     const T = global.__MEKKE_TEST__;
     const at = (x, z) => { T.setPlayer(x, z); run(3); return T.actionsHere(); };
