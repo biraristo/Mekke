@@ -118,7 +118,7 @@ const texWall=tex(512,211,(g,S,r)=>{g.fillStyle='#6f655a';g.fillRect(0,0,S,S);
   let y=0;while(y<S){const h=26+r()*22;let x=-r()*40;while(x<S){const w=34+r()*62,v=128+Math.floor(r()*55),t=r()*12;
     g.fillStyle=`rgb(${v+6},${v-4-t},${v-14-t})`;g.beginPath();const n=6+Math.floor(r()*3);for(let q=0;q<n;q++){const an=q/n*6.283+r()*0.5,rx=(w/2-3)*(0.82+r()*0.18),ry=(h/2-3)*(0.82+r()*0.18);const px=x+w/2+Math.cos(an)*rx,py=y+h/2+Math.sin(an)*ry;q?g.lineTo(px,py):g.moveTo(px,py)}g.closePath();g.fill();x+=w}y+=h}
   // sıva: büyük, kenarları dağınık açık lekeler
-  for(let i=0;i<20;i++){const x=r()*S,y2=r()*S,rr=30+r()*90;wrap(S,x,y2,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,rr*0.55,X,Y,rr);gr.addColorStop(0,'rgba(206,190,164,.8)');gr.addColorStop(1,'rgba(206,190,164,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}
+  for(let i=0;i<20;i++){const x=r()*S,y2=r()*S,rr=30+r()*90;wrap(S,x,y2,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,rr*0.55,X,Y,rr);gr.addColorStop(0,'rgba(206,190,164,.42)');gr.addColorStop(1,'rgba(206,190,164,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}
   blotch(g,S,r,40,['#cbb79a','#a8977f','#d8c6aa'],20,80,0.35);
   speck(g,S,r,5000,['#8f8270','#e3d6c0','#6d6254'],0.4,1.3,0.2,0.6);
   g.strokeStyle='rgba(70,58,46,.35)';g.lineWidth=1;for(let i=0;i<14;i++){let x=r()*S,y2=r()*S;g.beginPath();g.moveTo(x,y2);for(let k=0;k<5;k++){x+=(r()-.5)*26;y2+=r()*20;g.lineTo(x,y2)}g.stroke()}});
@@ -358,7 +358,8 @@ function houseFits(x,z,w,d,ry){
     const w=7+rnd()*4.5,d=7+rnd()*4.5,ry=ang+(rnd()-.5)*0.1;
     const f=houseFits(x,z,w,d,ry);if(!f)continue;addBox(f.b);
     const two=rnd()<(dist<300?0.4:0.18);
-    houses.push({x,z,w,d,ry,base:f.mn-0.6,h:(two?5.8+rnd()*1.2:3.2+rnd()*0.9)+(f.mx-f.mn)+0.6,roof:rnd()<0.3,face,tone:rnd()});
+    const hh={x,z,w,d,ry,base:f.mn-0.6,h:(two?5.8+rnd()*1.2:3.2+rnd()*0.9)+(f.mx-f.mn)+0.6,roof:rnd()<0.3,face,tone:rnd()};houses.push(hh);
+    f.b.o={x,z,c:Math.cos(ry),s:Math.sin(ry),hw:w/2,hd:d/2,top:hh.base+hh.h+0.6};
   }
 }
 
@@ -898,12 +899,13 @@ P.forEach(p=>{
 
 /* ---------- state ---------- */
 const player={x:15,z:22,y:0};
-let yaw=0,pitch=0,air=false,era=606,fly=null,started=false,current=null,nearP=null;
+let inMag=0,camT=1;let yaw=0,pitch=0,air=false,era=606,fly=null,started=false,current=null,nearP=null;
 {const dx=0-player.x,dz=0-player.z;yaw=Math.atan2(-dx,-dz);pitch=0.08}
 player.y=H(player.x,player.z)+1.65;
 
-function blocked(x,z){
-  const r=0.55;if(boxHit(x,z,r))return true;
+function blocked(x,z){return boxHit(x,z,0.55)||special(x,z)}
+function special(x,z){
+  const r=0.5;
   if(Math.abs(x)<40&&Math.abs(z)<40){
     const lx=x*Math.cos(KT)-z*Math.sin(KT),lz=x*Math.sin(KT)+z*Math.cos(KT),zmin=era===600?-KZ/2-3.2:-KZ/2;
     if(Math.abs(lx)<KX/2+r&&lz>zmin-r&&lz<KZ/2+r)return true;
@@ -912,6 +914,57 @@ function blocked(x,z){
   }
   return false;
 }
+/* ---------- yürüme: evlerin gerçek biçimiyle çarpışma, duvar boyunca kayma, sokakları izleyen yol bulma ---------- */
+const PR=0.42;let stamp=0;
+// bir engelden (döndürülmüş dikdörtgen) dışarı itme; değmiyorsa null
+function pushOut(o,x,z,r){
+  const q=o.o;let c=1,sn=0,ox,oz,hw,hd;
+  if(q){c=q.c;sn=q.s;ox=q.x;oz=q.z;hw=q.hw;hd=q.hd}else{ox=(o.x0+o.x1)/2;oz=(o.z0+o.z1)/2;hw=(o.x1-o.x0)/2;hd=(o.z1-o.z0)/2}
+  const dx=x-ox,dz=z-oz,lx=dx*c-dz*sn,lz=dx*sn+dz*c;
+  if(Math.abs(lx)>hw+r||Math.abs(lz)>hd+r)return null;
+  const qx=clamp(lx,-hw,hw),qz=clamp(lz,-hd,hd),px=lx-qx,pz=lz-qz,d=Math.hypot(px,pz);let mx,mz;
+  if(d>1e-6){if(d>=r)return null;const k=(r-d)/d;mx=px*k;mz=pz*k}
+  else{const ex=hw-Math.abs(lx),ez=hd-Math.abs(lz);if(ex<ez){mx=(ex+r)*(lx<0?-1:1);mz=0}else{mx=0;mz=(ez+r)*(lz<0?-1:1)}}
+  return[mx*c+mz*sn,-mx*sn+mz*c]}
+function nearObs(x,z,fn){const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL);stamp++;
+  for(let ix=cx-1;ix<=cx+1;ix++)for(let iz=cz-1;iz<=cz+1;iz++){const ar=grid.get(ix+','+iz);if(!ar)continue;for(const o of ar){if(o._st===stamp)continue;o._st=stamp;if(fn(o))return true}}return false}
+function resolveAt(x,z,r){for(let it=0;it<4;it++){let any=false;nearObs(x,z,o=>{const p=pushOut(o,x,z,r);if(p){x+=p[0];z+=p[1];any=true}return false});if(!any)break}return[x,z]}
+function hitsAt(x,z,r){return nearObs(x,z,o=>!!pushOut(o,x,z,r))}
+// bir adım at: duvara değince duvar boyunca kay
+function stepTo(nx,nz){
+  if(Math.max(Math.abs(nx),Math.abs(nz))>1600){player.x=nx;player.z=nz;return true}
+  const [rx,rz]=resolveAt(nx,nz,PR);
+  if(!special(rx,rz)&&!hitsAt(rx,rz,PR*0.9)){player.x=rx;player.z=rz;return true}
+  if(!special(nx,player.z)&&!hitsAt(nx,player.z,PR)){player.x=nx;return true}
+  if(!special(player.x,nz)&&!hitsAt(player.x,nz,PR)){player.z=nz;return true}
+  return false}
+// yürüme haritası: 1,5 m'lik kareler; evlere 0,75 m'den yakın kareler kapalı
+const NAV={s:1.5,x0:-1350,z0:-1350,n:1800,g:null};
+function navBuild(){const {s,x0,z0,n}=NAV,g=new Uint8Array(n*n),seen=new Set();
+  for(const ar of grid.values())for(const o of ar){if(seen.has(o))continue;seen.add(o);
+    for(let gx=Math.max(0,Math.floor((o.x0-1-x0)/s));gx<=Math.min(n-1,Math.floor((o.x1+1-x0)/s));gx++)for(let gz=Math.max(0,Math.floor((o.z0-1-z0)/s));gz<=Math.min(n-1,Math.floor((o.z1+1-z0)/s));gz++)
+      if(pushOut(o,x0+(gx+0.5)*s,z0+(gz+0.5)*s,0.75))g[gz*n+gx]=1}
+  for(let gx=Math.floor((-40-x0)/s);gx<=Math.floor((40-x0)/s);gx++)for(let gz=Math.floor((-40-z0)/s);gz<=Math.floor((40-z0)/s);gz++)if(special(x0+(gx+0.5)*s,z0+(gz+0.5)*s))g[gz*n+gx]=1;
+  NAV.g=g}
+function navPath(sx,sz,tx,tz){
+  if(!NAV.g)navBuild();const {s,x0,z0,n,g}=NAV,cell=(x,z)=>[Math.floor((x-x0)/s),Math.floor((z-z0)/s)];
+  let [ax,az]=cell(sx,sz),[bx_,bz]=cell(tx,tz);if(ax<1||az<1||bx_<1||bz<1||ax>=n-1||az>=n-1||bx_>=n-1||bz>=n-1)return null;
+  const tb=g[bz*n+bx_];if(tb){let f=null;for(let r=1;r<6&&!f;r++)for(let i=-r;i<=r&&!f;i++)for(let j=-r;j<=r;j++)if(!g[(bz+j)*n+bx_+i]){f=[bx_+i,bz+j];break}if(!f)return null;[bx_,bz]=f}
+  const S=az*n+ax,T=bz*n+bx_,G=new Map([[S,0]]),from=new Map(),heap=[[0,S]],hx=i=>{const x=i%n,z=(i/n)|0,dx=Math.abs(x-bx_),dz=Math.abs(z-bz);return Math.max(dx,dz)+0.414*Math.min(dx,dz)};
+  const push=(f,i)=>{heap.push([f,i]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
+  const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<heap.length&&heap[a][0]<heap[m][0])m=a;if(b<heap.length&&heap[b][0]<heap[m][0])m=b;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m}}return t};
+  let it=0,found=false;
+  while(heap.length&&it++<90000){const [,c]=pop();if(c===T){found=true;break}const cx=c%n,cz=(c/n)|0,gc=G.get(c);
+    for(const [dx,dz,w] of [[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]]){
+      const nx=cx+dx,nz=cz+dz,ni=nz*n+nx;if(g[ni]||(dx&&dz&&(g[cz*n+nx]||g[nz*n+cx])))continue;
+      const ng=gc+w;if(ng<(G.get(ni)??1e9)){G.set(ni,ng);from.set(ni,c);push(ng+hx(ni),ni)}}}
+  if(!found)return null;
+  const cells=[];for(let c=T;c!==undefined;c=from.get(c))cells.push(c);cells.reverse();
+  // ip germe: görüş hattı açık olan noktaları atla
+  const clear=(a,b)=>{let x=a%n,z=(a/n)|0;const x1=b%n,z1=(b/n)|0,dx=Math.abs(x1-x),dz=Math.abs(z1-z),sx2=x<x1?1:-1,sz2=z<z1?1:-1;let e=dx-dz;
+    for(;;){if(g[z*n+x])return false;if(x===x1&&z===z1)return true;const e2=2*e;if(e2>-dz){e-=dz;x+=sx2}if(e2<dx){e+=dx;z+=sz2}}};
+  const out=[];let k=0;while(k<cells.length-1){let j=cells.length-1;while(j>k+1&&!clear(cells[k],cells[j]))j--;out.push(cells[j]);k=j}
+  return out.map(c=>[x0+(c%n+0.5)*s,z0+(((c/n)|0)+0.5)*s]).concat([[tx,tz]]).filter((p,i,a)=>i<a.length-1||!tb)}
 function freeSpot(x,z){if(!blocked(x,z))return[x,z];for(let r=2;r<80;r+=2)for(let a=0;a<12;a++){const nx=x+Math.cos(a/12*Math.PI*2)*r,nz=z+Math.sin(a/12*Math.PI*2)*r;if(!blocked(nx,nz)&&!boxHit(nx,nz,1))return[nx,nz]}return[x,z]}
 
 /* ---------- time of day ---------- */
@@ -980,7 +1033,7 @@ function goToPoint(cx,cy){
     fly={from:{x:player.x,z:player.z,y:player.y,yaw,pitch},to:{x:clamp(tx,BX0,BX1),z:clamp(tz,BZ0,BZ1),y:H(tx,tz)+airAlt,yaw,pitch},t:0,dur:1.2,arc:0};return}
   const [nx,nz]=freeSpot(g[0],g[1]);const dist=Math.hypot(nx-player.x,nz-player.z);
   tapRing.position.set(nx,H(nx,nz)+0.06,nz);tapRing.material.opacity=0.9;tapRing.scale.setScalar(1);
-  if(dist<180&&RITE.mode!=='cave'){RITE.auto=false;walkTo={x:nx,z:nz,run:dist>40,stuck:0};return}   // yakın yere yürüyerek
+  if(dist<180&&RITE.mode!=='cave'){RITE.auto=false;const pts=navPath(player.x,player.z,nx,nz)||[[nx,nz]];walkTo={pts,i:0,run:dist>40,stuck:0,last:Infinity};return}   // yakın yere yürüyerek
   if(RITE.mode&&RITE.mode!=='vakfe')endRite();
   startFly(nx,nz,H(nx,nz)+1.65,Math.atan2(-(nx-player.x),-(nz-player.z)),0,dist);
 }
@@ -1268,6 +1321,7 @@ $('hajjClose').onclick=()=>{$('hajj').hidden=true;$('hajjBtn').setAttribute('ari
 // otomatik testler için iç durum (yalnızca tools/test çalışırken doldurulur)
 if(window.__MEKKE_TEST__)window.__MEKKE_TEST__={RITE,actionsHere,renderActs,showRite,riteTick,player,CEM,CAVES,MAKAM,SAFA,MERVE,ZEM,
   setPlayer:(x,z)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=1.65;air=false},flyDone:()=>{fly=null},
+  walkTest:(tx,tz)=>{const pts=navPath(player.x,player.z,tx,tz);walkTo={pts:pts||[[tx,tz]],i:0,run:true,stuck:0};return !!pts},walking:()=>!!walkTo,hitsAt,houses,freeSpot,lanes,boxHit,
   // fixed camera for before/after screenshots: position, height above ground, heading, tilt, time of day
   setView:(x,z,alt,yw,pt,ti)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=alt;air=alt>25;yaw=yw;pitch=pt;player.y=H(x,z)+alt;if(ti!=null){HOUR=null;timeIdx=ti;applyTime()}},
   act:(n,d)=>AV.body.act(n,d),setVIEW:v=>{VIEW=v;if(v<2)buildAvatar(v===1)},setCam:d=>{camDist=d},iztiba:o=>AV.body.setIztiba(o)};
@@ -1424,13 +1478,15 @@ function tick(now){
     if(keys.has('KeyD'))str+=1;if(keys.has('KeyA'))str-=1;if(keys.has('ArrowLeft'))turn+=1;if(keys.has('ArrowRight'))turn-=1;
     yaw+=turn*1.8*dt;fwd+=jy;str+=jx;if(holdMove||fwdBtn)fwd+=1;
     if(keys.has('KeyQ')||keys.has('PageUp'))airAltT=clamp(Math.max(2.6,airAltT)*(1+dt*1.5),1.65,3000);if(keys.has('KeyZ')||keys.has('PageDown')){airAltT=airAltT*(1-dt*1.5);if(airAltT<2.4)airAltT=1.65}
-    const mag=Math.min(1,Math.hypot(fwd,str));
+    const rawMag=Math.min(1,Math.hypot(fwd,str));inMag+=((rawMag>0.12?rawMag:0)-inMag)*Math.min(1,dt*(rawMag>inMag?7:12));   // yumuşak kalkış ve duruş
+    const mag=rawMag>0.12?Math.max(inMag,0.06):0;
     if(mag>0.05){RITE.auto=false;walkTo=null}
-    else if(walkTo&&airAlt<4){ // dokunulan yere yürü
-      const dx=walkTo.x-player.x,dz=walkTo.z-player.z,d=Math.hypot(dx,dz);
-      if(d<0.35||walkTo.stuck>0.6)walkTo=null;
-      else{const st=Math.min(d,(walkTo.run?3.6:1.5)*SPD*dt),nx=player.x+dx/d*st,nz=player.z+dz/d*st;
-        if(!blocked(nx,nz)){player.x=nx;player.z=nz}else if(!blocked(nx,player.z))player.x=nx;else if(!blocked(player.x,nz))player.z=nz;else walkTo.stuck+=dt;
+    else if(walkTo&&airAlt<4){ // dokunulan yere, sokakları izleyerek yürü
+      const [tx,tz]=walkTo.pts[walkTo.i],last=walkTo.i===walkTo.pts.length-1,dx=tx-player.x,dz=tz-player.z,d=Math.hypot(dx,dz);
+      if(d<(last?0.35:0.7)){if(last)walkTo=null;else walkTo.i++}
+      else if(walkTo.stuck>0.8){walkTo=null}
+      else{const st=Math.min(d,(walkTo.run?3.6:1.5)*SPD*dt),ox=player.x,oz=player.z;stepTo(player.x+dx/d*st,player.z+dz/d*st);
+        if(Math.hypot(player.x-ox,player.z-oz)<st*0.25)walkTo.stuck+=dt;else walkTo.stuck=Math.max(0,walkTo.stuck-dt);
         AV.moveYaw=Math.atan2(-dx,-dz)}}
     if(mag>0.05){
       const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(jx,jy)>0.97||(holdMove&&now-holdStart>2500);
@@ -1440,11 +1496,11 @@ function tick(now){
       const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
       const nx=clamp(player.x+dx,BX0,BX1),nz=clamp(player.z+dz,BZ0,BZ1);
       if(airAlt>4){player.x=nx;player.z=nz}
-      else if(!blocked(nx,nz)){player.x=nx;player.z=nz}else if(!blocked(nx,player.z))player.x=nx;else if(!blocked(player.x,nz))player.z=nz;
+      else stepTo(nx,nz);
     }
-    if(airAlt<=1.7&&Math.abs(zoomImp)>0.01){const st=zoomImp*Math.min(1,dt*6);zoomImp-=st;const nx=clamp(player.x-Math.sin(yaw)*st,BX0,BX1),nz=clamp(player.z-Math.cos(yaw)*st,BZ0,BZ1);if(!blocked(nx,nz)){player.x=nx;player.z=nz}else zoomImp=0}
+    if(airAlt<=1.7&&Math.abs(zoomImp)>0.01){const st=zoomImp*Math.min(1,dt*6);zoomImp-=st;const nx=clamp(player.x-Math.sin(yaw)*st,BX0,BX1),nz=clamp(player.z-Math.cos(yaw)*st,BZ0,BZ1);if(!stepTo(nx,nz))zoomImp=0}
     riteTick(dt);
-    if(airAlt<4){if(airAlt<=1.7&&!RITE.auto&&blocked(player.x,player.z)){const [a,b]=freeSpot(player.x,player.z);player.x=a;player.z=b}
+    if(airAlt<4){if(airAlt<=1.7&&!RITE.auto&&!fly&&hitsAt(player.x,player.z,PR*0.8)){const [a,b]=resolveAt(player.x,player.z,PR);player.x=a;player.z=b}
       const gy=H(player.x,player.z)+airAlt;player.y+=(gy-player.y)*Math.min(1,dt*12)}
     else{let g=H(player.x,player.z);for(let a=0;a<4;a++)g=Math.max(g,H(player.x+Math.cos(a*1.57)*airAlt*0.3,player.z+Math.sin(a*1.57)*airAlt*0.3));const ty=g+airAlt;player.y+=(ty-player.y)*Math.min(1,dt*5);player.y=Math.max(player.y,H(player.x,player.z)+airAlt*0.5)}
   }
@@ -1466,7 +1522,12 @@ function tick(now){
   if(third){
     const fx=-Math.sin(yaw)*Math.cos(pitch),fy=Math.sin(pitch),fz=-Math.cos(yaw)*Math.cos(pitch);
     let cx=player.x-fx*camDist,cy=feet+1.55-fy*camDist+0.35,cz=player.z-fz*camDist;cy=Math.max(cy,H(cx,cz)+0.35);
-    camera.position.set(cx,cy,cz);
+    const hx=player.x,hy=feet+1.6,hz=player.z;let t=1;
+    for(let k=1;k<=14;k++){const f=k/14,x=hx+(cx-hx)*f,y=hy+(cy-hy)*f,z=hz+(cz-hz)*f;
+      if(nearObs(x,z,o=>y<(o.o?o.o.top:12)&&!!pushOut(o,x,z,0.3))){t=Math.max(0.1,(k-1)/14-0.03);break}}
+    camT+=(t-camT)*Math.min(1,dt*(t<camT?25:3));
+    if(camT*camDist<1.2){camera.position.set(player.x,feet+1.62,player.z);AV.g.visible=false}   // arkada duvar varsa göz hizasına geç
+    else camera.position.set(hx+(cx-hx)*camT,hy+(cy-hy)*camT,hz+(cz-hz)*camT);
   }else camera.position.set(player.x,player.y,player.z);
   camera.rotation.set(pitch,yaw,0);
   sky.position.copy(camera.position);stars.position.copy(camera.position);

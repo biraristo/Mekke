@@ -90,6 +90,20 @@ Promise.resolve(app).then(() => {
     need(at(T.SAFA[0] + 4, T.SAFA[1] + 4), "Sa'ye", 'Safâ').f(); settle(); if (T.RITE.mode !== 'say') fail("sa'y başlamadı");
     T.RITE.auto = true; for (let q = 0; q < 60000 && T.RITE.mode === 'say'; q++) run(1);
     if (T.RITE.mode || !T.RITE.sayDone) fail("otomatik sa'y yedi şavtı tamamlamadı (" + T.RITE.cnt + ')'); console.log("otomatik sa'y yedi şavtı tamamladı");
+    // sokaklarda görünmez duvar kalmamalı: yolların ortası serbest olmalı
+    { let n = 0, eski = 0, yeni = 0; let seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (const L of T.lanes) for (let k = 0; k < L.pts.length - 1; k++) { const [ax, az] = L.pts[k], [bx, bz] = L.pts[k + 1];
+        for (let t = 0; t < 1; t += 0.1) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x, z) > 1300 || Math.hypot(x, z) < 45) continue; n++; if (T.boxHit(x, z, 0.55)) eski++; if (T.hitsAt(x, z, 0.42)) yeni++; } }
+      console.log(`sokak ortası noktalar: ${n} · eski hesapta engelli: ${eski} · yeni hesapta engelli: ${yeni}`);
+      if (yeni > n * 0.01) fail('sokaklarda hâlâ görünmez duvar var');
+      // dokun-git: rastgele sokak noktaları arasında yürüyüş
+      const pts = []; for (let i = 0; i < 4000 && pts.length < 160; i++) { const x = (R() - 0.5) * 1400, z = (R() - 0.5) * 1700; if (Math.hypot(x, z) < 50 || T.hitsAt(x, z, 0.9)) continue; pts.push([x, z]); }
+      let ok = 0, tried = 0, noPath = 0;
+      for (let i = 0; i + 1 < pts.length && tried < 30; i += 2) { const [ax, az] = pts[i]; let b = null; for (let j = i + 1; j < pts.length; j++) { const d = Math.hypot(pts[j][0] - ax, pts[j][1] - az); if (d > 30 && d < 170) { b = pts[j]; break; } } if (!b) continue; tried++;
+        T.setPlayer(ax, az); run(1); if (!T.walkTest(b[0], b[1])) noPath++; for (let q = 0; q < 3000 && T.walking(); q++) run(1);
+        if (Math.hypot(T.player.x - b[0], T.player.z - b[1]) < 1.6) ok++; }
+      console.log(`dokun-git yürüyüşü: ${ok}/${tried} hedefe ulaştı (yol bulunamayan: ${noPath})`);
+      if (ok < tried * 0.95) fail('dokun-git yürüyüşü hedefe ulaşamıyor'); }
     console.log('BAŞARILI' + (phone ? ' (telefon profili)' : ' (masaüstü profili)')); process.exit(0);
   } catch (e) { fail('etkileşim', e); }
 }).catch(e => fail('açılış', e));
