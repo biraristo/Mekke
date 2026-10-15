@@ -60,6 +60,7 @@ for (const src of local) {
 }
 const T0 = performance.now();
 Promise.resolve(app).then(() => {
+  if (globalThis.__yard) console.log('şehir: ' + JSON.stringify(globalThis.__yard));
   console.log(`açılış tamam (${Math.round(performance.now() - T0)} ms) · ${elements.startBtn.textContent}`);
   let now = 1000; const run = n => { for (let i = 0; i < n; i++) tick((now += 50)); };
   const E = elements;
