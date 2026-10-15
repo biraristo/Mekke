@@ -891,7 +891,7 @@ function goToPoint(cx,cy){
     fly={from:{x:player.x,z:player.z,y:player.y,yaw,pitch},to:{x:clamp(tx,BX0,BX1),z:clamp(tz,BZ0,BZ1),y:H(tx,tz)+airAlt,yaw,pitch},t:0,dur:1.2,arc:0};return}
   const [nx,nz]=freeSpot(g[0],g[1]);const dist=Math.hypot(nx-player.x,nz-player.z);
   tapRing.position.set(nx,H(nx,nz)+0.06,nz);tapRing.material.opacity=0.9;tapRing.scale.setScalar(1);
-  if(dist<180&&RITE.mode!=='cave'){walkTo={x:nx,z:nz,run:dist>40,stuck:0};return}   // yakın yere yürüyerek
+  if(dist<180&&RITE.mode!=='cave'){RITE.auto=false;walkTo={x:nx,z:nz,run:dist>40,stuck:0};return}   // yakın yere yürüyerek
   if(RITE.mode&&RITE.mode!=='vakfe')endRite();
   startFly(nx,nz,H(nx,nz)+1.65,Math.atan2(-(nx-player.x),-(nz-player.z)),0,dist);
 }
@@ -1052,7 +1052,8 @@ function startTawaf(){
   toast("Tavaf, Hacerü'l-Esved hizasından başlar. Kâbe solunuzda kalacak biçimde yürüyün; her tur bir şavttır.",5200)}
 function tawafTick(dt){
   const r=Math.hypot(player.x,player.z);
-  if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,16,21);/* Hicr'in (Hatîm) dışından */phi+=1.3*SPD/rr*dt;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw=phi}
+  // otomatik yürüyüşte beden yürür; bakış sizdedir: kamera turla birlikte döner, sürükleyerek etrafa bakılır
+  if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,16,21),dp=1.3*SPD/rr*dt;phi+=dp;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw+=dp;AV.moveYaw=phi}
   if(r>70&&!fly){endRite("Kâbe'den uzaklaştınız; tavaf bırakıldı.");return}
   const phi=Math.atan2(-player.z,player.x);
   if(RITE.last!=null&&!fly){let d=phi-RITE.last;d=Math.atan2(Math.sin(d),Math.cos(d));RITE.acc+=d;
@@ -1070,7 +1071,7 @@ function startSay(){
   toast("Sa'y Safâ'dan başlar, Merve'de biter: iki tepe arasında yedi kez. Safâ'dan Merve'ye her gidiş ya da dönüş bir şavttır.",5200)}
 function sayTick(dt){
   const ends=[SAFA,MERVE],t=ends[RITE.next],inH=(()=>{const k=sayT();return k>HERVELE[0]&&k<HERVELE[1]})();
-  if(RITE.auto&&!fly){const dx=t[0]-player.x,dz=t[1]-player.z,d=Math.hypot(dx,dz);if(d>1){const st=Math.min(d,(inH&&!AV.woman?2.6:1.35)*SPD*dt);player.x+=dx/d*st;player.z+=dz/d*st;yaw=Math.atan2(-dx,-dz)}}
+  if(RITE.auto&&!fly){const dx=t[0]-player.x,dz=t[1]-player.z,d=Math.hypot(dx,dz);if(d>1){const st=Math.min(d,(inH&&!AV.woman?2.6:1.35)*SPD*dt);player.x+=dx/d*st;player.z+=dz/d*st;AV.moveYaw=Math.atan2(-dx,-dz)}}
   if(inH!==RITE.inH){RITE.inH=inH;showRite()}
   const ax=MERVE[0]-SAFA[0],az=MERVE[1]-SAFA[1],k=clamp(sayT(),0,1),off=Math.hypot(player.x-(SAFA[0]+ax*k),player.z-(SAFA[1]+az*k));
   if(off>80&&!fly){endRite("Mes'â'dan ayrıldınız; sa'y bırakıldı.");return}
@@ -1335,7 +1336,7 @@ function tick(now){
       if(d<0.35||walkTo.stuck>0.6)walkTo=null;
       else{const st=Math.min(d,(walkTo.run?3.6:1.5)*SPD*dt),nx=player.x+dx/d*st,nz=player.z+dz/d*st;
         if(!blocked(nx,nz)){player.x=nx;player.z=nz}else if(!blocked(nx,player.z))player.x=nx;else if(!blocked(player.x,nz))player.z=nz;else walkTo.stuck+=dt;
-        let ty=Math.atan2(-dx,-dz)-yaw;ty=Math.atan2(Math.sin(ty),Math.cos(ty));yaw+=ty*Math.min(1,dt*4)}}
+        AV.moveYaw=Math.atan2(-dx,-dz)}}
     if(mag>0.05){
       const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(jx,jy)>0.97||(holdMove&&now-holdStart>2500);
       const altAbove=player.y-H(player.x,player.z);
@@ -1365,7 +1366,7 @@ function tick(now){
   const feet=H(player.x,player.z),moved=Math.hypot(player.x-AV.lx,player.z-AV.lz);AV.lx=player.x;AV.lz=player.z;
   const inCave=RITE.mode==='cave',third=VIEW<2&&airAlt<4&&!fly&&!inCave;AV.g.visible=VIEW<2&&airAlt<4&&!inCave;
   AV.g.position.set(player.x,feet,player.z);
-  {let d=yaw-AV.head;d=Math.atan2(Math.sin(d),Math.cos(d));AV.head+=d*Math.min(1,dt*10);AV.g.rotation.y=AV.head+Math.PI}
+  {const hy=AV.moveYaw!=null?AV.moveYaw:yaw;AV.moveYaw=null;let d=hy-AV.head;d=Math.atan2(Math.sin(d),Math.cos(d));AV.head+=d*Math.min(1,dt*10);AV.g.rotation.y=AV.head+Math.PI}
   animAvatar(dt,moved<20?moved:0);
   if(third){
     const fx=-Math.sin(yaw)*Math.cos(pitch),fy=Math.sin(pitch),fz=-Math.cos(yaw)*Math.cos(pitch);
