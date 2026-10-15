@@ -80,6 +80,7 @@ Promise.resolve(app).then(() => {
     const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
     // her mekânda o yerde yapılan eylem çıkmalı
     need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    if (process.env.DBG2) { console.log('yakın engeller', JSON.stringify(T.obsAt(6, 42, 8).map(o => o.o ? { x: Math.round(o.o.x*10)/10, z: Math.round(o.o.z*10)/10, hw: o.o.hw, hd: o.o.hd } : o))); process.exit(0); }
     if (process.env.OYUN) { const G = T.GAME(); if (!G) fail('oyun modu açılmadı'); let n = 0;
       for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }
       T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }

@@ -17,8 +17,9 @@ Her kilometre taşı aynı döngüyle ilerler:
 | 1 | **Temel atma** | Vizyon, mimari, kurallar, dönemler, fikir havuzu depoda; prototip düzenli klasörlerde; arazi araçları ve duman testi | ✅ Tamam |
 | 2 | **Yayın** | Site yayında (mekke.bunyaminatalay07.workers.dev; kendi alan adı sonra); üç kapılı ana sayfa; uygulama gibi kurulma ve çevrimdışı çalışma | ✅ Tamam |
 | 2b | **Görsel kalite ve mekân etkileşimi** | Yeni 3D sürümü, gerçek güneş ve gölge, fotoğraf dokuları; ihramlı beden; mekâna bağlı ibadetler; Hira ve Sevr mağaraları; sade arayüz | ✅ Tamam |
-| 2c | **Belgelenmiş Mekke** | Şehir atlası verisi (`site/dunya/icerik/atlas.js`), haritada yaklaşık kabile bölgeleri (aç/kapa). Sırada: belgeli evler, kuyular, çarşılar, geçit adları | 🔄 Sürüyor (1–2. adım bitti) |
-| 3 | **Sınıfta anlat modu** | Yeni modüler yapı; sahne listesi, sade görünüm, ekrana çizim, dönem ve zaman kontrolü | ⏳ Sırada |
+| 2c | **Belgelenmiş Mekke** | Atlas verisi, kabile bölgeleri, 41 kaynaklı yer (kuyu, ev, çarşı, mahalle), panayırlar, avlu düzeni, patikalar, yerel halk | ✅ |
+| 2d | **Keşif oyunu ve ortak giriş** | 15 duraklı puanlı oyun (`icerik/oyun.js`), 4 haneli oda kodu ile birlikte gezme (`worker/index.js`) | ✅ İlk sürüm |
+| 3 | ~~Sınıfta anlat modu~~ (öğretmen modu şimdilik kaldırıldı) | Yeni modüler yapı; sahne listesi, sade görünüm, ekrana çizim, dönem ve zaman kontrolü | ⏳ Sırada |
 | 4 | **Hac ve umre gösterimi** | Ten'im'den umre ve bütün menâsik, öğretmen kontrolünde adım adım | |
 | 5 | **Sınıfa katıl** | Kodla katılım, ihramlı öğrenciler, öğretmen rehberliğinde ortak hac ve umre | |
 | 6 | **Yaşayan şehrin kalbi** | Gün ve ay döngüsü; insanların evleri ve günlük programları | |

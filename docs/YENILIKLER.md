@@ -1,0 +1,121 @@
+# Yenilikler — 16 Ekim 2026 gecesi
+
+Bu gecenin ve bir önceki oturumun eklemeleri. Her madde sitede canlıdır. Konumu kaynaktan gelenler "kaynakta geçen", örnek olarak konanlar "temsilî" diye etiketlidir.
+
+## Giriş ve modlar
+1. Giriş sayfası baştan: üç kapı. **Keşfet**, **Keşif oyunu**, **Ortak giriş**.
+2. Öğretmen modu ("Tahtada aç") kaldırıldı.
+3. Ortak giriş: 4 haneli oda kodu ile katılma.
+4. "Yeni oda kur" düğmesi: rastgele kod üretir.
+5. "Oyun olarak" seçeneği: oda, keşif oyunu modunda açılır.
+6. Oda sunucusu (Cloudflare Durable Object). İsim ve kişisel bilgi tutmaz.
+7. Aynı odadakiler dünyada birbirini görür: ihramlı erkek ya da kadın, adım sallanmasıyla.
+8. Her katılımcının başının üstünde kendi rengi olan bir işaret var.
+9. Ekranda oda bilgisi: "Oda 1234 · sen 2 · 5 kişi". Bağlantı koparsa kendiliğinden yeniden dener.
+
+## Keşif oyunu (?mod=oyun)
+10. 15 duraklı keşif oyunu: çarşılar, kuyular, dağlar ve tarih.
+11. Her durakta ipucu metni.
+12. Her durakta üç şıklı soru ve açıklama notu.
+13. Puan: varınca 100, ilk denemede doğru 50, ikincide 20.
+14. "İpucu al" (−25): hedefin adı, yönü ve uzaklığı.
+15. Unvanlar: Kervan çırağı, Deveci, Kervan rehberi, Çarşı ustası, Mekke bilgesi.
+16. Hedefin üstünde göğe yükselen ışık sütunu.
+17. Pusulada hedef yıldızı.
+18. Haritada hedef halkası ve "Haritada göster" düğmesi.
+19. İlerleme çubuğu (15 bölme); ilerleme tarayıcıda saklanır.
+20. Kural: ibadet sırasında oyun durur. Harem, menâsik yerleri ve mağaralar durak değildir.
+
+## Karakter ve insanlar
+21. Yeni yürüyüş döngüsü: adım uzunluğuna bağlı tempo, ayak kaymaz.
+22. Salınan bacakta diz bükümü, topuk basışı, ayak bileği hareketi.
+23. Leğende iniş-çıkış, yana kayma ve yalpa.
+24. Gövdede karşı dönüş; kollar dirsekli salınır.
+25. Koşu: öne eğilme, dirsekler 90°.
+26. Yokuşta öne eğilme.
+27. Dururken nefes alma.
+28. Dururken ağırlığı bir bacaktan ötekine aktarma.
+29. Bir süre durunca etrafa bakınma.
+30. Yeni hareketler: oturma, uzağa bakma; taş atarken gövde dönüşü.
+31. Kalabalıkta herkesin bacakları, eteği ve kolları yürürken salınıyor.
+32. Daha çok yerel halk: sokaklarda günlük kıyafetli erkek ve kadınlar.
+33. Çocuklar.
+34. Başında su testisi taşıyan kadınlar.
+35. Avlu kapılarında sohbet edenler.
+36. Tavafta ihramlı oranı azaldı; yerel halk da var.
+37. Çarşıda daha kalabalık alışveriş.
+38. Çobanlar.
+39. 15 keçi-koyun sürüsü: otlayarak dolaşır, renkleri karışık.
+40. Eşekler: avlu kapılarında ve çarşıda, heybeli.
+
+## Şehir
+41. Aile avluları: evler 2–3'lü gruplar halinde, kapıları avluya bakar.
+42. Avlu duvarları: alçak, köşeleri pahlı kerpiç-taş duvar.
+43. Sokağa açılan avlu kapısı boşlukları.
+44. Hurma dalı ve çalı örtülü damlar.
+45. Yuvarlak kulübeler: kaynakta geçen "Kâbe'ye saygıdan yuvarlak ev" rivayetinden.
+46. Taş ağıllar.
+47. Tandırlar.
+48. Avlularda akasya ağaçları.
+49. Yoğunluk Harem çevresinde; kenarlarda boş açıklıklar, yamaçlar boş.
+50. Kuyuların çevresinde küçük hurmalıklar, salkımlarıyla.
+51. Çarşı tezgâhlarında çizgili Yemen bezi tenteler.
+52. Kâbe'nin örtüsü: üst üste asılmış farklı kumaşlar (kaynakta geçen, desenleri temsilî).
+53. Kâbe bilgi kartına örtü bilgisi.
+
+## Çadırlar, konak yerleri, panayır
+54. Yeni keçi kılı çadır: direklere oturan dam, gergi ipleri, kapalı arka ve yanlar.
+55. Bütün çadırlara çarpışma; içinden geçilmiyor.
+56. Mina, Müzdelife ve Arafat'ta çadırlar hac yolunun üstüne kurulmuyor.
+57. Kırmızı deri kubbe çadırlar (panayırda).
+58. Yeni çöken deve modeli: kıvrık boyun, katlanmış bacaklar.
+59. Zülmecâz panayırı: dört halka tezgâh, 80 çadır, develer, ateşler, kalabalık.
+60. Ukâz panayırı işareti (Tâif yolunun ucu).
+61. Mecenne panayırı işareti (Merrüzzahrân yolunun ucu).
+62. Zî Tuvâ'da konaklayan kafile.
+63. Kuzah tepesinde (Meş'ar-i Harâm) ateş.
+
+## Dağlar, yollar, arazi
+64. Eğim sınırı: dik yamaca dümdüz çıkılamıyor.
+65. Uyarı: "Bu yamaç çok dik. Dağa patikadan çıkılır."
+66. Hira patikası (yaklaşık 540 m).
+67. Sevr patikası (yaklaşık 1,1 km).
+68. Ebû Kubeys patikası.
+69. Kuaykıân patikası.
+70. Cebel-i Rahme patikası.
+71. Patikalar eğimi sınırlı en kısa yol olarak arazi üzerinden hesaplanıyor ve zikzak çiziyor.
+72. Patika kenarlarında dizili taşlar.
+73. Dik yerlerde taş basamaklar.
+74. Dokun-git yol bulma dik yamaçtan geçmiyor.
+75. Yol kenarlarında dağınık taşlar (8.000'den fazla).
+76. Yol kenarlarında çalılar (6.000'den fazla).
+77. Yol boyunca tek tük akasyalar (500'den fazla).
+78. Mekke'nin kuru sel yatağı (Vâdî İbrâhîm): Muallâ'dan Mesfele'ye kumlu, çakıllı dere.
+
+## Belgelenmiş Mekke (kaynaklı yerler)
+79. 13 Kureyş kolunun mahalle bölgeleri: haritada renkli, aç/kapa.
+80. Haritada türüne göre renkli işaretler: ev, kuyu, çarşı, panayır, konak, mahalle.
+81. Gezi noktalarında kategori sekmeleri.
+82. Gezi noktalarında arama.
+83. Kuyularda "Kuyudan su çek" eylemi.
+84. Belgeli evlerin kapısına levha, yanına gelince "Bu ev hakkında".
+
+Yeni kuyular: 85 Acûl · 86 Secle · 87 Tavî · 88 Humm · 89 Meymûn b. Hadramî · 90 Kerr Âdem · 91 Selâsil · 92 Sukyâ · 93 Tuvâ.
+
+Yeni belgeli evler: 94 Hz. Hatice'nin evi · 95 Dâru'l-Abbâs · 96 Ümmü Hânî'nin evi · 97 Ebû Leheb'in evi · 98 Dâr Ebî Süfyân · 99 Utbe b. Rebî'a'nın evi · 100 Dâru'l-Erkam · 101 Ebû Bekir'in evi · 102 Hakîm b. Hizâm'ın evi · 103 Dâr Cübeyr b. Mut'im · 104 Dâru'l-Ezrak · 105 Dâr Kays b. Mahreme · 106 Akîl'in evi · 107 Sehm evleri · 108 Abdullah b. Ced'ân'ın evi (Hilfü'l-fudûl).
+
+Yeni çarşılar: 109 Hazvere · 110 Sûku'l-Leyl · 111 Dareyn kervan pazarı · 112 Süveyka · 113 Eski koyun pazarı · 114 Sarraflar ve kumaşçılar (temsilî).
+
+Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ecyâd · 118 Şi'b İbn Âmir · 119 Kedâ geçidi · 120 Muhassab (Hayf Benî Kinâne) · 121 Kuzah tepesi · 122 Zî Tuvâ.
+
+## Kaynak çalışması
+123. Şehir Atlası belgesi (10 bölüm). Ezrakî'nin mahalleler, evler, kuyular, dağlar bölümleri; İbnü'd-Diyâ; TDV.
+124. Panayır araştırması: Ukâz (Zilkade 1–20), Mecenne (Zilkadenin son on günü), Zülmecâz (Zilhicce 1–8).
+125. Veri dosyaları kodun dışında: `site/dunya/icerik/atlas.js`, `site/dunya/icerik/oyun.js`.
+
+## Teknik
+- Duman testi; artık şunları da sınıyor:
+  - kuyular, belgeli evler, panayır,
+  - oyun durakları (`OYUN=1`),
+  - patikalar, şehirdeki avlu ve ev sayısı.
+- Yayın: Cloudflare Workers + Durable Object (`worker/index.js`, `wrangler.jsonc`).

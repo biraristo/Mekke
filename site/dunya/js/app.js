@@ -493,12 +493,12 @@ const tones=[0xc8bba6,0xbcae99,0xd1c3ab,0xb0a28d,0xc2b29a,0xa99b88,0xcdbb9f].map
     tmh.setColorAt(i,thc[Math.floor(h.tone*thc.length)])});
   if(tmh.instanceColor)tmh.instanceColor.needsUpdate=true;tmh.receiveShadow=true;tmh.frustumCulled=false;scene.add(tmh);
   // yuvarlak ağıl: alçak taş duvar, bir yanı açık
-  const penGeo=new THREE.CylinderGeometry(1,1,1,20,1,true,0.5,5.4);penGeo.translate(0,0.5,0);
+  const penGeo=new THREE.CylinderGeometry(1,1,1,20,1,true,0.5,5.4);penGeo.translate(0,0.5,0);{const u=penGeo.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*7,u.getY(i)*0.6)}
   const pens=[],trees=[],ovens=[];
   for(const y of yards){const c=Math.cos(y.ry),s=Math.sin(y.ry),Wp=(lx,lz)=>[y.x+lx*c+lz*y.fs*s,y.z-lx*s+lz*y.fs*c];
     const free=y.D-y.used-0.6;if(free<2.5)continue;
     const r=Math.min(2.6,free/2-0.4,y.W/4);const side=y.gx>0?-1:1;
-    if(r>1.6&&rnd()<0.35){const q=Wp(side*(y.W/2-0.5-r),y.D/2-0.5-r);pens.push([q[0],q[1],r,y.ry+rnd()*6.28]);
+    if(r>1.6&&rnd()<0.35&&Math.hypot(y.x,y.z)>220){const q=Wp(side*(y.W/2-0.5-r),y.D/2-0.5-r);pens.push([q[0],q[1],r,y.ry+rnd()*6.28]);
       for(let k=0;k<8;k++){const a=k/8*6.283;if(k===2)continue;const px=q[0]+Math.cos(a)*r,pz=q[1]+Math.sin(a)*r;addBox({x0:px-0.6,x1:px+0.6,z0:pz-0.6,z1:pz+0.6,o:{x:px,z:pz,c:1,s:0,hw:0.35,hd:0.35,top:H(px,pz)+1}})}}
     else if(rnd()<0.55){const q=Wp(side*(y.W/4),y.D/2-free/2-0.4);trees.push([q[0],q[1]])}
     if(rnd()<0.4){const q=Wp(-side*(y.W/2-1.3),-y.D/2+y.used+0.8);ovens.push(q)}}
@@ -521,7 +521,7 @@ const tones=[0xc8bba6,0xbcae99,0xd1c3ab,0xb0a28d,0xc2b29a,0xa99b88,0xcdbb9f].map
   if(cr.instanceColor)cr.instanceColor.needsUpdate=true;tr.castShadow=cr.castShadow=true;tr.frustumCulled=cr.frustumCulled=false;scene.add(tr);scene.add(cr);};
   mkAcacia(trees);window.__acacMk=mkAcacia;
   // yuvarlak kulübeler (kaynakta: Mekkeliler önceleri evlerini Kâbe'ye saygıdan yuvarlak yapardı): taş-kerpiç duvar, konik çalı dam, kapı boşluğu
-  const hwG=new THREE.CylinderGeometry(1,1.06,1,16,1,true);hwG.translate(0,0.5,0);const hrG=new THREE.ConeGeometry(1.22,1,16,1);hrG.translate(0,0.5,0);
+  const hwG=new THREE.CylinderGeometry(1,1.06,1,16,1,true);hwG.translate(0,0.5,0);{const u=hwG.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*6,u.getY(i)*0.9)}const hrG=new THREE.ConeGeometry(1.22,1,16,1);hrG.translate(0,0.5,0);
   const hW=new THREE.InstancedMesh(hwG,MAT({color:0xffffff,map:texWall,side:THREE.DoubleSide,roughness:0.95}),Math.max(1,huts.length)),hR=new THREE.InstancedMesh(hrG,MAT({color:0xffffff,map:texThatch,roughness:1}),Math.max(1,huts.length)),hD=new THREE.InstancedMesh(unitBox,MAT({color:0x17110c}),Math.max(1,huts.length));
   huts.forEach(([x,z,r],i)=>{const y=H(x,z)-0.2,h=2.1+rnd()*0.4,a=rnd()*6.28;dm.position.set(x,y,z);dm.rotation.set(0,a,0);dm.scale.set(r,h,r);dm.updateMatrix();hW.setMatrixAt(i,dm.matrix);hW.setColorAt(i,tones[i%tones.length]);
     dm.position.set(x,y+h-0.05,z);dm.scale.set(r,1.3+r*0.25,r);dm.updateMatrix();hR.setMatrixAt(i,dm.matrix);hR.setColorAt(i,thc[i%thc.length]);
@@ -562,6 +562,17 @@ const k600=new THREE.Group(),k606=new THREE.Group();
   const a=KX/2+0.6,b=8.6,cz=-KZ/2,N=18;
   for(let j=0;j<N;j++){const t0=Math.PI*(0.12+0.76*j/N),t1=Math.PI*(0.12+0.76*(j+1)/N);const p0=[a*Math.cos(t0),cz-b*Math.sin(t0)],p1=[a*Math.cos(t1),cz-b*Math.sin(t1)];
     const m=bx(1.3,1.3,Math.hypot(p1[0]-p0[0],p1[1]-p0[1])+0.15,matHatim,(p0[0]+p1[0])/2,0.65,(p0[1]+p1[1])/2,k606);m.rotation.y=Math.atan2(p1[0]-p0[0],p1[1]-p0[1])}
+}
+// örtü (kisve): cahiliyede Kâbe'ye farklı kumaşlar asılır, eskisi indirilmeden yenisi üstüne asılırdı (Ezrakî). Yemen'in çizgili bezleri ve koyu yünlü örtüler; biçimi temsilîdir
+{
+  const cl=[0x6a2a26,0xd9cdb4,0x2e2a40,0x8a6a3a,0x4a3a34,0x7a3a2a].map(c=>new THREE.Color(c)),top=9;
+  const mats=[MAT({color:0xffffff,map:texStripe,side:THREE.DoubleSide,roughness:0.95}),MAT({color:0xffffff,map:texCloth,side:THREE.DoubleSide,roughness:1})];
+  const face=(len,nx,nz,rot,door)=>{const n=Math.max(3,Math.round(len/1.55));for(let i=0;i<n;i++){const w=len/n+0.12,c=-len/2+(i+0.5)*len/n;
+      const lo=door&&c>1.1&&c<3.3?5.3:0.9+((i*7)%3)*0.25,hgt=top-0.05-lo;const g=new THREE.PlaneGeometry(w,hgt,3,8),p=g.attributes.position;
+      for(let k=0;k<p.count;k++){const y=p.getY(k),x=p.getX(k);p.setZ(k,0.03+0.05*Math.sin(x*3+i)+0.04*(0.5-y/hgt)*Math.sin(i*2.1))}g.computeVertexNormals();
+      const m=new THREE.Mesh(g,mats[(i+(door?1:0))%2].clone());m.material.color.copy(cl[Math.abs(i*5+(door?2:0)+Math.round(nx*3+nz*5)+12)%cl.length]);
+      const off=0.04+(i%2)*0.03;m.position.set(nx*(KX/2+off)+(nz?c:0),lo+hgt/2,nz*(KZ/2+off)+(nx?c:0));m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;k606.add(m)}};
+  face(KZ,1,0,Math.PI/2,true);face(KZ,-1,0,-Math.PI/2,false);face(KX,0,1,0,false);face(KX,0,-1,Math.PI,false);
 }
 [k600,k606].forEach(g=>{const s=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,8),matHacer);s.scale.set(1,0.8,0.6);s.position.set(KX/2+0.05,1.5,KZ/2+0.05);s.rotation.y=Math.PI/4;g.add(s)});
 k600.visible=false;   // Keşfet'te Kâbe, Kureyş'in 605'teki tamirinden sonraki hâliyle
@@ -830,8 +841,8 @@ for(const c of CEM){const g=new THREE.Group();g.position.set(c.x,H(c.x,c.z),c.z)
 }
 /* ---------- Belgelenmiş Mekke: atlas kayıtları (icerik/atlas.js) sahnede: kuyular, belgeli evler, panayırlar, konak yerleri ---------- */
 const ATLAS=globalThis.MEKKE_ATLAS||{kayitlar:[],kabileler:[],etiketAd:{}};
-const AT_G={ev:'Evler ve mülkler',kuyu:'Kuyular',carsi:'Çarşılar ve panayırlar',panayir:'Çarşılar ve panayırlar',konak:'Giriş ve konak yerleri',gecit:'Giriş ve konak yerleri',mezar:'Giriş ve konak yerleri'};
-const AT_K={ev:'Belgeli ev',kuyu:'Kuyu',carsi:'Çarşı',panayir:'Panayır',konak:'Konak yeri',gecit:'Geçit',mezar:'Mezarlık'};
+const AT_G={ev:'Evler ve mülkler',kuyu:'Kuyular',carsi:'Çarşılar ve panayırlar',panayir:'Çarşılar ve panayırlar',konak:'Giriş ve konak yerleri',gecit:'Giriş ve konak yerleri',mezar:'Giriş ve konak yerleri',vadi:'Mahalleler ve vadiler'};
+const AT_K={ev:'Belgeli ev',kuyu:'Kuyu',carsi:'Çarşı',panayir:'Panayır',konak:'Konak yeri',gecit:'Geçit',mezar:'Mezarlık',vadi:'Mahalle / vadi'};
 const AT_SKIP=new Set(['nedve','mevlid','hacun']);   // bunlar zaten gezi noktası
 function atXZ(k){const s=k.xz;if(!s)return null;if(Array.isArray(s))return s.slice();
   const r=RC[s.rota||s.rotaSonu];if(!r)return null;
@@ -865,7 +876,7 @@ function addCamp(cx,cz,o){const dm=new THREE.Object3D(),tl=[],sl=[],fl=[];
   buildDomes(tl.filter(t=>t[3]).map(([x,z])=>[x,z,2.2+rnd()*0.9]));
   const cm=new THREE.InstancedMesh(camelSitGeo,MAT({color:0xffffff}),Math.max(1,sl.length)),coats=[0xb8915e,0xa47c4c,0xc9a678,0x8f6a43].map(c=>new THREE.Color(c));
   sl.forEach(([x,z,ry],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,ry,0);dm.scale.setScalar(0.9+rnd()*0.2);dm.updateMatrix();cm.setMatrixAt(i,dm.matrix);cm.setColorAt(i,coats[i%4])});
-  if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;cm.frustumCulled=false;scene.add(cm);
+  cm.count=sl.length;if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;cm.frustumCulled=false;scene.add(cm);
   const ring=new THREE.InstancedMesh(new THREE.TorusGeometry(0.55,0.14,5,10),MAT({color:0x4a4038}),Math.max(1,fl.length)),flame=new THREE.InstancedMesh(new THREE.ConeGeometry(0.32,0.9,7),new THREE.MeshBasicMaterial({color:0xffa040}),Math.max(1,fl.length));
   fl.forEach(([x,z],i)=>{dm.rotation.set(-Math.PI/2,0,0);dm.position.set(x,H(x,z)+0.08,z);dm.scale.setScalar(1);dm.updateMatrix();ring.setMatrixAt(i,dm.matrix);dm.rotation.set(0,0,0);dm.position.set(x,H(x,z)+0.45,z);dm.updateMatrix();flame.setMatrixAt(i,dm.matrix)});
   ring.frustumCulled=flame.frustumCulled=false;scene.add(ring);scene.add(flame)}
@@ -896,7 +907,7 @@ function addWell(x,z){const g=new THREE.Group(),y=H(x,z);g.position.set(x,y-0.15
 const signGeo=mergeGeos([[new THREE.CylinderGeometry(0.06,0.07,1.7,6),[0,0.85,0]],[new THREE.BoxGeometry(0.62,0.42,0.06),[0,1.62,0.08]]]);
 const signs=[];
 {
-  const OG=['ev','kuyu','carsi','panayir','konak','gecit','mezar'];
+  const OG=['vadi','ev','kuyu','carsi','panayir','konak','gecit','mezar'];
   const list=ATLAS.kayitlar.filter(k=>!AT_SKIP.has(k.id)).sort((a,b)=>OG.indexOf(a.tur)-OG.indexOf(b.tur));
   for(const k of list){let q=atXZ(k);if(!q)continue;let [x,z]=q,look=null,lk=1.5,my=4;
     if(k.tur==='ev'&&Math.max(Math.abs(x),Math.abs(z))<1300){let best=null,bd=70;for(const h of houses){const d=Math.hypot(h.x-x,h.z-z);if(d<bd&&!h.doc){bd=d;best=h}}
@@ -921,6 +932,8 @@ const signs=[];
       if(slope(x,z)>0.2||boxHit(x,z,1.6)||onLane(x,z,1.5))continue;pl.push([x,z]);addBox({x0:x-0.6,x1:x+0.6,z0:z-0.6,z1:z+0.6,o:{x,z,c:1,s:0,hw:0.25,hd:0.25,top:H(x,z)+6}});if(pl.length%n===0)break}}
     for(const [fx,fz] of FAIRS)for(let t=0;t<14;t++){const a=rnd()*6.28,d=95+rnd()*40,x=fx+Math.cos(a)*d,z=fz+Math.sin(a)*d;if(!boxHit(x,z,2))pl.push([x,z])}
     addPalms(pl)}
+  // Kuzah tepesinde gece yanan ateş
+  {const kz=ATLAS_P.find(p=>p.id==='at-kuzah');if(kz)addCamp(kz.x,kz.z,{tents:0,camels:0,fires:3,r0:3,r1:6})}
   // Zî Tuvâ: şehre girmeden konaklayan bir kafile
   const zt=ATLAS_P.find(p=>p.id==='at-zituva');if(zt)addCamp(zt.x,zt.z,{tents:7,camels:12,fires:2,r0:10,r1:34});
   if(signs.length){const sm=new THREE.InstancedMesh(signGeo,MAT({color:0xc89a5a,map:texWood}),signs.length),dm=new THREE.Object3D();
@@ -969,7 +982,7 @@ const PEOPLE=(()=>{
   for(let i=0;i<90*PF;i++)add({mode:'tawaf',r:15.5+Math.sqrt(rnd())*12,phi:rnd()*6.28,v:0.9+rnd()*0.5,woman:rnd()<0.3,white:rnd()<0.55});
   for(let i=0;i<26*PF;i++)add({mode:'say',s:rnd(),dir:rnd()<.5?1:-1,off:(rnd()-.5)*8});
   const idleAt=(cx,cz,R,n,wh)=>{for(let k=0;k<n*PF;k++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*0.7;if(boxHit(x,z,0.6)||Math.hypot(x,z)<12||Math.hypot(x-ZEM[0],z-ZEM[1])<3)continue;add({mode:'idle',x,z,ry:rnd()*6.28,white:wh&&rnd()<0.7})}};
-  idleAt(-8,170,40,45,false);idleAt(-35,-30,14,10,false);idleAt(25,10,8,10,false);
+  idleAt(-8,170,40,45,false);idleAt(-6,230,22,50,false);idleAt(-6,120,18,30,false);idleAt(-35,-30,14,10,false);idleAt(25,10,8,10,false);
   idleAt(7100,1100,450,140,true);idleAt(11400,4300,320,70,true);idleAt(16100,7400,700,170,true);idleAt(16340,7495,40,30,true);
   for(const c of CEM)idleAt(c.x,c.z,14,8,true);
   for(const [fx,fz] of FAIRS){idleAt(fx,fz,22,40,false);idleAt(fx,fz,90,50,false)}
@@ -1075,7 +1088,8 @@ const P=[
   text:{600:["Hz. İbrâhim ve oğlu İsmâil'in attığı temeller üzerinde duran Kâbe, bu yıllarda çatısızdı. Duvarları yaklaşık 9 zira (4,5 metre kadar) yüksekliğindeydi ve kapısı yere bitişikti. Bugün Hicr denilen alan da binanın içinde kalıyordu.",
                "Kâbe vadinin en alçak kesimindedir; yağmurlu yıllarda dağlardan inen seller buraya kadar ulaşırdı. Câhiliye döneminde içinde ve çevresinde putlar bulunuyordu; en büyüklerinden Hübel içerideydi."],
         606:["605 yılı civarında bir yangın ve ardından gelen sel duvarları zayıflatınca Kureyş, Kâbe'yi yıkıp yeniden yaptı. Şuaybe kıyısında karaya oturan bir geminin kerestesi kullanıldı; duvarlar bir sıra taş, bir sıra ahşap olarak örüldü.",
-               "Yükseklik iki katına, 18 zira (yaklaşık 9 metre) çıkarıldı, üstü örtüldü ve kapı yerden yükseğe alındı. Sadece helal kazançla yapılması istendiği için para yetmedi ve Hicr bölümü dışarıda bırakıldı."]},
+               "Yükseklik iki katına, 18 zira (yaklaşık 9 metre) çıkarıldı, üstü örtüldü ve kapı yerden yükseğe alındı. Sadece helal kazançla yapılması istendiği için para yetmedi ve Hicr bölümü dışarıda bırakıldı.",
+               "Kâbe'nin üzerine örtü (kisve) asılırdı. Ezrakî'ye göre cahiliyede eski örtü indirilmeden yenisi üstüne asılırdı; Yemen'in çizgili bezleri de kullanılırdı. Burada gösterilen kumaşların renk ve desenleri temsilîdir."]},
   src:"Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Kâbe\"."},
  {g:'Harem',id:'hacer',name:"Hacerü'l-Esved",kind:'Kâbe',x:7.6,z:0.6,my:3.2,view:[15,4],look:[7.6,0.6,1.5],
   text:{600:["Kâbe'nin doğu köşesine yerleştirilmiş siyah taş. Tavaf bu köşeden başlar.","Beş yıl kadar sonraki yeniden inşada bu taşı yerine kimin koyacağı, kabileleri neredeyse savaşın eşiğine getirecek."],
@@ -1210,14 +1224,14 @@ function trailPath(tx,tz,sx,sz){
   if(nx*nz>260000){(window.__trDbg=window.__trDbg||[]).push('büyük '+nx+'x'+nz);return null}
   const h=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)h[j*nx+i]=H(x0+i*s,z0+j*s);
   const id=(x,z)=>clamp(Math.round((z-z0)/s),0,nz-1)*nx+clamp(Math.round((x-x0)/s),0,nx-1);
-  for(const lim of [0.55,0.9]){
+  for(const lim of [0.45,0.62,0.9]){
     const S=id(sx,sz),T=id(tx,tz),G=new Float64Array(nx*nz).fill(1e9),F=new Int32Array(nx*nz).fill(-1),heap=[[0,S]];G[S]=0;
     const push=(f,i)=>{heap.push([f,i]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
     const pop=()=>{const t=heap[0],l=heap.pop();if(heap.length){heap[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<heap.length&&heap[a][0]<heap[m][0])m=a;if(b<heap.length&&heap[b][0]<heap[m][0])m=b;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m}}return t};
     const tX=T%nx,tZ=(T/nx)|0;let ok=false,it=0;
     while(heap.length&&it++<400000){const [,c]=pop();if(c===T){ok=true;break}const cx=c%nx,cz=(c/nx)|0;
       for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],[2,1],[1,2],[-2,1],[-1,2],[2,-1],[1,-2],[-2,-1],[-1,-2]]){const ax=cx+dx,az=cz+dz;if(ax<0||az<0||ax>=nx||az>=nz)continue;const n=az*nx+ax,L=Math.hypot(dx,dz)*s,g=Math.abs(h[n]-h[c])/L;if(g>lim&&Math.hypot(ax-tX,az-tZ)*s>45)continue;
-        const ng=G[c]+L*(1+g*1.5);if(ng<G[n]){G[n]=ng;F[n]=c;push(ng+Math.hypot(ax-tX,az-tZ)*s,n)}}}
+        const ng=G[c]+L*(1+g*g*9);if(ng<G[n]){G[n]=ng;F[n]=c;push(ng+Math.hypot(ax-tX,az-tZ)*s,n)}}}
     if(!ok){(window.__trDbg=window.__trDbg||[]).push('lim '+lim+' it '+it+' grid '+nx+'x'+nz+' hedefH '+Math.round(h[T])+' başH '+Math.round(h[S]));continue}
     const pts=[];for(let c=T;c>=0;c=F[c])pts.push([x0+(c%nx)*s,z0+((c/nx)|0)*s]);pts.reverse();
     // pürüzleri yumuşat
@@ -1233,7 +1247,7 @@ function trailStart(tx,tz){// zirveden Kâbe yönüne doğru inip eğimin yatı�
   const T0_=performance.now();if(globalThis.PATIKALAR)for(const t of PATIKALAR)TRAILS.push(t);else for(const [name,tx,tz] of want){const [sx,sz]=trailStart(tx,tz),r=trailPath(tx,tz,sx,sz);(window.__trDbg=window.__trDbg||[]).push(name+' başlangıç '+Math.round(sx)+','+Math.round(sz)+(r?' ok':' yok')+' '+Math.round(performance.now()-T0_)+'ms');if(!r)continue;const xs=r.pts.map(p=>p[0]),zs=r.pts.map(p=>p[1]);
     TRAILS.push({name,pts:r.pts,lim:r.lim,x0:Math.min(...xs)-4,x1:Math.max(...xs)+4,z0:Math.min(...zs)-4,z1:Math.max(...zs)+4,len:polyLen(r.pts).pop()})}
   // görünüş: açık renkli, toz toprak yol şeridi; kenarlarda dizili taşlar; dik yerlerde taş basamaklar
-  const mat=MAT({color:0xd9c7a4,map:texGround,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});const stones=[],steps=[];
+  const mat=MAT({color:0xb9a27e,map:texGround,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});const stones=[],steps=[];
   for(const t of TRAILS){const S=[];const pts=t.pts;for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx_,bz]=pts[i+1],L=Math.hypot(bx_-ax,bz-az),n=Math.max(1,Math.ceil(L/2));for(let q=0;q<n;q++)S.push([ax+(bx_-ax)*q/n,az+(bz-az)*q/n])}S.push(pts[pts.length-1]);
     const pos=[],uv=[],ind=[],w=1.7;
     S.forEach((p,i)=>{const a=S[Math.max(0,i-1)],b=S[Math.min(S.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=-tz,nz=tx;
@@ -1259,7 +1273,7 @@ function RP(k,s){const r=RC[k];return polyAt(r.pts,r.cum,Math.min(s,r.cum[r.cum.
 function RPv(k,s){return RP(k,Math.max(0,s-40))}
 const markerMat=new THREE.MeshBasicMaterial({color:0xe6a53a,fog:false}),markerGeo=new THREE.OctahedronGeometry(0.8,0);
 // türüne göre renk: belgeli ev açık kum, kuyu mavi, çarşı ve panayır mor, konak ve geçit yeşil
-const TCOL={ev:'#e9d3a8',kuyu:'#4aa3d8',carsi:'#a46ad8',panayir:'#a46ad8',konak:'#5fb07a',gecit:'#5fb07a',mezar:'#9a9088'};
+const TCOL={ev:'#e9d3a8',kuyu:'#4aa3d8',carsi:'#a46ad8',panayir:'#a46ad8',konak:'#5fb07a',gecit:'#5fb07a',mezar:'#9a9088',vadi:'#d8a46a'};
 const tMats={};function tMat(t){return tMats[t]||(tMats[t]=new THREE.MeshBasicMaterial({color:new THREE.Color(TCOL[t]||'#e6a53a'),fog:false}))}
 const labelsEl=$('labels');
 P.forEach(p=>{
@@ -2051,7 +2065,8 @@ function tick(now){
   {const ac=$('altCtl');if(ac.hidden===air)ac.hidden=!air}
 }
 // instanced groups (houses, camels, tents, people…) spread far from their origin, so never cull them as one box
-scene.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false});
+scene.traverse(o=>{if(o.isInstancedMesh){o.frustumCulled=false;const m=o.instanceMatrix&&o.instanceMatrix.array;   // boş listeden kalan tek örnek (birim matris, Kâbe'nin ortasında) gizlenir
+  if(o.count===1&&m&&m[0]===1&&m[5]===1&&m[10]===1&&m[12]===0&&m[13]===0&&m[14]===0)o.count=0}});
 applyQuality();
 requestAnimationFrame(tick);
 $('startBtn').disabled=false;$('startBtn').textContent=GAME?'Oyuna başla':'Gezintiye başla';

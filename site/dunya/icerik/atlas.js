@@ -74,7 +74,7 @@ globalThis.MEKKE_ATLAS = {
   ],
 
   // ---- Tek tek yerler (sonraki adımlarda oyuna yerleştirilecek) -----------------
-  // tur: ev | kuyu | carsi | panayir | konak | gecit | mezar
+  // tur: ev | kuyu | carsi | panayir | konak | gecit | mezar | vadi
   // xz: yaklaşık oyun konumu: [x, z]; ya da { rota, yakin:[x,z], yan } (yolun o noktasından yana metre);
   //     ya da { rotaSonu: 'taif' } (yolun haritadaki ucu); null: henüz yerleştirilmedi
   kayitlar: [
@@ -123,6 +123,23 @@ globalThis.MEKKE_ATLAS = {
       bilgi: "Ukâz'dan sonra, Zilkadenin son on gününde kurulurdu. Ardından Zülmecâz'a geçilirdi." },
     { id: 'zituva', tur: 'konak', ad: 'Zî Tuvâ', sahip: '', yer: "Kâbe'nin kuzeybatısında, şehre girişten önceki vadi", kaynak: 'Buhârî, Hac; Saudipedia "Tuwa Well"', etiket: 'olculmus', xz: [-1220, -620],
       bilgi: "Kuzeyden ve batıdan gelen kafileler geceyi burada geçirir, sabah şehre girerdi." },
+    // vadiler ve mahalleler
+    { id: 'mala', tur: 'vadi', ad: "Ma'lâ (yukarı Mekke)", sahip: 'Abdşems, Muttalib, Hâşim kolları', yer: "Vadinin kuzeyi; Mina'ya giden hacı yolunun başı", kaynak: 'EZ s. 649; TDV "Mekke"', etiket: 'kaynakta', xz: [190, -640],
+      bilgi: "Şehrin yukarı yarısı. Hacılar Mina'ya buradan çıkar, Medine ve Şam'dan gelenler buradan iner." },
+    { id: 'mesfele', tur: 'vadi', ad: 'Mesfele (aşağı Mekke)', sahip: 'Mahzûm, Teym, Cumah kolları', yer: "Safâ'nın altından Ecyâd'a ve güneybatıya inen yarı", kaynak: 'EZ s. 649', etiket: 'kaynakta', xz: [-120, 470],
+      bilgi: 'Şehrin aşağı yarısı; Yemen ve Cidde yönüne açılır. Seller vadiden buraya doğru akar.' },
+    { id: 'ecyad', tur: 'vadi', ad: 'Ecyâd', sahip: 'Mahzûm oğulları', yer: "Ebû Kubeys'in güney eteğinde, büyük ve küçük Ecyâd", kaynak: 'EZ s. 642', etiket: 'kaynakta', xz: [150, 330],
+      bilgi: "Mahzûm oğullarının evleri buradaydı. Ecyâd'ın ağzında sarraflar ve kumaşçılar çalışırdı (sonraki dönem adları)." },
+    { id: 'sibamir', tur: 'vadi', ad: "Şi'b İbn Âmir", sahip: 'Muttalib ve Abdşems kolları', yer: "Yukarı Mekke'de yan vadi; ağzında Sûku's-Sâ'a", kaynak: 'EZ s. 618, 625', etiket: 'kaynakta', xz: [440, -660],
+      bilgi: 'Yan vadinin ağzında Muttalib oğullarından Kays b. Mahreme\'nin evi ve bir çarşı vardı.' },
+    { id: 'koyunpazari', tur: 'carsi', ad: 'Eski koyun pazarı', sahip: '', yer: "Yukarı Mekke, Şi'b İbn Âmir'in karşısı", kaynak: 'EZ s. 627', etiket: 'kaynakta', xz: [360, -560],
+      bilgi: 'Hayvan alım satımı burada yapılırdı. Hac mevsiminde kurbanlıklar da buradan alınırdı.' },
+    { id: 'sarraflar', tur: 'carsi', ad: 'Sarraflar ve kumaşçılar', sahip: 'Mahzûm evleri yanı', yer: "Ecyâd'ın ağzı, Safâ'nın altı", kaynak: 'EZ s. 642', etiket: 'temsili', xz: [110, 175],
+      bilgi: "Ezrakî bu çarşıyı kendi zamanındaki (9. yy) adlarıyla anar. Mekke'de para bozanlar ve kumaş satanlar elbette vardı; yeri temsilîdir." },
+    { id: 'muhassab', tur: 'konak', ad: 'Muhassab (Hayf Benî Kinâne)', sahip: 'Kinâne', yer: "Mekke ile Mina arasında geniş vadi tabanı", kaynak: 'İbn Hişâm, es-Sîre; TDV "Muhassab"', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [1900, -900], yan: 40 },
+      bilgi: "Hacılar Mina'dan dönerken burada konaklardı. Kureyş'in Hâşimoğullarını boykot kararını burada aldığı nakledilir." },
+    { id: 'kuzah', tur: 'konak', ad: "Kuzah tepesi (Meş'ar-i Harâm)", sahip: '', yer: "Müzdelife'de küçük tepe", kaynak: 'Bakara 2:198; TDV "Meş\'ar-i Harâm"', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [11600, 4350], yan: 70 },
+      bilgi: "Cahiliyede hacılar Müzdelife gecesi bu tepenin üzerinde ateş yakardı; Kureyş'ten Hums denenler vakfeyi burada yapardı." },
     // geçitler ve mezarlık
     { id: 'keda', tur: 'gecit', ad: 'Kedâ geçidi', sahip: '', yer: "Hacûn'un üstü; Medine ve Şam'dan gelenlerin girişi", kaynak: 'EZ s. 645', etiket: 'kaynakta', xz: [240, -1200] },
     { id: 'kuda', tur: 'gecit', ad: 'Kudâ geçidi', sahip: '', yer: 'Aşağı Mekke çıkışı; Cidde ve Yemen yönü', kaynak: 'TDV "Mekke"', etiket: 'kaynakta', xz: null },
