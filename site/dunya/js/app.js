@@ -645,7 +645,8 @@ const PEOPLE=(()=>{
   return{update,count:A.length};
 })();
 /* caravans moving on the trade roads */
-const CARAVANS=(()=>{const list=[];for(const [k,n,from,to] of [['sam',9,900,6000],['cidde',7,900,7000],['yemen',8,700,6000],['taif',7,200,5000],['hac',6,1500,4600]]){const r=RC[k];if(!r)continue;const s=from+rnd()*(to-from);list.push({r,n,s,from,to:Math.min(to,r.cum[r.cum.length-1]-50),dir:rnd()<.5?1:-1,v:1.3})}
+const CARAVANS=(()=>{const list=[];// dış yollarda uzun kervanlar; şehre girip çıkan, çarşıya kadar gelen kısa kervanlar
+for(const [k,n,from,to] of [['sam',9,900,6000],['cidde',7,900,7000],['yemen',8,700,6000],['taif',7,200,5000],['hac',6,1500,4600],['sam',5,40,1500],['cidde',4,40,1300],['yemen',6,40,1600],['hac',4,40,1500]]){const r=RC[k];if(!r)continue;const s=from+rnd()*(to-from);list.push({r,n,s,from,to:Math.min(to,r.cum[r.cum.length-1]-50),dir:rnd()<.5?1:-1,v:1.3})}
   const tot=list.reduce((a,c)=>a+c.n,0),m=new THREE.InstancedMesh(camelGeo,MAT({color:0xb8915e}),tot);m.frustumCulled=false;m.castShadow=true;scene.add(m);
   const dm=new THREE.Object3D();
   function update(dt,now){let i=0;for(const c of list){c.s+=c.v*c.dir*dt;if(c.s<c.from){c.s=c.from;c.dir=1}else if(c.s>c.to){c.s=c.to;c.dir=-1}
@@ -653,6 +654,10 @@ const CARAVANS=(()=>{const list=[];for(const [k,n,from,to] of [['sam',9,900,6000
     m.instanceMatrix.needsUpdate=true}
   return{update}})();
 
+/* çarşıda yükünü indiren develer */
+{const pts=[[-14,186],[-10,192],[-18,195],[2,214],[7,219],[-3,231],[12,240],[-20,250]],m=new THREE.InstancedMesh(camelGeo,MAT({color:0xb8915e}),pts.length),dm=new THREE.Object3D();
+  pts.forEach(([x,z],i)=>{let fx=x,fz=z;for(let r=0;r<30&&boxHit(fx,fz,1.6);r+=1.5){fx=x+Math.cos(r)*r;fz=z+Math.sin(r)*r}dm.position.set(fx,H(fx,fz),fz);dm.rotation.set(0,rnd()*6.28,0);dm.scale.setScalar(0.95+rnd()*0.1);dm.updateMatrix();m.setMatrixAt(i,dm.matrix)});
+  m.castShadow=true;m.frustumCulled=false;scene.add(m)}
 /* ---------- ambient sound: desert wind (generated, starts on a click) ---------- */
 let audio=null,soundOn=false;
 function toggleSound(){
