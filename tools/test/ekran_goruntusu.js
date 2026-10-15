@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/*
+ * Sabit açılardan ekran görüntüsü (önce/sonra karşılaştırması için).
+ *
+ *   node tools/test/ekran_goruntusu.js <çıktı-klasörü> [--three=/yol/three.min.js]
+ *
+ * Siteyi yerel bir sunucuda açar, ekran kartı olmadan (SwiftShader) çizdirir ve
+ * aşağıdaki GORUNUMLER listesindeki her açı için bir PNG kaydeder.
+ * --three verilirse sayfanın CDN'den istediği Three.js bu yerel dosyayla değiştirilir
+ * (çevrimdışı ortamda eski sürümün görüntüsünü almak için).
+ */
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+
+const KOK = path.resolve(__dirname, '../../site');
+const cikti = path.resolve(process.argv[2] || 'ekran');
+const threeArg = (process.argv.find(a => a.startsWith('--three=')) || '').slice(8);
+const sadece = (process.argv.find(a => a.startsWith('--sadece=')) || '').slice(9).split(',').filter(Boolean); // örn. --sadece=1,3
+
+// x doğu, z güney (metre, Kâbe merkez); yaw 0 = kuzeye bakış; pitch negatif = aşağı; saat: 0 sabah 1 öğle 2 akşam 3 gece
+const GORUNUMLER = [
+  { ad: '1-kusbakisi-vadi', x: -900, z: 900, alt: 600, yaw: -0.785, pitch: -0.45, saat: 2 },
+  { ad: '2-yerden-kabe', x: 6, z: 42, alt: 1.65, yaw: 0.14, pitch: 0.08, saat: 2 },
+  { ad: '3-ebu-kubeys-tarafi', x: -160, z: 30, alt: 30, yaw: -1.5708, pitch: -0.05, saat: 2 },
+  { ad: '4-daglar-ogle', x: -1500, z: 1800, alt: 900, yaw: -2.3, pitch: -0.3, saat: 1 },
+];
+
+const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ktx2': 'image/ktx2' };
+
+function sunucu() {
+  return new Promise(ok => {
+    const s = http.createServer((q, r) => {
+      let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+      if (p.endsWith('/')) p += 'index.html';
+      const f = path.join(KOK, p);
+      if (!f.startsWith(KOK) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+      r.writeHead(200, { 'Content-Type': TUR[path.extname(f)] || 'application/octet-stream' });
+      fs.createReadStream(f).pipe(r);
+    }).listen(0, () => ok(s));
+  });
+}
+
+(async () => {
+  fs.mkdirSync(cikti, { recursive: true });
+  const srv = await sunucu();
+  const port = srv.address().port;
+  const tarayici = await chromium.launch({
+    executablePath: process.env.CHROMIUM || undefined,
+    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  });
+  const sayfa = await tarayici.newPage({ viewport: { width: 1280, height: 720 } });
+  sayfa.on('pageerror', e => console.error('SAYFA HATASI:', e.message));
+  sayfa.on('console', m => { if (m.type() === 'error') console.error('KONSOL:', m.text()); });
+  await sayfa.route('**/*', rota => {
+    const u = rota.request().url();
+    if (threeArg && /\/three[^/]*\.js$/.test(u))
+      return rota.fulfill({ path: threeArg, contentType: 'text/javascript' });
+    if (u.startsWith(`http://localhost:${port}`)) return rota.continue();
+    if (/qrcode/.test(u)) return rota.fulfill({ body: 'window.QRCode=function(){};', contentType: 'text/javascript' });
+    return rota.abort(); // yazı tipleri vb. dış kaynaklar bu ortamda yok
+  });
+  await sayfa.addInitScript(() => { window.__MEKKE_TEST__ = true; });
+  await sayfa.goto(`http://localhost:${port}/dunya/`);
+  await sayfa.waitForFunction(() => !document.getElementById('startBtn').disabled, null, { timeout: 180000 });
+  await sayfa.click('#startBtn');
+  if (process.argv.includes('--golgesiz')) await sayfa.evaluate(() => document.getElementById('qBtn').click());
+  await sayfa.addStyleTag({ content: '#app>*:not(#gl){display:none!important}' });
+  for (const g of GORUNUMLER.filter(g => !sadece.length || sadece.includes(g.ad[0]))) {
+    await sayfa.evaluate(g => window.__MEKKE_TEST__.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat), g);
+    await sayfa.waitForTimeout(4000);
+    await sayfa.evaluate(g => window.__MEKKE_TEST__.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat), g);
+    await sayfa.waitForTimeout(2500);
+    await sayfa.screenshot({ path: path.join(cikti, g.ad + '.png'), timeout: 180000 });
+    console.log('kaydedildi:', g.ad);
+  }
+  await tarayici.close();
+  srv.close();
+})().catch(e => { console.error(e); process.exit(1); });

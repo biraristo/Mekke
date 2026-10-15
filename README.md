@@ -32,7 +32,7 @@ python3 -m http.server 8000
 
 Yayın: Cloudflare Workers (statik dosyalar, `wrangler.jsonc`), depodaki `site` klasörünü doğrudan yayınlar; `main` dalına her gönderimde site kendiliğinden güncellenir.
 
-İlk açılışta internet gerekir (3D kütüphanesi Three.js r128 ve yazı tipleri çevrimiçi yüklenir). Bir kez açıldıktan sonra site, uygulama gibi eklenebilir ve internetsiz de çalışır.
+İlk açılışta internet gerekir (yazı tipleri çevrimiçi yüklenir; 3D kütüphanesi Three.js r170 siteyle birlikte gelir). Bir kez açıldıktan sonra site, uygulama gibi eklenebilir ve internetsiz de çalışır.
 
 ## Klasör yapısı
 

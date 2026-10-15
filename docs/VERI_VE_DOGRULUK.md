@@ -50,3 +50,13 @@ Mekânlar gerçek enlem ve boylamlarından metreye çevrilerek yerleştirildi. K
 ## Evler
 
 Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler kaynaklarda geçen sokak ve mahalle düzenine göre, vadi tabanında ve sokakları açık bırakarak **temsilî** olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir.
+
+## Görsel malzeme (dokular ve ışık)
+
+| Malzeme | Kaynak | Lisans | Not |
+|---|---|---|---|
+| Arazi dokuları: kaya, kaya2, çakıl, kum, toprak | ambientCG: Rock035, Rock061, Ground110, Ground093A, Ground081 | CC0 | `tools/assets/dokulari_hazirla.py` ile ortalama renkleri Mekke granitine ve vadi kumuna göre ayarlanır; çıktı `site/dunya/assets/doku/` (bağlantılar `kaynaklar.json` içinde) |
+| Gökyüzü | Preetham gün ışığı modeli (three.js örneklerinden uyarlandı) | MIT | Hesaplanmış, indirme yok |
+| Güneşin yeri | Güneş konumu formülü, Mekke enlemi 21,42° K | — | **Ölçülmüş/hesaplanmış.** Yılın günü temsilîdir (ilkbahar ekinoksu), çünkü hac ayı mevsimler arasında dolaşıyordu. Saatler güneş saatidir. |
+
+Ham zip dosyaları depoya konmaz (yaklaşık 130 MB); betik onlardan yaklaşık 6 MB'lık site dosyalarını üretir.

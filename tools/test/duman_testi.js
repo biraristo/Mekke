@@ -41,8 +41,8 @@ Object.assign(global, {
 let tick = null;
 global.requestAnimationFrame = f => { if (f.name === 'tick') tick = f; };
 global.THREE = new Proxy({}, { get(t, k) {
-  if (k === 'Color') return class { constructor() { this.r = this.g = this.b = 0.5; } set() { return this; } copy() { return this; } lerp() { return this; } offsetHSL() { return this; } clone() { return this; } multiplyScalar() { return this; } };
-  if (k === 'Vector3') return class { constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); } set(x, y, z) { Object.assign(this, { x, y, z }); return this; } normalize() { return this; } copy() { return this; } project() { this.z = 0.5; return this; } };
+  if (k === 'Color') return class { constructor() { this.r = this.g = this.b = 0.5; } set() { return this; } setRGB() { return this; } copy() { return this; } lerp() { return this; } offsetHSL() { return this; } clone() { return this; } multiplyScalar() { return this; } };
+  if (k === 'Vector3') return class { constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); } set(x, y, z) { Object.assign(this, { x, y, z }); return this; } normalize() { return this; } transformDirection() { return this; } copy() { return this; } project() { this.z = 0.5; return this; } };
   if (k === 'BackSide' || k === 'DoubleSide') return 1;
   return t[k] || (t[k] = class { constructor() { return deep('new THREE.' + String(k)); } });
 } });
@@ -50,7 +50,7 @@ process.on('uncaughtException', e => fail('yakalanmamış hata', e));
 
 // --- sayfanın yerel betiklerini sırayla çalıştır --------------------------
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
+const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !/^https?:/.test(s) && !s.startsWith('vendor/'));
 let app = null;
 for (const src of local) {
   let code = fs.readFileSync(path.join(ROOT, src), 'utf8');
