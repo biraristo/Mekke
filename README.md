@@ -10,12 +10,13 @@ Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerin
 
 - NASA SRTM uydu ölçümüne dayanan, Kâbe'den Arafat'a 36 × 25 km'lik gerçek arazi
 - Gerçek koordinatlarında Kâbe, Safâ, Merve, Mina, Müzdelife, Arafat, Hira, Sevr ve diğer mekânlar
-- 600 yılı ve 605 sonrası (Kureyş'in tamiri) olmak üzere iki hâliyle Kâbe
+- 600 yılı ve 605 sonrası (Kureyş'in tamiri) olmak üzere iki hâliyle Kâbe; Makâm-ı İbrâhim, Zemzem kuyusu, Hira ve Sevr mağaraları
 - Kâbe çevresinde sıkışık mahalleler, çarşı, hac yolu ve dört kervan yolu
 - Hareket eden insanlar, tavaf edenler, kervanlar; Mina, Müzdelife ve Arafat'ta kalabalıklar
-- İhramlı oyuncu bedeni (erkek ve kadın), üçüncü şahıs kamera
-- Tavaftan cemrelere kadar 13 adımlı hac rehberi
-- Fare, dokunmatik ekran ve klavye kontrolleri; telefona özel hafif mod
+- İhramlı oyuncu bedeni: erkekte izâr ve ridâ (tavafta ıztıbâ), kadında tesettürlü elbise; yürüyüş ve ibadet hareketleri
+- Mekâna bağlı ibadetler, sıra zorunluluğu olmadan: tavaf (şavt sayımı), Makâm'da namaz, Zemzem'den su çekip içme, sa'y (hervele kesimi), saç kısaltma, Mina'da gece, Arafat vakfesi (zaman akar), Müzdelife'de konaklama ve taş toplama, cemrelere taş atma, mağaralara girme
+- Fiziksel gökyüzü, Mekke'deki gerçek güneş konumu, gölgeler; fotoğraf tabanlı arazi dokuları (ambientCG, CC0)
+- Dokun-git yürüyüş, sürükleyerek bakma, sade arayüz (bütün ayarlar tek menüde); bilgi kartları yalnızca istenince açılır; telefona özel hafif mod
 - Yerden 3 km yüksekliğe kadar kesintisiz yükselme, mini harita ve tam ekran harita
 
 Prototip, ileride modüler bir yapıya taşınacak bir ilk sürümdür. Yol haritası için [docs/YOL_HARITASI.md](docs/YOL_HARITASI.md).
@@ -32,7 +33,7 @@ python3 -m http.server 8000
 
 Yayın: Cloudflare Workers (statik dosyalar, `wrangler.jsonc`), depodaki `site` klasörünü doğrudan yayınlar; `main` dalına her gönderimde site kendiliğinden güncellenir.
 
-İlk açılışta internet gerekir (3D kütüphanesi Three.js r128 ve yazı tipleri çevrimiçi yüklenir). Bir kez açıldıktan sonra site, uygulama gibi eklenebilir ve internetsiz de çalışır.
+İlk açılışta internet gerekir (yazı tipleri çevrimiçi yüklenir; 3D kütüphanesi Three.js r170 siteyle birlikte gelir). Bir kez açıldıktan sonra site, uygulama gibi eklenebilir ve internetsiz de çalışır.
 
 ## Klasör yapısı
 
@@ -69,6 +70,7 @@ docs/                 Vizyon, mimari, kurallar, dönemler, yol haritası, fikirl
 ```bash
 node tools/test/duman_testi.js            # masaüstü profili
 node tools/test/duman_testi.js --telefon  # telefon profili
+node tools/test/ekran_goruntusu.js <klasör> [--sadece=1,5]  # sabit açılardan ekran görüntüsü (Playwright)
 ```
 
 Duman testi, uygulamayı ekran kartı olmadan çalıştırıp açılışı, düğmeleri ve hac rehberinin bütün adımlarını denetler.

@@ -35,7 +35,10 @@ function rockW(x,z){return Math.max(Math.abs(x),Math.abs(z))<1240?sg(RKC,x,z):sg
 function hsh(x,z){let h=Math.imul(x|0,374761393)^Math.imul(z|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf),a=hsh(xi,zi),b=hsh(xi+1,zi),c=hsh(xi,zi+1),d=hsh(xi+1,zi+1);return(a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*2-1}
 function crag(x,z){const n1=1-Math.abs(vn(x/150,z/150)),n2=1-Math.abs(vn(x/60+17.3,z/60-9.1)),n3=vn(x/24+3.7,z/24+5.2);return(n1*n1-0.45)*10+(n2*n2-0.45)*4+n3*1.3}
-function H(x,z){return E(x,z)-Y0+crag(x,z)*rockW(x,z)}
+// Hira ve Sevr zirveleri ölçümden yükseltildiği için düzgün koni gibi durmasın: zirvede kırıklı granit sırtları
+const PEAKS=[[3480,-3900],[2460,5040]];
+function peak(x,z){let v=0;for(const [px,pz] of PEAKS){const d=Math.hypot(x-px,z-pz);if(d<750){const w=sstep(750,120,d),r1=1-Math.abs(vn(x/95+11.3,z/95-4.1)),r2=1-Math.abs(vn(x/34-2.2,z/34+7.7));v+=w*((r1*r1-0.4)*26+(r2*r2-0.4)*8)}}return v}
+function H(x,z){return E(x,z)-Y0+crag(x,z)*rockW(x,z)+peak(x,z)}
 const XMIN=DEM.reg.x0,XMAX=DEM.reg.x0+(DEM.reg.nx-1)*DEM.reg.s,ZMIN=DEM.reg.z0,ZMAX=DEM.reg.z0+(DEM.reg.nz-1)*DEM.reg.s;
 const BX0=XMIN+1500,BX1=XMAX-1500,BZ0=ZMIN+1500,BZ1=ZMAX-1500; // walkable / flyable area
 const VX0=-6000,VX1=20500,VZ0=-7500,VZ1=11000;                  // where the hajj places and most detail are
@@ -45,21 +48,33 @@ const canvas=$('gl');
 // phones and small tablets get a lighter world; large touch screens (smartboards) keep the full one
 const LOW=matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<820;const PF=LOW?0.4:1;
 const renderer=new THREE.WebGLRenderer({canvas,antialias:!LOW,powerPreference:'high-performance',logarithmicDepthBuffer:true});
-let quality=0;
+// film-like response: bright desert sun and deep shadows both keep their detail
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.6;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+let quality=LOW?0:1;                       // 1 = shadows and full detail (default); phones start light
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(66,1,0.4,90000);
 camera.rotation.order='YXZ';
-scene.fog=new THREE.Fog(0xd9dcd6,800,9000);
-const hemi=new THREE.HemisphereLight(0xcfe0f0,0xa0825f,0.7);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff2dc,1.1);
-sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-140,right:140,top:140,bottom:-140,near:1,far:800});
-sun.shadow.bias=-0.0006;
+/* haze: thickens with distance and glows toward the sun (sun-facing haze is how desert air really looks) */
+const FOG_SUNV={x:0,y:1,z:0},FOG_SUNC={x:0,y:0,z:0};
+for(const k in THREE.ShaderLib){const u=THREE.ShaderLib[k].uniforms;if(u&&u.fogColor){u.uSunV={value:FOG_SUNV};u.uSunC={value:FOG_SUNC}}}
+THREE.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec3 vFogPos;\n#endif';
+THREE.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFogPos=mvPosition.xyz;\n#endif';
+THREE.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec3 vFogPos;uniform vec3 uSunV;uniform vec3 uSunC;\n#ifdef FOG_EXP2\nuniform float fogDensity;\n#else\nuniform float fogNear;uniform float fogFar;\n#endif\n#endif';
+THREE.ShaderChunk.fog_fragment='#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat fogFactor=1.0-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);\n#else\nfloat fogFactor=smoothstep(fogNear,fogFar,vFogDepth);\n#endif\nfloat fogSun=pow(max(dot(normalize(vFogPos),uSunV),0.0),5.0);\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor+uSunC*fogSun,fogFactor);\n#endif';
+const FOGD=0.000042;
+scene.fog=new THREE.FogExp2(0xd9dcd6,FOGD);
+const hemi=new THREE.HemisphereLight(0xcfe0f0,0xa0825f,0.5);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2dc,3);
+sun.shadow.mapSize.set(LOW?1024:4096,LOW?1024:4096);
+Object.assign(sun.shadow.camera,{left:-150,right:150,top:150,bottom:-150,near:1,far:1500});
+sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.5;
 scene.add(sun);scene.add(sun.target);
+const MAT=p=>new THREE.MeshStandardMaterial(Object.assign({roughness:0.9,metalness:0},p));
 
 /* ---------- procedural textures (drawn in the browser, no downloads) ---------- */
 const MAXA=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-function tex(size,seed,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size,mulberry32(seed));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MAXA;return t}
+function tex(size,seed,draw){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');draw(g,size,mulberry32(seed));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MAXA;t.colorSpace=THREE.SRGBColorSpace;return t}
 function wrap(S,x,y,r,fn){for(const ox of[-S,0,S])for(const oy of[-S,0,S]){if(x+ox<-r||x+ox>S+r||y+oy<-r||y+oy>S+r)continue;fn(x+ox,y+oy)}}
 function blotch(g,S,r,n,cols,rmin,rmax,a){for(let i=0;i<n;i++){const x=r()*S,y=r()*S,rr=rmin+r()*(rmax-rmin),c=cols[Math.floor(r()*cols.length)];g.globalAlpha=a*(0.4+r()*0.6);wrap(S,x,y,rr,(X,Y)=>{const gr=g.createRadialGradient(X,Y,0,X,Y,rr);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(X-rr,Y-rr,rr*2,rr*2)})}g.globalAlpha=1}
 function speck(g,S,r,n,cols,rmin,rmax,amin,amax){for(let i=0;i<n;i++){const x=r()*S,y=r()*S,s=rmin+r()*(rmax-rmin),e=0.6+r()*0.6,rot=r()*3;g.fillStyle=cols[Math.floor(r()*cols.length)];g.globalAlpha=amin+r()*(amax-amin);wrap(S,x,y,s,(X,Y)=>{g.beginPath();g.ellipse(X,Y,s,s*e,rot,0,7);g.fill()})}g.globalAlpha=1}
@@ -97,69 +112,175 @@ const texMacro=tex(256,131,(g,S,r)=>{g.fillStyle='#808080';g.fillRect(0,0,S,S);b
 function boxUV(w,h,d,tile){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,dims=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
   for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*dims[f][0]/tile,uv.getY(i)*dims[f][1]/tile)}return g}
 
-const skyU={top:{value:new THREE.Color(0x3f78bf)},hor:{value:new THREE.Color(0xd9dcd6)},sunC:{value:new THREE.Color(0xfff2dc)},sunD:{value:new THREE.Vector3(0,1,0)}};
-const sky=new THREE.Mesh(new THREE.SphereGeometry(70000,32,16),new THREE.ShaderMaterial({uniforms:skyU,side:THREE.BackSide,depthWrite:false,fog:false,
-  vertexShader:'#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);\n#include <logdepthbuf_vertex>\n}',
-  fragmentShader:'#include <common>\n#include <logdepthbuf_pars_fragment>\nuniform vec3 top;uniform vec3 hor;uniform vec3 sunC;uniform vec3 sunD;varying vec3 vP;void main(){\n#include <logdepthbuf_fragment>\nfloat h=max(vP.y,0.);vec3 c=mix(hor,top,pow(h,0.55));float s=max(dot(normalize(vP),normalize(sunD)),0.);c+=sunC*(pow(s,600.)*1.4+pow(s,10.)*0.22);gl_FragColor=vec4(c,1.);}'}));
+texMacro.colorSpace=THREE.NoColorSpace;
+
+/* ---------- ground textures: photographed rock, gravel, sand and earth (ambientCG, CC0), see tools/assets ----------
+   Five layers are packed into three texture arrays (colour, surface relief, occlusion/roughness/height). */
+const DOKU=['kaya','kaya2','cakil','kum','toprak'],DS=LOW?512:1024;
+const TSCALE=[9,11,4,5,4.5];                                   // metres covered by one tile of each layer
+const TMEAN=[0x5a5049,0x7c6554,0x8c7c68,0xc3ac87,0xa89477].map(h=>new THREE.Color(h)); // average colours (far away)
+const TREADY={value:0};
+function texArr(cs){const t=new THREE.DataArrayTexture(new Uint8Array(DS*DS*4*5),DS,DS,5);t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=MAXA;t.colorSpace=cs;return t}
+const TARR={renk:texArr(THREE.SRGBColorSpace),normal:texArr(THREE.NoColorSpace),veri:texArr(THREE.NoColorSpace)};
+(async()=>{
+  if(typeof Image==='undefined')return;
+  const load=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(src);im.src=src});
+  const jobs=[];for(const kind of ['renk','normal','veri'])for(let L=0;L<5;L++)jobs.push(load(`assets/doku/${DOKU[L]}_${kind}.jpg`).then(im=>({kind,L,im})));
+  const all=await Promise.all(jobs);
+  const cv=document.createElement('canvas');cv.width=cv.height=DS;const g=cv.getContext('2d',{willReadFrequently:true});
+  for(const {kind,L,im} of all){g.drawImage(im,0,0,DS,DS);const px=g.getImageData(0,0,DS,DS).data;
+    if(kind==='normal')for(let i=1;i<px.length;i+=4)px[i]=255-px[i];   // rows are stored top-down here, so green flips
+    TARR[kind].image.data.set(px,L*DS*DS*4)}
+  for(const k in TARR)TARR[k].needsUpdate=true;TREADY.value=1;
+})().catch(e=>console.warn('Arazi dokuları yüklenemedi:',e));
+
+/* ---------- physical sky (Preetham daylight model, adapted from three.js examples/Sky.js, MIT) ----------
+   The same sky, without the sun disc, is turned into the light that fills the shadows (image-based lighting). */
+const SKY_VS=`uniform vec3 sunPosition;uniform float rayleigh;uniform float turbidity;uniform float mieCoefficient;uniform vec3 up;
+varying vec3 vWorldPosition;varying vec3 vSunDirection;varying float vSunfade;varying vec3 vBetaR;varying vec3 vBetaM;varying float vSunE;
+const float e=2.718281828459045;const float pi=3.141592653589793;
+const vec3 totalRayleigh=vec3(5.804542996261093E-6,1.3562911419845635E-5,3.0265902468824876E-5);
+const vec3 MieConst=vec3(1.8399918514433978E14,2.7798023919660528E14,4.0790479543861094E14);
+const float cutoffAngle=1.6110731556870734;const float steepness=1.5;const float EE=1000.0;
+float sunIntensity(float c){c=clamp(c,-1.0,1.0);return EE*max(0.0,1.0-pow(e,-((cutoffAngle-acos(c))/steepness)));}
+vec3 totalMie(float T){float c=(0.2*T)*10E-18;return 0.434*c*MieConst;}
+void main(){vec4 wp=modelMatrix*vec4(position,1.0);vWorldPosition=wp.xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);gl_Position.z=gl_Position.w;
+vSunDirection=normalize(sunPosition);vSunE=sunIntensity(dot(vSunDirection,up));vSunfade=1.0-clamp(1.0-exp((sunPosition.y/450000.0)),0.0,1.0);
+float rc=rayleigh-(1.0*(1.0-vSunfade));vBetaR=totalRayleigh*rc;vBetaM=totalMie(turbidity)*mieCoefficient;}`;
+const SKY_FS=`varying vec3 vWorldPosition;varying vec3 vSunDirection;varying float vSunfade;varying vec3 vBetaR;varying vec3 vBetaM;varying float vSunE;
+uniform float mieDirectionalG;uniform vec3 up;uniform float uDisk;uniform float uNight;
+const float pi=3.141592653589793;const float rayleighZenithLength=8.4E3;const float mieZenithLength=1.25E3;
+const float sunAngularDiameterCos=0.9999566769464484;const float THREE_OVER_SIXTEENPI=0.05968310365946075;const float ONE_OVER_FOURPI=0.07957747154594767;
+float rayleighPhase(float c){return THREE_OVER_SIXTEENPI*(1.0+pow(c,2.0));}
+float hgPhase(float c,float g){float g2=pow(g,2.0);float inv=1.0/pow(1.0-2.0*g*c+g2,1.5);return ONE_OVER_FOURPI*((1.0-g2)*inv);}
+void main(){vec3 direction=normalize(vWorldPosition-cameraPosition);
+float zenithAngle=acos(max(0.0,dot(up,direction)));float inverse=1.0/(cos(zenithAngle)+0.15*pow(93.885-((zenithAngle*180.0)/pi),-1.253));
+float sR=rayleighZenithLength*inverse;float sM=mieZenithLength*inverse;vec3 Fex=exp(-(vBetaR*sR+vBetaM*sM));
+float cosTheta=dot(direction,vSunDirection);vec3 betaRTheta=vBetaR*rayleighPhase(cosTheta*0.5+0.5);vec3 betaMTheta=vBetaM*hgPhase(cosTheta,mieDirectionalG);
+vec3 Lin=pow(vSunE*((betaRTheta+betaMTheta)/(vBetaR+vBetaM))*(1.0-Fex),vec3(1.5));
+Lin*=mix(vec3(1.0),pow(vSunE*((betaRTheta+betaMTheta)/(vBetaR+vBetaM))*Fex,vec3(1.0/2.0)),clamp(pow(1.0-dot(up,vSunDirection),5.0),0.0,1.0));
+vec3 L0=vec3(0.1)*Fex;float sundisk=smoothstep(sunAngularDiameterCos,sunAngularDiameterCos+0.00002,cosTheta);L0+=(vSunE*19000.0*Fex)*sundisk*uDisk;
+vec3 texColor=(Lin+L0)*0.04+vec3(0.0,0.0003,0.00075);vec3 retColor=pow(texColor,vec3(1.0/(1.2+(1.2*vSunfade))));
+retColor=mix(retColor,vec3(0.006,0.009,0.022)+vec3(0.01,0.014,0.03)*pow(1.0-max(direction.y,0.0),3.0),uNight);
+gl_FragColor=vec4(retColor,1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`;
+const SKY_SUN=new THREE.Vector3(0,1,0),SKY_UP=new THREE.Vector3(0,1,0);
+function skyMat(disk){return new THREE.ShaderMaterial({uniforms:{turbidity:{value:6},rayleigh:{value:1.3},mieCoefficient:{value:0.006},mieDirectionalG:{value:0.8},
+  sunPosition:{value:SKY_SUN},up:{value:SKY_UP},uDisk:{value:disk},uNight:{value:0}},vertexShader:SKY_VS,fragmentShader:SKY_FS,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false})}
+const sky=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),skyMat(1));sky.scale.setScalar(50000);
 sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);
+const envSky=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),skyMat(0));envSky.scale.setScalar(100);
+const envScene=new THREE.Scene();envScene.add(envSky);
+const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null;
+function updateEnv(){if(envRT)envRT.dispose();envRT=pmrem.fromScene(envScene,0,0.1,1000);scene.environment=envRT.texture}
 
 const starG=new THREE.BufferGeometry();{const p=[];for(let i=0;i<800;i++){const u=rnd()*Math.PI*2,v=Math.acos(rnd()*0.95);p.push(Math.sin(v)*Math.cos(u)*60000,Math.cos(v)*60000,Math.sin(v)*Math.sin(u)*60000)}starG.setAttribute('position',new THREE.Float32BufferAttribute(p,3))}
 const stars=new THREE.Points(starG,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false,transparent:true,opacity:.9}));
 stars.visible=false;stars.frustumCulled=false;scene.add(stars);
 
 /* ---------- terrain: tensor grid, fine near the Kâbe, coarse far away, with a fog skirt ---------- */
-function gridLines(min,max){
+// mağaraların çevresi (Hira, Sevr) ayrıca sık örülür, yamaç ayrıntısı görünsün diye
+function gridLines(min,max,ref){
   const st=d=>(LOW?1.8:1)*(d<1500?clamp(6+d*0.035,6,60):d<5000?60+(d-1500)*0.02:Math.min(200,130+(d-5000)*0.012));
   const pos=[0],neg=[];let x=0;
   while(x<max){x+=st(x);pos.push(Math.min(x,max))}
   x=0;while(x>min){x-=st(-x);neg.unshift(Math.max(x,min))}
-  return [min-60000,min-3000,...neg,...pos,max+3000,max+60000].filter((v,i,a)=>i===0||v>a[i-1]+0.5);
+  const extra=[];for(const [c,hw] of ref||[])for(let v=c-hw;v<=c+hw;v+=LOW?14:8)extra.push(v);
+  return [min-60000,min-3000,...neg,...pos,...extra,max+3000,max+60000].sort((a,b)=>a-b).filter((v,i,a)=>i===0||v>a[i-1]+0.5);
 }
 // beyond the data the ground eases down to a calm plain, so the horizon stays quiet
 let EDGE=0;{let s=0,n=0;for(let t=0;t<=1;t+=0.02){for(const [x,z] of [[XMIN+t*(XMAX-XMIN),ZMIN],[XMIN+t*(XMAX-XMIN),ZMAX],[XMIN,ZMIN+t*(ZMAX-ZMIN)],[XMAX,ZMIN+t*(ZMAX-ZMIN)]]){s+=E(x,z);n++}}EDGE=s/n}
 function Hx(x,z){const xc=clamp(x,XMIN,XMAX),zc=clamp(z,ZMIN,ZMAX),out=Math.max(Math.abs(x-xc),Math.abs(z-zc));const h=E(xc,zc);return out>0?h+(EDGE-h)*sstep(0,3000,out)-Y0:H(x,z)}
-const gx=gridLines(XMIN,XMAX),gz=gridLines(ZMIN,ZMAX);let TPOS=null,TNX=0;
+const gx=gridLines(XMIN,XMAX,[[3457,90],[2382,90]]),gz=gridLines(ZMIN,ZMAX,[[-3874,90],[4998,90]]);let TPOS=null,TNX=0;
 {
-  const nx=gx.length,nz=gz.length,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),uvs=new Float32Array(nx*nz*2),rka=new Float32Array(nx*nz);
-  // valley floors are pale sand and gravel; the Hejaz hills are dark granite. Colour follows height above the local valley floor.
-  const sand=new THREE.Color(0xdcc29a),sand2=new THREE.Color(0xc9a982),talus=new THREE.Color(0x9a8068),rock=new THREE.Color(0x6a5a4f),rock2=new THREE.Color(0x463b35),wadi=new THREE.Color(0xeee0c4),c=new THREE.Color(),rk=new THREE.Color();
+  const nx=gx.length,nz=gz.length,N=nx*nz,pos=new Float32Array(N*3),col=new Float32Array(N*3),uvs=new Float32Array(N*2),rka=new Float32Array(N),wts=new Float32Array(N*4),E0=new Float32Array(N),MN=new Float32Array(N);
   for(let i=0;i<nz;i++)for(let j=0;j<nx;j++){
-    const x=gx[j],z=gz[i],y=Hx(x,z),k=(i*nx+j)*3;
-    pos[k]=x;pos[k+1]=y;pos[k+2]=z;uvs[(i*nx+j)*2]=x/7;uvs[(i*nx+j)*2+1]=z/7;
-    c.copy(sand).lerp(sand2,(Math.sin(x*0.013)*Math.cos(z*0.011)+1)*0.35);
-    let r=0;
+    const x=gx[j],z=gz[i],y=Hx(x,z),v=i*nx+j,k=v*3;
+    pos[k]=x;pos[k+1]=y;pos[k+2]=z;uvs[v*2]=x/7;uvs[v*2+1]=z/7;
+    let tint=1,r=0,e0=0,mn=0;
     if(x>=XMIN&&x<=XMAX&&z>=ZMIN&&z<=ZMAX){
-      const e0=E(x,z);r=rockW(x,z);
-      rk.copy(rock).lerp(rock2,sstep(360,750,e0));
-      c.lerp(talus,sstep(0,0.45,r)).lerp(rk,sstep(0.35,1,r));
-      // cavity shading: hollows and gullies a little darker, crests a little lighter
-      const cav=e0-(E(x+45,z)+E(x-45,z)+E(x,z+45)+E(x,z-45))/4;c.multiplyScalar(clamp(1+cav*0.012,0.82,1.12));
-      // wadi beds: pale, fine silt where the valley floor is lowest
-      if(r<0.2){let mn=e0;for(let a=0;a<6;a++)mn=Math.min(mn,E(x+Math.cos(a)*160,z+Math.sin(a)*160));c.lerp(wadi,sstep(3,0,e0-mn)*0.45)}
+      e0=E(x,z);r=rockW(x,z);mn=e0;for(let a=0;a<6;a++)mn=Math.min(mn,E(x+Math.cos(a)*160,z+Math.sin(a)*160));
+      // cavity shading at the scale the textures cannot show: gullies a little darker, crests a little lighter
+      const cav=e0-(E(x+45,z)+E(x-45,z)+E(x,z+45)+E(x,z-45))/4;tint=clamp(1+cav*0.011,0.8,1.12);
     }
-    col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b;rka[i*nx+j]=r;
+    col[k]=col[k+1]=col[k+2]=tint;rka[v]=r;E0[v]=e0;MN[v]=mn;
   }
   const idx=[];for(let i=0;i<nz-1;i++)for(let j=0;j<nx-1;j++){const a=i*nx+j,b=a+1,cc=a+nx,d=cc+1;idx.push(a,cc,b,b,cc,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('uv',new THREE.BufferAttribute(uvs,2));g.setAttribute('rockW',new THREE.BufferAttribute(rka,1));
   g.setIndex(idx.length>65535?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));g.computeVertexNormals();
-  const tmat=new THREE.MeshPhongMaterial({vertexColors:true,shininess:3,specular:0x0a0a0a});
+  /* ground layers per vertex: dark granite, weathered brown rock, gravel, sand, packed earth (the rest).
+     Mecca's hills are bare granite down to their feet, wrapped in gravel aprons; the valley floors are sandy alluvium,
+     trodden to hard earth inside the town. */
+  const nrm=g.attributes.normal.array;
+  for(let i=0;i<nz;i++)for(let j=0;j<nx;j++){
+    const v=i*nx+j,x=gx[j],z=gz[i],inData=x>=XMIN&&x<=XMAX&&z>=ZMIN&&z<=ZMAX;
+    let wk=0,wk2=0,wc=0,ws=0;
+    if(inData){
+      const r=rka[v],s=1-nrm[v*3+1],e0=E0[v],low=sstep(3,0,e0-MN[v]);
+      const rock=clamp(sstep(0.3,0.75,r)+sstep(0.08,0.22,s)*0.6,0,1);
+      const f2=clamp(0.45+0.6*vn(x/380+5.1,z/380-2.7),0,1)*(1-0.6*sstep(450,800,e0));
+      wk=rock*(1-f2);wk2=rock*f2;
+      const free=1-rock,town=1-sstep(900,1500,Math.max(Math.abs(x),Math.abs(z)));
+      wc=free*(sstep(0.04,0.3,r)*0.8+low*0.3)*(1-0.75*town);  // inside the town the ground is trodden earth
+      ws=free*(low*0.5+(1-sstep(0,0.1,r))*0.55*clamp(0.5+vn(x/520+1.7,z/520+8.3),0,1))*(1-0.7*town);
+    }else{ws=0.5}
+    const sum=wk+wk2+wc+ws;if(sum>1){wk/=sum;wk2/=sum;wc/=sum;ws/=sum}
+    wts[v*4]=wk;wts[v*4+1]=wk2;wts[v*4+2]=wc;wts[v*4+3]=ws;
+  }
+  g.setAttribute('wt',new THREE.BufferAttribute(wts,4));
+  const tmat=MAT({vertexColors:true,roughness:0.92});
   tmat.onBeforeCompile=sh=>{
-    sh.uniforms.tSand={value:texGround};sh.uniforms.tRock={value:texRock};sh.uniforms.tMacro={value:texMacro};
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float rockW;varying float vRock;varying vec3 vWP;varying vec3 vWN;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvRock=rockW;vWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tSand;uniform sampler2D tRock;uniform sampler2D tMacro;varying float vRock;varying vec3 vWP;varying vec3 vWN;')
-      .replace('#include <map_fragment>',[
-        'vec3 bw=pow(abs(normalize(vWN)),vec3(4.0));bw/=(bw.x+bw.y+bw.z);',
-        'vec3 rk=texture2D(tRock,vWP.zy/13.0).rgb*bw.x+texture2D(tRock,vWP.xz/13.0).rgb*bw.y+texture2D(tRock,vWP.xy/13.0).rgb*bw.z;',
-        'vec3 rkL=texture2D(tRock,vWP.xz/71.0+0.37).rgb*bw.y+texture2D(tRock,vWP.zy/71.0).rgb*bw.x+texture2D(tRock,vWP.xy/71.0).rgb*bw.z;',
-        'vec3 sd=texture2D(tSand,vWP.xz/6.0).rgb*mix(vec3(1.0),texture2D(tSand,vWP.xz/41.0+0.31).rgb,0.6)*1.1;',
-        'float m=texture2D(tMacro,vWP.xz/1900.0).r,m2=texture2D(tMacro,vWP.xz/380.0+0.5).r,m3=texture2D(tMacro,vWP.xz/90.0+0.2).r;',
-        'float rw=clamp(vRock+(m2-0.5)*0.4+(m3-0.5)*0.25,0.0,1.0);',
-        'vec3 det=mix(sd,rk*rkL*1.55,smoothstep(0.22,0.62,rw));',
-        'diffuseColor.rgb*=det*(0.8+0.4*m);'].join('\n'));
+    Object.assign(sh.uniforms,{tRenk:{value:TARR.renk},tNorm:{value:TARR.normal},tVeri:{value:TARR.veri},tMacro:{value:texMacro},uMean:{value:TMEAN},uScale:{value:TSCALE},uReady:TREADY});
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 wt;varying vec4 vWt;varying vec3 vWP;varying vec3 vWN;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+uniform highp sampler2DArray tRenk;uniform highp sampler2DArray tNorm;uniform highp sampler2DArray tVeri;uniform sampler2D tMacro;
+uniform vec3 uMean[5];uniform float uScale[5];uniform float uReady;varying vec4 vWt;varying vec3 vWP;varying vec3 vWN;
+// one ground layer, projected from the three axes and blended by the surface direction (no stretching on cliffs)
+void layer(float L,float sc,vec3 bw,vec3 N,out vec3 c,out vec3 n,out vec3 d){
+  c=vec3(0.0);d=vec3(0.0);vec3 nx=vec3(0.0),ny=vec3(0.0),nz=vec3(0.0),t;vec2 uv;
+  if(bw.x>0.0){uv=vWP.zy/sc;c+=texture(tRenk,vec3(uv,L)).rgb*bw.x;d+=texture(tVeri,vec3(uv,L)).rgb*bw.x;t=texture(tNorm,vec3(uv,L)).rgb*2.0-1.0;nx=vec3(t.xy+N.zy,abs(t.z)*N.x);}
+  if(bw.y>0.0){uv=vWP.xz/sc;c+=texture(tRenk,vec3(uv,L)).rgb*bw.y;d+=texture(tVeri,vec3(uv,L)).rgb*bw.y;t=texture(tNorm,vec3(uv,L)).rgb*2.0-1.0;ny=vec3(t.xy+N.xz,abs(t.z)*N.y);}
+  if(bw.z>0.0){uv=vWP.xy/sc;c+=texture(tRenk,vec3(uv,L)).rgb*bw.z;d+=texture(tVeri,vec3(uv,L)).rgb*bw.z;t=texture(tNorm,vec3(uv,L)).rgb*2.0-1.0;nz=vec3(t.xy+N.xy,abs(t.z)*N.z);}
+  n=normalize(nx.zyx*bw.x+ny.xzy*bw.y+nz.xyz*bw.z);
+  // a second, much larger sampling varies the tone so the repeat cannot be seen from afar
+  vec3 big=texture(tRenk,vec3(vWP.xz/(sc*4.7)+0.31,L)).rgb;c*=mix(vec3(1.0),big/max(uMean[int(L)],vec3(0.01)),0.45);
+}
+vec3 tNW;float tRough;float tAO;`)
+      .replace('#include <map_fragment>',`
+vec3 N=normalize(vWN);
+vec3 bw=pow(abs(N),vec3(6.0));bw/=(bw.x+bw.y+bw.z);bw*=step(0.04,bw);bw/=(bw.x+bw.y+bw.z);
+float W[5];W[0]=vWt.x;W[1]=vWt.y;W[2]=vWt.z;W[3]=vWt.w;W[4]=max(0.0,1.0-vWt.x-vWt.y-vWt.z-vWt.w);
+float dist=length(vWP-cameraPosition);
+float m1=texture2D(tMacro,vWP.xz/2100.0).r,m2=texture2D(tMacro,vWP.xz/530.0+0.37).r,m3=texture2D(tMacro,vWP.xz/113.0+0.71).r;
+float nb=(m2-0.5)*0.55+(m3-0.5)*0.4;
+// far away: each layer's own photograph seen at a very large scale gives natural tonal variation without visible repeats
+vec3 farC=vec3(0.0);for(int i=0;i<5;i++){if(W[i]>0.004){vec3 t=texture(tRenk,vec3(vWP.xz/(uScale[i]*23.0)+0.17*float(i),float(i))).rgb;farC+=mix(uMean[i],t,0.65*uReady)*W[i];}}
+float nearF=(1.0-smoothstep(260.0,950.0,dist))*uReady;
+float win=mix(0.22,0.6,smoothstep(40.0,700.0,dist));
+vec3 terC=farC;tNW=N;tRough=0.92;tAO=1.0;
+if(nearF>0.0){
+  vec3 C[5],NN[5],D[5];float HB[5];float hmax=-9.0;
+  for(int i=0;i<5;i++){
+    HB[i]=-9.0;C[i]=vec3(0.0);NN[i]=N;D[i]=vec3(1.0,0.9,0.5);
+    if(W[i]>0.004){layer(float(i),uScale[i],bw,N,C[i],NN[i],D[i]);HB[i]=W[i]+D[i].b*0.45+(i<2?nb:-0.5*nb);hmax=max(hmax,HB[i]);}
+  }
+  vec3 cS=vec3(0.0),nS=vec3(0.0),dS=vec3(0.0);float tot=0.0;
+  for(int i=0;i<5;i++){float b=max(HB[i]-(hmax-win),0.0);cS+=C[i]*b;nS+=NN[i]*b;dS+=D[i]*b;tot+=b;}
+  cS/=tot;nS=normalize(nS);dS/=tot;
+  terC=mix(farC,cS,nearF);tNW=normalize(mix(N,nS,nearF));tRough=mix(0.92,clamp(dS.g,0.45,1.0),nearF);tAO=mix(1.0,dS.r,nearF);
+}
+terC*=(0.84+0.32*m1)*(0.93+0.14*m2);
+diffuseColor.rgb*=terC*mix(1.0,tAO,0.55);`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=tRough;')
+      .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(tNW,0.0)).xyz);')
+      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=tAO;reflectedLight.indirectSpecular*=tAO;');
   };
   TPOS=pos;TNX=nx;
-  const terrain=new THREE.Mesh(g,tmat);terrain.receiveShadow=true;terrain.frustumCulled=false;scene.add(terrain);
+  const terrain=new THREE.Mesh(g,tmat);terrain.receiveShadow=true;terrain.castShadow=true;terrain.frustumCulled=false;scene.add(terrain);
 }
 
 /* from here on, ground height is read from the drawn terrain itself, so nothing floats or sinks */
@@ -173,7 +294,7 @@ H=Hmesh;
   const g=new THREE.CircleGeometry(31,48);g.rotateX(-Math.PI/2);
   const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i))+0.08);
   g.computeVertexNormals();const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,p.getX(i)/7,p.getZ(i)/7);
-  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xe2cba6,map:texGround}));m.receiveShadow=true;scene.add(m);
+  const m=new THREE.Mesh(g,MAT({color:0xe2cba6,map:texGround}));m.receiveShadow=true;scene.add(m);
 }
 
 /* ---------- city layout (metres from the Kâbe; x east, z south) ---------- */
@@ -235,15 +356,15 @@ function houseFits(x,z,w,d,ry){
 
 /* house meshes: walls, roof rooms, parapets, doors, roof beams and small windows */
 const unitBox=new THREE.BoxGeometry(1,1,1);unitBox.translate(0,0.5,0);
-const houseMat=new THREE.MeshLambertMaterial({color:0xffffff,map:texPlaster});
+const houseMat=MAT({color:0xffffff,map:texPlaster});
 const tones=[0xc29c74,0xb58e68,0xcaa77f,0xa98560,0xbe9c78,0xb79473,0xa88a6c].map(c=>new THREE.Color(c));
 {
   const N=Math.max(1,houses.length);
   const hMesh=new THREE.InstancedMesh(unitBox,houseMat,N),rMesh=new THREE.InstancedMesh(unitBox,houseMat,N),pMesh=new THREE.InstancedMesh(unitBox,houseMat,N*4);
-  const dMesh=new THREE.InstancedMesh(unitBox,new THREE.MeshLambertMaterial({color:0x6a4a30,map:texWood}),N);
+  const dMesh=new THREE.InstancedMesh(unitBox,MAT({color:0x6a4a30,map:texWood}),N);
   const beamGeo=new THREE.CylinderGeometry(0.09,0.09,0.8,5);beamGeo.rotateX(Math.PI/2);
-  const bMesh=new THREE.InstancedMesh(beamGeo,new THREE.MeshLambertMaterial({color:0x5a3d26,map:texWood}),N*10);
-  const wMesh=new THREE.InstancedMesh(unitBox,new THREE.MeshLambertMaterial({color:0x1e1611}),N*3);
+  const bMesh=new THREE.InstancedMesh(beamGeo,MAT({color:0x5a3d26,map:texWood}),N*10);
+  const wMesh=new THREE.InstancedMesh(unitBox,MAT({color:0x1e1611}),N*3);
   const dm=new THREE.Object3D(),col=new THREE.Color();let rc=0,pc=0,bc=0,wc=0;
   houses.forEach((h,i)=>{
     const base=tones[Math.floor(h.tone*tones.length)],c=Math.cos(h.ry),s=Math.sin(h.ry),top=h.base+h.h;
@@ -266,7 +387,7 @@ const tones=[0xc29c74,0xb58e68,0xcaa77f,0xa98560,0xbe9c78,0xb79473,0xa88a6c].map
 /* shrubs across the whole region */
 {
   const g=new THREE.IcosahedronGeometry(1,0);g.translate(0,0.6,0);
-  const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial({color:0x5f5c3a}),1500);const dm=new THREE.Object3D();let n=0;
+  const m=new THREE.InstancedMesh(g,MAT({color:0x5f5c3a}),1500);const dm=new THREE.Object3D();let n=0;
   for(let t=0;t<9000&&n<1500*PF;t++){const near=rnd()<0.35;const x=near?(rnd()*2-1)*1500:VX0+rnd()*(VX1-VX0),z=near?(rnd()*2-1)*1500:VZ0+rnd()*(VZ1-VZ0);
     if(excluded(x,z,2)||boxHit(x,z,3))continue;const s=0.8+rnd()*1.8;dm.position.set(x,H(x,z)-0.3,z);dm.scale.set(s*1.3,s*0.8,s*1.3);dm.rotation.y=rnd()*3;dm.updateMatrix();m.setMatrixAt(n++,dm.matrix)}
   m.count=n;scene.add(m);
@@ -274,10 +395,10 @@ const tones=[0xc29c74,0xb58e68,0xcaa77f,0xa98560,0xbe9c78,0xb79473,0xa88a6c].map
 
 /* ---------- Kâbe ---------- */
 const KT=Math.PI/4,KX=9.9,KZ=11.7,KB=H(0,0);
-const tm=(o,tile)=>{const m=new THREE.MeshLambertMaterial(o);m.userData.tile=tile;return m};
+const tm=(o,tile)=>{const m=MAT(o);m.userData.tile=tile;return m};
 const matStone=tm({color:0x9a948d,map:texStone},2.2),matStoneOld=tm({color:0xa89f92,map:texStone},2.6);
 const matWood=tm({color:0x8a603e,map:texWood},1.2),matDark=tm({color:0x4a3322,map:texWood},1.0);
-const matHatim=tm({color:0xc4bbad,map:texStone},1.6),matHacer=new THREE.MeshLambertMaterial({color:0x14100e});
+const matHatim=tm({color:0xc4bbad,map:texStone},1.6),matHacer=MAT({color:0x14100e});
 function bx(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(mat.userData.tile?boxUV(w,h,d,mat.userData.tile):new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const k600=new THREE.Group(),k606=new THREE.Group();
 [k600,k606].forEach(g=>{g.position.set(0,KB,0);g.rotation.y=KT;scene.add(g)});
@@ -302,11 +423,58 @@ k606.visible=false;
 /* Zemzem */
 {
   const g=new THREE.Group();g.position.set(ZEM[0],H(ZEM[0],ZEM[1]),ZEM[1]);scene.add(g);
-  const ring=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,0.9,20,1,true),new THREE.MeshLambertMaterial({color:0x857c70,side:THREE.DoubleSide}));ring.position.y=0.45;g.add(ring);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,0.9,20,1,true),MAT({color:0x857c70,side:THREE.DoubleSide}));ring.position.y=0.45;g.add(ring);
   const lip=new THREE.Mesh(new THREE.TorusGeometry(1.75,0.18,6,20),matStoneOld);lip.rotation.x=Math.PI/2;lip.position.y=0.9;g.add(lip);
-  const water=new THREE.Mesh(new THREE.CircleGeometry(1.6,20),new THREE.MeshLambertMaterial({color:0x1d2b30}));water.rotation.x=-Math.PI/2;water.position.y=0.25;g.add(water);
+  const water=new THREE.Mesh(new THREE.CircleGeometry(1.6,20),MAT({color:0x1d2b30}));water.rotation.x=-Math.PI/2;water.position.y=0.25;g.add(water);
   bx(0.18,2.6,0.18,matWood,-1.9,1.3,0,g);bx(0.18,2.6,0.18,matWood,1.9,1.3,0,g);bx(4,0.18,0.18,matWood,0,2.55,0,g);bx(2.6,0.5,0.9,matStoneOld,0,0.25,2.6,g);
 }
+/* Makâm-ı İbrâhim: Hz. İbrâhim'in Kâbe'yi yaparken üzerine çıktığı taş. Rivayete göre o dönemde Kâbe duvarının
+   dibinde, kapıya yakın duruyordu; bugünkü yerine Hz. Ömer döneminde alındı. Konumu temsilîdir. */
+const MAKAM=(()=>{const lx=KX/2+1.1,lz=-0.9;return{x:lx*Math.cos(KT)+lz*Math.sin(KT),z:-lx*Math.sin(KT)+lz*Math.cos(KT)}})();
+{const m=bx(0.55,0.45,0.55,matStoneOld,MAKAM.x,H(MAKAM.x,MAKAM.z)+0.22,MAKAM.z,scene);m.rotation.y=KT;m.material=MAT({color:0x8f8578,map:texStone})}
+/* Zemzem kovası: ip ve deri kova, "Kuyudan su çek" ile iner ve çıkar */
+const BUCKET=(()=>{const g=new THREE.Group();g.position.set(ZEM[0],H(ZEM[0],ZEM[1])+2.48,ZEM[1]);scene.add(g);
+  const rg=new THREE.CylinderGeometry(0.012,0.012,1,5);rg.translate(0,-0.5,0);const rope=new THREE.Mesh(rg,MAT({color:0x9a8460}));rope.scale.y=0.55;g.add(rope);
+  const bk=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.13,0.3,12,1,true),MAT({color:0x5a3d26,side:THREE.DoubleSide}));bk.position.y=-0.7;bk.castShadow=true;g.add(bk);
+  const bt=new THREE.Mesh(new THREE.CircleGeometry(0.13,12),MAT({color:0x4a3320}));bt.rotation.x=-Math.PI/2;bt.position.y=-0.15;bk.add(bt);
+  return{g,rope,bk,t:-1}})();
+
+/* ---------- mağaralar: Hira (Nur Dağı) ve Sevr. Yerleri koordinatlardan; biçimleri temsilîdir ---------- */
+const rockTex=(()=>{const L=new THREE.TextureLoader(),c=L.load('assets/doku/kaya_renk.jpg'),n=L.load('assets/doku/kaya_normal.jpg');c.colorSpace=THREE.SRGBColorSpace;
+  for(const t of [c,n]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MAXA}return{c,n}})();
+const matBoulder=MAT({map:rockTex.c,normalMap:rockTex.n,color:0xc9b8a6,roughness:0.95});
+function boulder(sx,sy,sz,seed){const g=new THREE.IcosahedronGeometry(1,3),p=g.attributes.position;
+  if(p&&p.array instanceof Float32Array){for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+0.17*vn(x*1.6+seed*3.1,z*1.6+y*1.2-seed)+0.06*vn(x*4.2-seed,y*4.4+z+seed*2);p.setXYZ(i,x*k*sx,y*k*sy,z*k*sz)}g.computeVertexNormals()}
+  return g}
+function makeCave(c){
+  const L=c.len,W=c.w,Hh=c.h,fx=Math.sin(c.ang),fz=Math.cos(c.ang);
+  let base=-1e9;for(const [u,v] of [[0,0],[0.5,0.5],[-0.5,0.5],[0.5,-0.5],[-0.5,-0.5]])base=Math.max(base,H(c.x+u*L,c.z+v*L));
+  const g=new THREE.Group();g.position.set(c.x,base-0.15,c.z);g.rotation.y=c.ang;scene.add(g);
+  const B=(sx,sy,sz,x,y,z,rx,ry,rz,seed)=>{const m=new THREE.Mesh(boulder(sx,sy,sz,seed),matBoulder);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
+  B(L*0.85,3.4,W*2.4,0,-3.25,0,0,0,0,1.3);                                         // kayanın gövdesi: yamaçla arada boşluk kalmasın
+  B(0.95,Hh*0.72,L*0.62,W/2+0.85,Hh*0.42,0,0,0,0.06,2.1);B(0.95,Hh*0.72,L*0.62,-W/2-0.85,Hh*0.42,0,0,0,-0.06,3.7); // yan duvarlar
+  B(W*0.7+0.9,Hh*0.8,1.1,0,Hh*0.42,-L/2-0.7,0,0,0,4.4);                             // arka
+  B(W/2+1.9,0.75,L*0.66,0,Hh+0.8,-0.15,0.07,0.1,0.05,5.2);                         // üstteki yaslanmış kaya
+  { // içerisi: karanlık kaya yüzeyleri (ön tarafı açık)
+    const im=MAT({color:0x2b231d,roughness:1,side:THREE.DoubleSide}),pl=(w,h,x,y,z,ry,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),im);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,0);m.receiveShadow=true;g.add(m)};
+    pl(W,Hh,0,Hh/2,-L/2,0);pl(L,Hh,W/2,Hh/2,0,-Math.PI/2);pl(L,Hh,-W/2,Hh/2,0,Math.PI/2);pl(W,L,0,Hh,0,0,Math.PI/2) }
+  for(let i=0;i<9;i++){const a=i/9*6.28+0.4,r=L*0.9+((i*37)%5)*0.5,s=0.6+((i*53)%7)*0.25;B(s*1.3,s,s*1.1,Math.cos(a)*r,s*0.3,Math.sin(a)*r*0.8,0,i,0,7+i)}
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(W+0.8,L+0.6),MAT({color:0x6f645a,map:texStone}));fl.rotation.x=-Math.PI/2;fl.position.y=0.03;fl.receiveShadow=true;g.add(fl);
+  c.floor=base-0.12;c.mouth=[c.x+fx*(L/2+2.4),c.z+fz*(L/2+2.4)];c.inside=[c.x-fx*L*0.2,c.z-fz*L*0.2];c.outYaw=Math.atan2(-fx,-fz);
+  // önündeki kaya sekisi: yamaçta düz bir basamak; yürürken de bu yükseklik kullanılır (PADS)
+  const pr=7.5,py=2.6,px=c.x+fx*(L/2+1),pz=c.z+fz*(L/2+1),lg=new THREE.IcosahedronGeometry(1,4),lp=lg.attributes.position;
+  if(lp&&lp.array instanceof Float32Array){for(let i=0;i<lp.count;i++){const x=lp.getX(i),y=lp.getY(i),z=lp.getZ(i),k=1+0.05*vn(x*3+c.x,z*3);lp.setXYZ(i,x*k*pr,Math.min(y,0.6)*py,z*k*pr)}lg.computeVertexNormals()}
+  const ledge=new THREE.Mesh(lg,matBoulder);ledge.position.set(px,c.floor-0.6*py,pz);ledge.receiveShadow=true;ledge.castShadow=true;scene.add(ledge);
+  PADS.push({x:px,z:pz,r:pr,ry:py,y:c.floor});
+  return c}
+const PADS=[];
+const toKaaba=(x,z)=>Math.atan2(-x,-z);
+const CAVES={
+  hira:makeCave({id:'hira',name:'Hira Mağarası',x:3457,z:-3874,ang:toKaaba(3457,-3874),len:3.6,w:1.5,h:1.9}),
+  sevr:makeCave({id:'sevr',name:'Sevr Mağarası',x:2382,z:4998,ang:toKaaba(2382,4998),len:4.2,w:1.7,h:1.75}),
+};
+H=((h0)=>(x,z)=>{let y=h0(x,z);for(const p of PADS){const d=Math.hypot(x-p.x,z-p.z);if(d<p.r){const top=d<p.r*0.8?p.y:p.y-0.6*p.ry+p.ry*Math.sqrt(Math.max(0,1-(d/p.r)**2));if(top>y)y=top}}return y})(H);
+
 /* Dâru'n-Nedve */
 {
   const g=new THREE.Group(),b=Math.min(H(NEDVE.x-13,NEDVE.z-11),H(NEDVE.x+13,NEDVE.z+11),H(NEDVE.x,NEDVE.z))-0.5;
@@ -326,9 +494,9 @@ k606.visible=false;
     for(let d=10;d<Math.min(L,320);d+=9.5)for(const side of[-1,1]){if(rnd()<.18)continue;stalls.push({x:ax+(bx_-ax)*d/L+nx*side*5.6,z:az+(bz-az)*d/L+nz*side*5.6,ang:Math.atan2(bx_-ax,bz-az),side})}}
   const post=new THREE.CylinderGeometry(0.07,0.07,2.5,5);post.translate(0,1.25,0);
   const posts=new THREE.InstancedMesh(post,matWood,stalls.length*4);
-  const canopy=new THREE.InstancedMesh(new THREE.BoxGeometry(3.4,0.06,2.8),new THREE.MeshLambertMaterial({color:0xffffff,map:texCloth}),stalls.length);
-  const sacks=new THREE.InstancedMesh(new THREE.SphereGeometry(0.42,7,5),new THREE.MeshLambertMaterial({color:0xffffff}),stalls.length*3);
-  const jars=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22,0.3,0.7,8),new THREE.MeshLambertMaterial({color:0xa0603a}),stalls.length*2);
+  const canopy=new THREE.InstancedMesh(new THREE.BoxGeometry(3.4,0.06,2.8),MAT({color:0xffffff,map:texCloth}),stalls.length);
+  const sacks=new THREE.InstancedMesh(new THREE.SphereGeometry(0.42,7,5),MAT({color:0xffffff}),stalls.length*3);
+  const jars=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22,0.3,0.7,8),MAT({color:0xa0603a}),stalls.length*2);
   const dyes=[0x7b2f34,0x2f4a7a,0xc78a2c,0xd9cdb4,0x5d6b3a].map(c=>new THREE.Color(c)),goods=[0xb5893f,0x7a4b2a,0xd9c9a0,0x8a2f2a,0x5a3b24].map(c=>new THREE.Color(c));
   const dm=new THREE.Object3D();let pi=0,si=0,ji=0;
   stalls.forEach((s,i)=>{const y=H(s.x,s.z),c=Math.cos(s.ang),sn=Math.sin(s.ang),L=(lx,lz)=>[s.x+lx*c+lz*sn,s.z-lx*sn+lz*c];
@@ -346,6 +514,7 @@ function mergeGeos(parts){const pos=[],nor=[];const m=new THREE.Matrix4(),q=new 
   for(const [g,p,r,sc] of parts){const n=g.index?g.toNonIndexed():g;m.compose(v.set(...p),q.setFromEuler(e.set(...(r||[0,0,0]))),s.set(...(sc||[1,1,1])));n.applyMatrix4(m);
     const a=n.attributes.position.array,b=n.attributes.normal.array;for(let i=0;i<a.length;i++){pos.push(a[i]);nor.push(b[i])}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return G}
+const INSAN_K=MEKKE_INSAN(THREE).kalabalik(mergeGeos);
 const slope=(x,z)=>Math.hypot(E(x+4,z)-E(x-4,z),E(x,z+4)-E(x,z-4))/8;
 let camelGeo;
 {
@@ -364,7 +533,7 @@ let camelGeo;
   const list=[];for(const [cx,cz,n,hd,mode] of groups)for(let k=0;k<n;k++){let x,z,r;
     if(mode==='line'){x=cx+Math.sin(hd)*k*3.4+(rnd()-.5)*0.6;z=cz-Math.cos(hd)*k*3.4;r=hd+Math.PI}else{const a=rnd()*6.28,d=Math.sqrt(rnd())*(14+n*2);x=cx+Math.cos(a)*d;z=cz+Math.sin(a)*d;r=rnd()*6.28}
     if(boxHit(x,z,2)||excluded(x,z,0)&&mode!=='line')continue;list.push([x,z,r])}
-  const cm=new THREE.InstancedMesh(camelGeo,new THREE.MeshLambertMaterial({color:0xffffff}),list.length);const dm=new THREE.Object3D();
+  const cm=new THREE.InstancedMesh(camelGeo,MAT({color:0xffffff}),list.length);const dm=new THREE.Object3D();
   const coats=[0xb8915e,0xa47c4c,0xc9a678,0x8f6a43,0xd2b48a].map(c=>new THREE.Color(c));
   list.forEach(([x,z,r],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,r,0);const s=0.9+rnd()*0.2;dm.scale.set(s,s,s);dm.updateMatrix();cm.setMatrixAt(i,dm.matrix);cm.setColorAt(i,coats[Math.floor(rnd()*coats.length)])});
   if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;scene.add(cm);
@@ -373,7 +542,7 @@ let camelGeo;
   const tg=new THREE.ConeGeometry(1,1,4,1,true);tg.rotateY(Math.PI/4);tg.translate(0,0.5,0);
   const camps=[[7300,1120,520,150],[11420,4300,380,60],[15900,7350,900,170]];const tl=[];
   for(const [cx,cz,R,n] of camps){let made=0;for(let t=0;t<n*8&&made<n;t++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*0.6;if(slope(x,z)>0.08)continue;tl.push([x,z]);made++}}
-  const tents=new THREE.InstancedMesh(tg,new THREE.MeshLambertMaterial({color:0x3a302a,map:texCloth,side:THREE.DoubleSide}),tl.length);
+  const tents=new THREE.InstancedMesh(tg,MAT({color:0x3a302a,map:texCloth,side:THREE.DoubleSide}),tl.length);
   tl.forEach(([x,z],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,rnd()*3,0);dm.scale.set(3+rnd()*2.5,1.6+rnd()*0.6,2+rnd()*1.4);dm.updateMatrix();tents.setMatrixAt(i,dm.matrix)});
   tents.castShadow=true;scene.add(tents);
 
@@ -381,7 +550,7 @@ let camelGeo;
   const rg=new THREE.IcosahedronGeometry(1,0);const bl=[];
   for(let t=0;t<40000&&bl.length<3200*PF;t++){const near=rnd()<0.4;const x=near?(rnd()*2-1)*2500:VX0+rnd()*(VX1-VX0),z=near?(rnd()*2-1)*2500:VZ0+rnd()*(VZ1-VZ0);
     if(slope(x,z)<0.16||excluded(x,z,3)||boxHit(x,z,4))continue;bl.push([x,z])}
-  const rocks=new THREE.InstancedMesh(rg,new THREE.MeshLambertMaterial({color:0x6a625b,map:texStone,flatShading:true}),bl.length);
+  const rocks=new THREE.InstancedMesh(rg,MAT({color:0x6a625b,map:texStone,flatShading:true}),bl.length);
   const rc2=[0x5b544e,0x6d655d,0x4a4541,0x7a7066].map(c=>new THREE.Color(c));
   bl.forEach(([x,z],i)=>{const s=0.6+Math.pow(rnd(),2)*3.2;dm.position.set(x,H(x,z)-s*0.35,z);dm.rotation.set(rnd()*3,rnd()*3,rnd()*3);dm.scale.set(s*(0.8+rnd()*0.5),s*(0.6+rnd()*0.4),s);dm.updateMatrix();rocks.setMatrixAt(i,dm.matrix);rocks.setColorAt(i,rc2[Math.floor(rnd()*4)])});
   if(rocks.instanceColor)rocks.instanceColor.needsUpdate=true;rocks.castShadow=true;scene.add(rocks);
@@ -397,7 +566,7 @@ function polyAt(pts,cum,s){s=clamp(s,0,cum[cum.length-1]);let i=bsr(cum,s);i=Mat
 function nearestS(pts,cum,x,z){let best=1e18,bs=0;for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx_,bz]=pts[i+1],vx=bx_-ax,vz=bz-az,l2=vx*vx+vz*vz||1,t=clamp(((x-ax)*vx+(z-az)*vz)/l2,0,1),d=Math.hypot(x-ax-vx*t,z-az-vz*t);if(d<best){best=d;bs=cum[i]+t*Math.sqrt(l2)}}return bs}
 const RC={};for(const k in ROUTES){const pts=ROUTES[k].filter(p=>Math.hypot(p[0],p[1])>30);RC[k]={pts,cum:polyLen(pts)}}
 {
-  const mat=new THREE.MeshLambertMaterial({vertexColors:true,map:texGround,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+  const mat=MAT({vertexColors:true,map:texGround,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
   const cA=new THREE.Color(0xf0e4cb),cB=new THREE.Color(0xd8c5a2);
   for(const k in RC){
     const pts=RC[k].pts,w=k==='hac'?10:6,S=[];
@@ -416,22 +585,19 @@ const RC={};for(const k in ROUTES){const pts=ROUTES[k].filter(p=>Math.hypot(p[0]
 const CEM=(()=>{const r=RC.hac,s0=nearestS(r.pts,r.cum,4818,-22);
   return[['akabe','Cemre-i Akabe (büyük)',s0],['vusta','Cemre-i Vustâ (orta)',s0+225],['ula','Cemre-i Ûlâ (küçük)',s0+375]].map(([id,name,s])=>{const [x,z,a]=polyAt(r.pts,r.cum,s);const px=x+Math.cos(a)*9,pz=z-Math.sin(a)*9;return{id,name,x:px,z:pz,n:0}})})();
 for(const c of CEM){const g=new THREE.Group();g.position.set(c.x,H(c.x,c.z),c.z);scene.add(g);
-  const mound=new THREE.Mesh(new THREE.ConeGeometry(3.2,0.9,14),new THREE.MeshLambertMaterial({color:0x8d857c,map:texStone}));mound.position.y=0.4;g.add(mound);
-  bx(1.1,3.2,1.1,matStoneOld,0,1.9,0,g);c.top=H(c.x,c.z)+2.6}
+  const mound=new THREE.Mesh(new THREE.ConeGeometry(3.4,1.1,16),MAT({color:0x8d857c,map:texStone}));mound.position.y=0.5;mound.receiveShadow=true;g.add(mound);
+  bx(0.9,1.4,0.9,matStoneOld,0,1.2,0,g);c.top=H(c.x,c.z)+1.3;c.g=g}   // 600 yılında cemreler taş yığınları ve küçük işaret taşlarıydı
 /* sacrificial animals waiting at Mina */
 {
   const sg=mergeGeos([[new THREE.SphereGeometry(0.45,8,6),[0,0.62,0],null,[0.75,0.75,1.15]],[new THREE.SphereGeometry(0.17,6,5),[0,0.82,0.55],null,[0.8,0.9,1.2]],
     ...[[0.18,0.3],[-0.18,0.3],[0.18,-0.3],[-0.18,-0.3]].map(([x,z])=>[new THREE.CylinderGeometry(0.04,0.04,0.45,4),[x,0.22,z]])]);
-  const n=60,m=new THREE.InstancedMesh(sg,new THREE.MeshLambertMaterial({color:0xffffff}),n),dm=new THREE.Object3D(),cs=[0xeee6d6,0xd8cdb8,0x3a3330,0xc8b9a0].map(c=>new THREE.Color(c));
+  const n=60,m=new THREE.InstancedMesh(sg,MAT({color:0xffffff}),n),dm=new THREE.Object3D(),cs=[0xeee6d6,0xd8cdb8,0x3a3330,0xc8b9a0].map(c=>new THREE.Color(c));
   for(let i=0;i<n;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*22,x=6420+Math.cos(a)*d,z=760+Math.sin(a)*d;dm.position.set(x,H(x,z),z);dm.rotation.set(0,rnd()*6.28,0);dm.scale.setScalar(0.9+rnd()*0.3);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);m.setColorAt(i,cs[Math.floor(rnd()*cs.length)])}
   if(m.instanceColor)m.instanceColor.needsUpdate=true;scene.add(m);
 }
 /* ---------- people: a living town, pilgrims circling the Kâbe, crowds at Mina, Müzdelife and Arafat ---------- */
 const PEOPLE=(()=>{
-  const man=mergeGeos([[new THREE.CylinderGeometry(0.14,0.27,1.38,9),[0,0.69,0]],[new THREE.SphereGeometry(0.19,9,6),[0,1.36,0],null,[1,0.5,0.78]],[new THREE.SphereGeometry(0.12,9,6),[0,1.62,-0.01],null,[1.05,0.72,1.05]]]);
-  const manH=mergeGeos([[new THREE.SphereGeometry(0.1,9,7),[0,1.54,0.01]],[new THREE.SphereGeometry(0.045,6,4),[0.2,0.92,0.08]],[new THREE.SphereGeometry(0.045,6,4),[-0.2,0.92,0.08]]]);
-  const wom=mergeGeos([[new THREE.CylinderGeometry(0.13,0.31,1.5,9),[0,0.75,0]],[new THREE.SphereGeometry(0.18,9,6),[0,1.38,0],null,[1,0.5,0.8]],[new THREE.SphereGeometry(0.125,9,7),[0,1.58,-0.01],null,[1,1.12,1.05]]]);
-  const womH=mergeGeos([[new THREE.SphereGeometry(0.075,8,6),[0,1.56,0.075],null,[0.9,1.05,0.6]]]);
+  const KG=INSAN_K;   // js/insan.js: ihramlı erkek, günlük kıyafetli erkek, kadın
   const robeM=[0xf1ece2,0xe6dccb,0xd3c3a5,0xb79a73,0x8a6a48,0x3d4c6c,0x7b3a32,0xefe9dc,0xf3efe6],robeW=[0x2a2420,0x3b3330,0x5a4636,0x2f3b55,0x6a3a34,0xe8e2d6],skins=[0xc69c76,0xb08060,0x9a6e4c,0xd2a882,0x8a5d40];
   const A=[];
   const lanePaths=lanes.map(l=>({pts:l.pts,cum:polyLen(l.pts),w:l.w})).filter(l=>l.cum[l.cum.length-1]>20);
@@ -445,14 +611,14 @@ const PEOPLE=(()=>{
   for(const c of CEM)idleAt(c.x,c.z,14,8,true);
   const r=RC.hac,sM=nearestS(r.pts,r.cum,6952,1017),sA=r.cum[r.cum.length-1];
   for(let i=0;i<90*PF;i++)add({mode:'road',R:r,s0:sM*0.35,s1:sA,s:sM*0.35+rnd()*(sA-sM*0.35),dir:rnd()<.6?1:-1,off:(rnd()-.5)*7,white:rnd()<0.6});
-  const mk=(geo,n,col)=>{const m=new THREE.InstancedMesh(geo,new THREE.MeshLambertMaterial({color:0xffffff}),Math.max(1,n));m.frustumCulled=false;m.castShadow=true;scene.add(m);return m};
-  const nm=A.filter(a=>!a.woman).length,nw=A.length-nm;
-  const M={mB:mk(man,nm),mH:mk(manH,nm),wB:mk(wom,nw),wH:mk(womH,nw)};
-  let im=0,iw=0;const c=new THREE.Color();
-  for(const a of A){a.idx=a.woman?iw++:im++;const B=a.woman?M.wB:M.mB,Hd=a.woman?M.wH:M.mH;
-    c.set(a.white?(a.woman?0xeee9df:0xf6f3ec):(a.woman?robeW:robeM)[Math.floor(rnd()*(a.woman?robeW:robeM).length)]);B.setColorAt(a.idx,c);
+  const mk=(geo,n,col)=>{const m=new THREE.InstancedMesh(geo,MAT({color:0xffffff}),Math.max(1,n));m.frustumCulled=false;m.castShadow=true;scene.add(m);return m};
+  for(const a of A)a.type=a.woman?'kadin':a.white?'ihram':'erkek';
+  const M={};for(const t of ['ihram','erkek','kadin']){const n=A.filter(a=>a.type===t).length;M[t]={B:mk(KG[t].giysi,n),Hd:mk(KG[t].ten,n),i:0}}
+  const c=new THREE.Color();
+  for(const a of A){const T_=M[a.type];a.idx=T_.i++;const B=T_.B,Hd=T_.Hd;
+    c.set(a.white?(a.woman?0xeee9df:0xf3f0e8):(a.woman?robeW:robeM)[Math.floor(rnd()*(a.woman?robeW:robeM).length)]);B.setColorAt(a.idx,c);
     c.set(skins[Math.floor(rnd()*skins.length)]);Hd.setColorAt(a.idx,c);a.h=0.92+rnd()*0.14}
-  for(const m of Object.values(M))if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  for(const t of Object.values(M))for(const m of [t.B,t.Hd])if(m.instanceColor)m.instanceColor.needsUpdate=true;
   const dm=new THREE.Object3D();
   function update(dt,now,cx,cz){
     let near=0;
@@ -471,16 +637,16 @@ const PEOPLE=(()=>{
       a.ph+=dt*a.v*5.2*walk;
       const bob=walk?Math.abs(Math.sin(a.ph))*0.045:Math.sin(now/900+a.ph)*0.01;
       dm.position.set(x,H(x,z)+bob,z);dm.rotation.set(walk?0.06:0,ry,walk?Math.sin(a.ph)*0.04:0);dm.scale.setScalar(a.h);dm.updateMatrix();
-      (a.woman?M.wB:M.mB).setMatrixAt(a.idx,dm.matrix);(a.woman?M.wH:M.mH).setMatrixAt(a.idx,dm.matrix);
+      M[a.type].B.setMatrixAt(a.idx,dm.matrix);M[a.type].Hd.setMatrixAt(a.idx,dm.matrix);
     }
-    for(const m of Object.values(M))m.instanceMatrix.needsUpdate=true;
+    for(const t of Object.values(M)){t.B.instanceMatrix.needsUpdate=true;t.Hd.instanceMatrix.needsUpdate=true}
     return near;
   }
   return{update,count:A.length};
 })();
 /* caravans moving on the trade roads */
 const CARAVANS=(()=>{const list=[];for(const [k,n,from,to] of [['sam',9,900,6000],['cidde',7,900,7000],['yemen',8,700,6000],['taif',7,200,5000],['hac',6,1500,4600]]){const r=RC[k];if(!r)continue;const s=from+rnd()*(to-from);list.push({r,n,s,from,to:Math.min(to,r.cum[r.cum.length-1]-50),dir:rnd()<.5?1:-1,v:1.3})}
-  const tot=list.reduce((a,c)=>a+c.n,0),m=new THREE.InstancedMesh(camelGeo,new THREE.MeshLambertMaterial({color:0xb8915e}),tot);m.frustumCulled=false;m.castShadow=true;scene.add(m);
+  const tot=list.reduce((a,c)=>a+c.n,0),m=new THREE.InstancedMesh(camelGeo,MAT({color:0xb8915e}),tot);m.frustumCulled=false;m.castShadow=true;scene.add(m);
   const dm=new THREE.Object3D();
   function update(dt,now){let i=0;for(const c of list){c.s+=c.v*c.dir*dt;if(c.s<c.from){c.s=c.from;c.dir=1}else if(c.s>c.to){c.s=c.to;c.dir=-1}
     for(let k=0;k<c.n;k++){const p=polyAt(c.r.pts,c.r.cum,c.s-c.dir*k*4.2);const ph=now/420+k;dm.position.set(p[0],H(p[0],p[1])+Math.abs(Math.sin(ph))*0.06,p[1]);dm.rotation.set(0,p[2]+(c.dir<0?Math.PI:0),0);dm.scale.setScalar(1);dm.updateMatrix();m.setMatrixAt(i++,dm.matrix)}}
@@ -606,12 +772,26 @@ const P=[
   text:["Harem sınırının dışındaki geniş ova, Kâbe'nin yaklaşık 18 km doğusunda. Haccın temel rüknü olan vakfe burada yapılır.",
         "Ovanın içindeki küçük granit tepe Cebel-i Rahme'dir; ovadan yaklaşık 70 metre yükselir."],
   src:"Vikipedi, \"Mount Arafat\"; TDV İslâm Ansiklopedisi, \"Arafat\"."},
- {g:'Dağlar',id:'hira',name:'Hira (Nur Dağı)',kind:'Dağ',x:3480,z:-3900,my:10,summit:true,view:[3470,-3888],look:[0,0,0],
-  text:["Kâbe'nin yaklaşık 5 km kuzeydoğusundaki 642 metrelik Nur Dağı. Hira mağarası zirveye yakın bir yerdedir.","Hz. Muhammed burada inzivaya çekilirdi; 610 yılında ilk vahiy burada geldi. Zirveden Mekke vadisi görünür."],
+ {g:'Dağlar',id:'hira',name:'Nur Dağı',kind:'Dağ',x:3480,z:-3900,my:10,summit:true,view:[3470,-3888],look:[0,0,0],
+  text:["Kâbe'nin yaklaşık 5 km kuzeydoğusundaki 642 metrelik dağ. Hira Mağarası zirveye yakın bir yerdedir; ilk vahiy orada geldiği için dağa sonradan Nur (ışık) Dağı denmiştir.","Hz. Muhammed burada inzivaya çekilirdi; 610 yılında ilk vahiy burada geldi. Zirveden Mekke vadisi görünür."],
   src:"Vikipedi, \"Jabal al-Nour\"; İbn Hişam, es-Sîre."},
  {g:'Dağlar',id:'sevr',name:'Sevr Dağı',kind:'Dağ',x:2460,z:5040,my:10,summit:true,view:[2450,5028],look:[0,0,0],
   text:["Kâbe'nin yaklaşık 5,6 km güneyindeki 759 metrelik dağ. 622'deki hicret sırasında Hz. Peygamber ve Hz. Ebû Bekir buradaki mağarada üç gün saklandı."],
-  src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Sevr\"."}
+  src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Sevr\"."},
+ {g:'Dağlar',id:'hiramagara',name:'Hira Mağarası',kind:'Mağara',x:CAVES.hira.x,z:CAVES.hira.z,my:4,view:CAVES.hira.mouth,look:[CAVES.hira.x,CAVES.hira.z,1],
+  text:["Nur Dağı'nın zirvesine yakın, büyük granit kayaların birbirine yaslanmasıyla oluşmuş küçük bir mağara. Uzunluğu 3,5 metre, genişliği 1,5 metre kadardır; içinde bir kişi ayakta durabilir.",
+        "Hz. Muhammed peygamberlikten önce burada inzivaya çekilirdi. 610 yılının Ramazan ayında ilk vahiy, Alak sûresinin ilk âyetleri burada geldi. Mağaranın ağzından Kâbe'nin bulunduğu vadi yönü görünür.",
+        "Mağaranın kayaları temsilîdir; yeri ve yüksekliği gerçeğe göredir."],
+  src:"Buhârî, Bed'ü'l-vahy 3; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Hira\"."},
+ {g:'Dağlar',id:'sevrmagara',name:'Sevr Mağarası',kind:'Mağara',x:CAVES.sevr.x,z:CAVES.sevr.z,my:4,view:CAVES.sevr.mouth,look:[CAVES.sevr.x,CAVES.sevr.z,0.8],
+  text:["Sevr Dağı'nın zirvesine yakın, büyük bir kayanın altında oluşmuş, girişi dar ve alçak bir mağara.",
+        "622'de Mekke'den Medine'ye hicret sırasında Hz. Peygamber ve Hz. Ebû Bekir bu mağarada üç gün saklandı. Kur'an bu olayı anar (Tevbe 9:40). Rivayete göre izlerini sürenler mağaranın ağzına kadar geldi; girişte örümcek ağı ve güvercin yuvası görünce içeri bakmadılar.",
+        "Mağaranın kayaları temsilîdir; yeri ve yüksekliği gerçeğe göredir."],
+  src:"Tevbe 9:40; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Sevr\"."},
+ {g:'Harem',id:'makam',name:"Makâm-ı İbrâhim",kind:'Kâbe',x:MAKAM.x,z:MAKAM.z,my:2.5,view:[MAKAM.x+9,MAKAM.z+6],look:[MAKAM.x,MAKAM.z,0.5],
+  text:["Hz. İbrâhim'in Kâbe'nin duvarlarını yükseltirken üzerine çıktığı taş. Rivayete göre o dönemde Kâbe'nin duvarının dibinde, kapıya yakın duruyordu; bugünkü yerine Hz. Ömer döneminde alındı.",
+        "Tavaftan sonra Makâm-ı İbrâhim'in arkasında iki rekât namaz kılınır (Bakara 2:125). Buradaki yeri temsilîdir."],
+  src:"Bakara 2:125; Ezrakî, Ahbâru Mekke; TDV İslâm Ansiklopedisi, \"Makâm-ı İbrâhim\"."}
 ];
 
 // route points by distance along a road
@@ -646,21 +826,37 @@ function blocked(x,z){
 function freeSpot(x,z){if(!blocked(x,z))return[x,z];for(let r=2;r<80;r+=2)for(let a=0;a<12;a++){const nx=x+Math.cos(a/12*Math.PI*2)*r,nz=z+Math.sin(a/12*Math.PI*2)*r;if(!blocked(nx,nz)&&!boxHit(nx,nz,1))return[nx,nz]}return[x,z]}
 
 /* ---------- time of day ---------- */
-const TIMES=[
- {name:'Sabah',dir:[0.85,0.28,-0.15],sc:0xffd3a0,si:1.0,hs:0xbcd2e8,hg:0x9a7a58,hi:.62,top:0x5f8fc4,hor:0xe8cfb0},
- {name:'Öğle',dir:[0.5,0.85,0.45],sc:0xfff2dc,si:1.12,hs:0xcfe0f0,hg:0xa0825f,hi:.7,top:0x3f78bf,hor:0xd9dcd6},
- {name:'Akşam',dir:[-0.85,0.17,0.2],sc:0xff9a5a,si:.95,hs:0x9fa6c8,hg:0x7a5a44,hi:.55,top:0x3a4d86,hor:0xf0a46e},
- {name:'Gece',dir:[-0.3,0.65,0.45],sc:0x9fb4e0,si:.32,hs:0x34406a,hg:0x1c1814,hi:.42,top:0x070a1a,hor:0x1d2440}
-];
-let timeIdx=1;const sunDir=new THREE.Vector3();
-function applyTime(){const t=TIMES[timeIdx];sunDir.set(...t.dir).normalize();
-  sun.color.set(t.sc);sun.intensity=t.si;hemi.color.set(t.hs);hemi.groundColor.set(t.hg);hemi.intensity=t.hi;
-  skyU.top.value.set(t.top);skyU.hor.value.set(t.hor);skyU.sunC.value.set(timeIdx===3?0x445577:t.sc);skyU.sunD.value.copy(sunDir);
-  scene.fog.color.set(t.hor);stars.visible=timeIdx===3;$('timeTxt').textContent='Saat: '+t.name}
+/* The sun stands where it really stands over Mecca (21.42° N) at that hour; the day of the year is representative
+   (spring equinox), since the hajj month moved through the seasons. Solar time, not clock time. */
+const TIMES=[{name:'Sabah',h:7.2},{name:'Öğle',h:12.4},{name:'Akşam',h:16.9},{name:'Gece',h:22}];
+const LAT=21.4225*Math.PI/180,GUN=80;
+function sunAt(h){const dec=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+GUN)/365),Ha=(h-12)*15*Math.PI/180;
+  const el=Math.asin(Math.sin(LAT)*Math.sin(dec)+Math.cos(LAT)*Math.cos(dec)*Math.cos(Ha));
+  const az=Math.atan2(-Math.sin(Ha),Math.tan(dec)*Math.cos(LAT)-Math.sin(LAT)*Math.cos(Ha));   // from north, clockwise
+  return new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el))}
+let HOUR=null;const hhmm=h=>{const H_=Math.floor(h),M_=Math.floor((h-H_)*60);return String(H_).padStart(2,'0')+':'+String(M_).padStart(2,'0')};
+let timeIdx=1;const V_SUN=new THREE.Vector3(),sunDir=new THREE.Vector3(),FOGC=new THREE.Color(),FOGSUN=new THREE.Color();
+function applyTime(){const t=TIMES[timeIdx],night=timeIdx===3&&HOUR==null;
+  const sd=sunAt(HOUR!=null?HOUR:t.h);SKY_SUN.copy(sd);
+  for(const m of [sky.material,envSky.material])m.uniforms.uNight.value=night?1:0;
+  if(night){sunDir.set(0.35,0.75,0.45).normalize();                 // moonlight
+    sun.color.setRGB(0.55,0.65,0.9);sun.intensity=0.35;hemi.color.setRGB(0.12,0.15,0.25);hemi.groundColor.setRGB(0.05,0.04,0.035);hemi.intensity=0.4;
+    FOGC.setRGB(0.012,0.016,0.03);FOGSUN.setRGB(0,0,0);scene.environmentIntensity=0.25;renderer.toneMappingExposure=1.1}
+  else{sunDir.copy(sd);const e=Math.max(sd.y,0),k=sstep(-0.01,0.3,e);
+    // low sun: long path through dusty air, so warmer and weaker light
+    sun.color.setRGB(1,0.42+0.56*sstep(0,0.45,e),0.16+0.78*sstep(0,0.55,e));sun.intensity=2.2+1.6*k;
+    // the fill light is mostly sunlight thrown back by the pale ground, so it is warm, not sky-blue
+    hemi.color.setRGB(0.5,0.58,0.72);hemi.groundColor.setRGB(0.72,0.53,0.34);hemi.intensity=0.15+0.2*k;
+    FOGC.setRGB(0.5+0.12*k,0.47+0.17*k,0.45+0.25*k).multiplyScalar(0.55+0.45*k);
+    FOGSUN.setRGB(0.9,0.5,0.22).multiplyScalar(1.2*(1-k*0.75));
+    scene.environmentIntensity=0.3;renderer.toneMappingExposure=0.7-0.2*k}
+  scene.fog.color.copy(FOGC);FOG_SUNC.x=FOGSUN.r;FOG_SUNC.y=FOGSUN.g;FOG_SUNC.z=FOGSUN.b;
+  updateEnv();
+  stars.visible=night;$('timeTxt').textContent='Saat: '+(HOUR!=null?hhmm(HOUR):t.name)}
 applyTime();
 
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-function applyQuality(){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality?2:LOW?1:1.25));renderer.shadowMap.enabled=!!quality;sun.castShadow=!!quality;
+function applyQuality(){renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,quality?2:1));renderer.shadowMap.enabled=!!quality;sun.castShadow=!!quality;
   scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize()}
 addEventListener('resize',resize);
 
@@ -687,11 +883,16 @@ function zoomBy(f){ // f>1 = closer / lower
 }
 function panAir(dx,dy){const s=airAlt*0.0022,fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);
   player.x=clamp(player.x-rx*dx*s+fx*dy*s,BX0,BX1);player.z=clamp(player.z-rz*dx*s+fz*dy*s,BZ0,BZ1)}
+let walkTo=null;
+const tapRing=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,32),new THREE.MeshBasicMaterial({color:0xe6a53a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m})();
 function goToPoint(cx,cy){
   const g=groundAt(cx,cy);if(!g)return;
   if(air){const back=airAlt*0.6*Math.cos(pitch)/Math.max(0.3,Math.sin(-pitch)),tx=g[0]+Math.sin(yaw)*back,tz=g[1]+Math.cos(yaw)*back;airAlt=airAltT=clamp(airAltT*0.6,30,3000);
     fly={from:{x:player.x,z:player.z,y:player.y,yaw,pitch},to:{x:clamp(tx,BX0,BX1),z:clamp(tz,BZ0,BZ1),y:H(tx,tz)+airAlt,yaw,pitch},t:0,dur:1.2,arc:0};return}
   const [nx,nz]=freeSpot(g[0],g[1]);const dist=Math.hypot(nx-player.x,nz-player.z);
+  tapRing.position.set(nx,H(nx,nz)+0.06,nz);tapRing.material.opacity=0.9;tapRing.scale.setScalar(1);
+  if(dist<180&&RITE.mode!=='cave'){walkTo={x:nx,z:nz,run:dist>40,stuck:0};return}   // yakın yere yürüyerek
+  if(RITE.mode&&RITE.mode!=='vakfe')endRite();
   startFly(nx,nz,H(nx,nz)+1.65,Math.atan2(-(nx-player.x),-(nz-player.z)),0,dist);
 }
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -721,8 +922,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
   const p=ptrs.get(e.pointerId);if(!p)return;const now=performance.now();
-  if(e.type==='pointerup'&&!p.moved&&!holdMove&&now-p.t<320&&ptrs.size===1){
-    if(now-lastTap.t<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<30){goToPoint(e.clientX,e.clientY);lastTap.t=0}else lastTap={t:now,x:e.clientX,y:e.clientY}}
+  if(e.type==='pointerup'&&!p.moved&&!holdMove&&now-p.t<320&&ptrs.size===1&&p.btn===0)goToPoint(e.clientX,e.clientY);
   ptrs.delete(e.pointerId);clearTimeout(holdTimer);holdMove=0;canvas.style.cursor='';
   gesture=ptrs.size===2?twoInfo():null;
 }
@@ -731,8 +931,8 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;const n=clamp(-e
 function holdBtn(id,fn){const b=$(id);let iv=0;const stop=()=>{clearInterval(iv);iv=0};
   b.addEventListener('pointerdown',e=>{e.preventDefault();fly=null;fn();stop();iv=setInterval(fn,130)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,stop))}
 holdBtn('zIn',()=>zoomBy(1.25));holdBtn('zOut',()=>zoomBy(0.8));
-let fwdBtn=0;{const b=$('fwdBtn');b.addEventListener('pointerdown',e=>{e.preventDefault();fly=null;fwdBtn=1;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel'].forEach(t=>b.addEventListener(t,()=>fwdBtn=0))}
-addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomBy(1.25);if(e.key==='-')zoomBy(0.8)});
+const fwdBtn=0;
+addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomBy(1.25);if(e.key==='-')zoomBy(0.8);if(e.code==='KeyE'&&!e.repeat&&document.activeElement.tagName!=='INPUT'){const a=ACTS[0];if(a)a.f()}});
 const joy=$('joy'),knob=$('knob');let jx=0,jy=0,joyId=null;
 function joyUpd(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-14,m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;jx=dx/R;jy=-dy/R}
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyUpd(e);fly=null});
@@ -741,16 +941,15 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyUpd(e)});
 
 /* ---------- UI ---------- */
 let toastT=0;function toast(s,ms){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms||2800)}
-function setEra(e){era=e;k600.visible=e===600;k606.visible=e===606;$('era600').setAttribute('aria-pressed',e===600);$('era606').setAttribute('aria-pressed',e===606);
+function setEra(e){era=e;k600.visible=e===600;k606.visible=e===606;$('eraTxt').textContent='Kâbe: '+(e===600?'600 yılı':'605 sonrası');
   toast(e===600?"Kâbe 600 yılındaki hâliyle: çatısız ve alçak":"Kâbe Kureyş'in 605 tamirinden sonraki hâliyle");
   if(!air){const [nx,nz]=freeSpot(player.x,player.z);player.x=nx;player.z=nz}
   if(current)openCard(current)}
-$('era600').onclick=()=>setEra(600);$('era606').onclick=()=>setEra(606);
 
 const plist=$('plist');let lastG='';
 P.forEach(p=>{if(p.g!==lastG){const li=document.createElement('li');li.className='grp';li.textContent=p.g;plist.appendChild(li);lastG=p.g}
   const li=document.createElement('li'),b=document.createElement('button');
-  b.innerHTML=`<b>${p.name}</b><span>${p.elev} m</span>`;b.onclick=()=>{goTo(p);openCard(p);if(innerWidth<640)togglePlaces(false)};li.appendChild(b);plist.appendChild(li)});
+  b.innerHTML=`<b>${p.name}</b><span>${p.elev} m</span>`;b.onclick=()=>{goTo(p);if(innerWidth<640)togglePlaces(false)};li.appendChild(b);plist.appendChild(li)});
 function togglePlaces(v){$('places').hidden=!v;$('placesBtn').hidden=v;$('placesBtn').setAttribute('aria-expanded',v)}
 $('placesBtn').onclick=()=>togglePlaces(true);$('placesClose').onclick=()=>togglePlaces(false);
 
@@ -766,8 +965,11 @@ function openCard(p){
   $('cBody').innerHTML='';t.forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
   $('cSrc').textContent='Kaynak: '+p.src+' Rakım: SRTM uydu ölçümü.';
   $('cGo').hidden=false;$('cGo').onclick=()=>goTo(p);$('card').hidden=false;
+  cardD0=Math.hypot(p.x-player.x,p.z-player.z);   // kart, buradan 150 m uzaklaşınca kendiliğinden kapanır
 }
-$('cClose').onclick=()=>{$('card').hidden=true;current=null};
+let cardD0=0;
+function closeCard(){$('card').hidden=true;current=null}
+$('cClose').onclick=closeCard;
 $('aboutBtn').onclick=()=>{
   current=null;$('cKind').textContent='Hakkında';$('cTitle').textContent='Arazi verisi ve ölçüler';$('cFacts').innerHTML='';$('cGo').hidden=true;
   $('cFacts').appendChild(fact('Bölge 36 × 25 km'));$('cFacts').appendChild(fact('Şehir çözünürlüğü 10 m'));$('cFacts').appendChild(fact('Bölge çözünürlüğü 60 m'));
@@ -775,7 +977,7 @@ $('aboutBtn').onclick=()=>{
    "Arazi, NASA'nın Şubat 2000'de uzay mekiği Endeavour ile yaptığı SRTM radar ölçümüne dayanır (AWS Terrain Tiles üzerinden). Dağlar, vadiler, Mina, Müzdelife ve Arafat gerçek konum ve yüksekliklerindedir. Yerler gerçek enlem ve boylamlarından metreye çevrilerek yerleştirildi.",
    "Uydu ölçümü binaları da zemin sanar. Şehir merkezinde bu yüzden her 250 metrelik çevredeki en alçak ölçümler esas alınarak bina yükseklikleri ayıklandı. Kâbe zemini bu veride "+Y0+" m çıkar; bazı kaynaklar 277 m verir. Vadi tabanı birkaç metre farklı olabilir.",
    "SRTM sivri zirveleri olduğundan alçak gösterir. Hira (642 m), Sevr (759 m) ve Cebel-i Rahme (ovadan 70 m) bilinen yüksekliklerine getirildi. 20. yüzyılda tıraşlanan Ebû Kubeys, kaynaklardaki 420 metrelik hâline getirildi. Safâ ve Merve'nin eski tepe biçimleri yaklaşık olarak gösterildi.",
-   "Kâbe'nin ölçüleri rivayetlerdeki zira değerlerinden (1 zira ≈ 50 cm) hesaplandı. Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler, kaynaklarda geçen sokak ve mahalle düzenine göre sokak kenarlarına dizilerek temsilî olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir. Develerin, çadırların ve Harem sınır taşlarının yerleri de temsilîdir. Bütün dokular ve rüzgâr sesi tarayıcıda üretilir, dışarıdan dosya indirilmez.",
+   "Kâbe'nin ölçüleri rivayetlerdeki zira değerlerinden (1 zira ≈ 50 cm) hesaplandı. Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler, kaynaklarda geçen sokak ve mahalle düzenine göre sokak kenarlarına dizilerek temsilî olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir. Develerin, çadırların ve Harem sınır taşlarının yerleri de temsilîdir. Hira ve Sevr mağaralarının yerleri koordinatlardan alındı; kayaların biçimi temsilîdir. Arazi dokuları ambientCG'nin serbest kullanımlı (CC0) fotoğraf dokularıdır; diğer dokular ve rüzgâr sesi tarayıcıda üretilir.",
    "Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir."
   ].forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
   $('cSrc').textContent='Kaynaklar: NASA SRTM (2000); Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi; Vikipedi (Jabal al-Nour, Mount Arafat, Safa and Marwa).';$('card').hidden=false;
@@ -785,9 +987,10 @@ function startFly(tx,tz,ty,tyaw,tpitch,dist){
   while(tyaw-yaw>Math.PI)tyaw-=Math.PI*2;while(tyaw-yaw<-Math.PI)tyaw+=Math.PI*2;
   const far=dist>2500;
   fly={from:{x:player.x,z:player.z,y:player.y,yaw,pitch},to:{x:tx,z:tz,y:ty,yaw:tyaw,pitch:tpitch},t:0,
-       dur:far?clamp(2+dist/5000,2,6):clamp(0.8+dist/400,0.8,2.6),arc:far?clamp(dist*0.18,400,2500):Math.min(160,dist*0.35)};
+       dur:far?clamp(2+dist/5000,2,6):clamp(0.8+dist/400,0.8,2.6),arc:far?clamp(dist*0.18,400,2500):dist>40?Math.min(160,dist*0.35):0};
 }
 function goTo(p){
+  closeCard();walkTo=null;if(RITE.mode&&RITE.mode!=='vakfe')endRite();
   const [vx,vz]=freeSpot(p.view[0],p.view[1]);
   airAlt=airAltT=1.65;air=false;
   const ty=H(vx,vz)+1.65,tx=p.look[0],tz=p.look[1],tyy=H(tx,tz)+p.look[2];
@@ -800,166 +1003,196 @@ $('airBtn').onclick=()=>setAir(!air);
 let SPD=1;
 $('spdBtn').onclick=()=>{SPD=SPD>=16?1:SPD*2;$('spdTxt').textContent='Hız: '+SPD+'×';$('spdBtn').setAttribute('aria-pressed',SPD>1);toast('Hareket hızı '+SPD+'×')};
 
-/* ---------- your body: a pilgrim in ihram, seen from behind (third person) ---------- */
-const AV={g:new THREE.Group(),woman:false,phase:0,act:null,actT:0,lx:0,lz:0,head:0,bald:false};
+/* ---------- your body: a pilgrim in ihram (js/insan.js), seen from behind (third person) ---------- */
+const RITE={mode:null,cnt:0,acc:0,last:null,wrong:0,auto:false,next:1,pebbles:0,water:false,sayDone:false,cem:{akabe:0,vusta:0,ula:0},busy:false};
+try{const s=JSON.parse(localStorage.getItem('mekke600-menasik')||'null');if(s)RITE.pebbles=s.p||0}catch(e){}
+function saveRite(){try{localStorage.setItem('mekke600-menasik',JSON.stringify({p:RITE.pebbles}))}catch(e){}}
+const INSAN=MEKKE_INSAN(THREE);
+const AV={g:new THREE.Group(),body:null,woman:false,lx:0,lz:0,head:0,hairK:1,spd:0};
 scene.add(AV.g);
 let VIEW=0; // 0: man in ihram, 1: woman in ihram, 2: first person
 let camDist=4.2;
-const skinM=new THREE.MeshLambertMaterial({color:0xc49a72}),whiteM=new THREE.MeshLambertMaterial({color:0xf5f2ea,side:THREE.DoubleSide}),hairM=new THREE.MeshLambertMaterial({color:0x2a211c}),sandM=new THREE.MeshLambertMaterial({color:0x6b4a2e});
-function mesh(geo,mat,x,y,z,sx,sy,sz,parent){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
 function buildAvatar(woman){
-  while(AV.g.children.length)AV.g.remove(AV.g.children[0]);
-  AV.woman=woman;const g=AV.g,P_={};
-  const hips=new THREE.Group();hips.position.y=0.95;g.add(hips);P_.hips=hips;
-  const leg=(sx)=>{const p=new THREE.Group();p.position.set(sx*0.095,0,0);hips.add(p);mesh(new THREE.CylinderGeometry(0.075,0.055,0.9,8),skinM,0,-0.45,0,0,0,0,p);mesh(new THREE.BoxGeometry(0.11,0.04,0.27),sandM,0,-0.92,0.05,0,0,0,p);return p};
-  P_.legL=leg(1);P_.legR=leg(-1);
-  if(woman)mesh(new THREE.CylinderGeometry(0.2,0.33,1.18,16,1,true),whiteM,0,-0.42,0,0,0,0,hips);
-  else mesh(new THREE.CylinderGeometry(0.205,0.25,0.58,16,1,true),whiteM,0,-0.24,0,0,0,0,hips); // izar
-  const up=new THREE.Group();hips.add(up);P_.up=up;
-  mesh(new THREE.CylinderGeometry(0.165,0.19,0.52,12),woman?whiteM:skinM,0,0.27,0,0,0,0,up);
-  mesh(new THREE.CylinderGeometry(0.18,0.205,0.44,14,1,true),whiteM,0,0.3,0,0,0,0,up); // ridâ
-  mesh(new THREE.SphereGeometry(0.105,10,8),whiteM,0.2,0.5,0,1,0.8,1,up);mesh(new THREE.SphereGeometry(0.105,10,8),woman?whiteM:whiteM,-0.2,0.5,0,1,0.8,1,up);
-  mesh(new THREE.CylinderGeometry(0.05,0.055,0.1,8),skinM,0,0.6,0,0,0,0,up);
-  if(woman){mesh(new THREE.SphereGeometry(0.128,12,10),whiteM,0,0.74,-0.01,1,1.15,1.05,up);mesh(new THREE.SphereGeometry(0.085,10,8),skinM,0,0.72,0.065,0.9,1.05,0.6,up)}
-  else{mesh(new THREE.SphereGeometry(0.105,12,10),skinM,0,0.73,0,0,0,0,up);P_.hair=mesh(new THREE.SphereGeometry(0.108,12,8),hairM,0,0.77,-0.01,1,0.62,1,up);mesh(new THREE.SphereGeometry(0.07,8,6),hairM,0,0.66,0.06,1,0.8,0.6,up)}
-  const arm=(sx)=>{const p=new THREE.Group();p.position.set(sx*0.235,0.5,0);up.add(p);mesh(new THREE.CylinderGeometry(0.048,0.04,0.6,8),woman||sx>0?whiteM:skinM,0,-0.3,0,0,0,0,p);mesh(new THREE.SphereGeometry(0.045,8,6),skinM,0,-0.62,0,0,0,0,p);return p};
-  P_.armL=arm(1);P_.armR=arm(-1);
-  AV.p=P_;if(AV.bald&&P_.hair)P_.hair.visible=false;
+  if(AV.body)AV.g.remove(AV.body.g);
+  AV.woman=woman;AV.body=INSAN.oyuncu(woman);AV.g.add(AV.body.g);
+  AV.body.setHair(AV.hairK);AV.body.setIztiba(!woman&&RITE.mode==='tawaf');
 }
 buildAvatar(false);
 const VIEWS=['Ben: erkek (ihram)','Ben: kadın (ihram)','Ben: gözümden'];
-$('viewBtn').onclick=()=>{VIEW=(VIEW+1)%3;if(VIEW<2)buildAvatar(VIEW===1);$('viewTxt').textContent=VIEWS[VIEW];toast(VIEW<2?'Kendinizi arkadan görüyorsunuz. Tekerlekle kamerayı yaklaştırıp uzaklaştırabilirsiniz.':'Kendi gözünüzden bakıyorsunuz.')};
-function doAct(name,dur){AV.act=name;AV.actT=0;AV.actDur=dur||1}
-/* pebbles in flight */
-const pebbles=[];const pebG=new THREE.SphereGeometry(0.06,6,5),pebM=new THREE.MeshLambertMaterial({color:0x6f6a64});
-function throwPebble(target,onHit){doAct('throw',0.75);setTimeout(()=>{const m=new THREE.Mesh(pebG,pebM);const s=AV.g.position.clone();s.y+=1.9;m.position.copy(s);scene.add(m);pebbles.push({m,s,e:new THREE.Vector3(target.x,target.top,target.z),t:0,onHit})},330)}
+$('viewBtn').onclick=()=>{VIEW=(VIEW+1)%3;if(VIEW<2)buildAvatar(VIEW===1);$('viewTxt').textContent=VIEWS[VIEW]};
+/* pebbles in flight, with a puff of dust where they land */
+const pebbles=[],puffs=[];const pebG=new THREE.SphereGeometry(0.05,6,5),pebM=MAT({color:0x6f6a64});
+const puffM=new THREE.MeshBasicMaterial({color:0xcbb796,transparent:true,opacity:0.5,depthWrite:false});
+function throwPebble(target,onHit){AV.body.act('at',0.8);setTimeout(()=>{const m=new THREE.Mesh(pebG,pebM);const s=AV.g.position.clone();s.y+=1.95;m.position.copy(s);scene.add(m);
+  const e=new THREE.Vector3(target.x+(Math.random()-0.5)*1.2,target.top-0.6,target.z+(Math.random()-0.5)*1.2);pebbles.push({m,s,e,t:0,onHit})},330)}
 function animAvatar(dt,moved){
-  const P_=AV.p;if(!P_)return;
-  const sp=moved/Math.max(dt,1e-3);AV.phase+=moved*2.3;
-  const w=Math.min(1,sp/2.2),sw=Math.sin(AV.phase)*0.55*w;
-  P_.legL.rotation.x=sw;P_.legR.rotation.x=-sw;let aL=-sw*0.7,aR=sw*0.7,azL=0,azR=0,lean=0.04*w;
-  P_.hips.position.y=0.95+Math.abs(Math.cos(AV.phase))*0.03*w;
-  if(AV.act){AV.actT+=dt;const t=clamp(AV.actT/AV.actDur,0,1);
-    if(AV.act==='throw'){aR=t<0.4?-2.9*(t/0.4):-2.9+2.4*((t-0.4)/0.6);}
-    else if(AV.act==='pick'){const k=Math.sin(Math.PI*t);lean=1.05*k;aR=-0.25*k;aL=-0.15*k}
-    else if(AV.act==='dua'){aL=aR=-1.25;azL=-0.28;azR=0.28}
-    else if(AV.act==='drink'){const k=Math.sin(Math.PI*t);aR=-2.3*k;azR=0.35*k}
-    if(AV.act!=='dua'&&t>=1)AV.act=null}
-  P_.armL.rotation.set(aL,0,azL);P_.armR.rotation.set(aR,0,azR);P_.up.rotation.x=lean;
+  const sp=moved/Math.max(dt,1e-3);AV.spd+=(Math.min(sp,6)-AV.spd)*Math.min(1,dt*8);
+  AV.body.anim(dt,AV.spd);
 }
 
-/* ---------- hajj guide: the rites in order, as the Prophet performed them in the Farewell Pilgrimage (632) ---------- */
+/* ---------- rites where they happen: go to a place and do what is done there (no fixed order) ---------- */
 const TELBIYE="Lebbeyk Allâhümme lebbeyk. Lebbeyke lâ şerîke leke lebbeyk. İnne'l-hamde ve'n-ni'mete leke ve'l-mülk. Lâ şerîke lek.";
-const STEPS=[
- {id:'ihram',t:'İhram, niyet ve telbiye',where:'Kâbe',place:'kabe',d:"Hacı, mîkat sınırında dikişsiz iki parça beyaz örtüye (izar ve ridâ) bürünür, niyet eder ve telbiye getirir. Kadınlar normal tesettürlü kıyafetleriyle ihrama girer.",act:'Telbiye getir',near:200},
- {id:'tavaf',t:'Kudüm tavafı',place:'kabe',d:"Kâbe sol tarafta kalacak şekilde, Hacerü'l-Esved köşesinden başlanarak yedi kez dolaşılır. Kendiniz yürüyebilir ya da düğmeyle otomatik dolaşabilirsiniz.",act:'Tavafa başla',goal:7,near:45},
- {id:'zemzem',t:'Zemzem',place:'zemzem',d:"Tavaftan sonra iki rekât namaz kılınır ve Zemzem suyu içilir.",act:'Zemzem iç',near:20},
- {id:'say',t:"Sa'y",place:'safa',d:"Safâ'dan başlayıp Merve'de bitmek üzere iki tepe arasında yedi kez gidilir. Her tek yön bir şavt sayılır.",act:"Sa'ye başla",goal:7,near:40},
- {id:'mina8',t:'Terviye günü: Mina (8 Zilhicce)',place:'mina',d:"Hacılar Mina'ya çıkar, öğle, ikindi, akşam, yatsı ve sabah namazlarını burada kılar, geceyi Mina'da geçirir.",act:"Mina'da geceyi geçir",near:900},
- {id:'arafat',t:'Arafat vakfesi (9 Zilhicce)',place:'rahme',d:"Haccın en önemli rüknü. Öğleden güneş batana kadar Arafat'ta durulur, dua edilir. Hz. Peygamber Veda Hutbesi'ni burada okumuştur.",act:'Vakfeye dur',near:1500},
- {id:'muzd',t:'Müzdelife: vakfe ve taş toplama',place:'muzdelife',d:"Güneş batınca Müzdelife'ye inilir; akşam ve yatsı birlikte kılınır, gece burada geçirilir. Cemreler için nohut büyüklüğünde taşlar toplanır: 49 ya da 70 tane.",act:'Taş topla (7)',goal:49,near:1100},
- {id:'akabe',t:'Bayramın 1. günü: Akabe cemresi',place:'cem_akabe',d:"Sabah Mina'ya dönülür ve yalnızca büyük cemreye (Akabe) yedi taş atılır. Her atışta tekbir getirilir.",act:'Taş at',goal:7,near:30},
- {id:'kurban',t:'Kurban',place:'mina',d:"Taşlamadan sonra kurban kesilir. Bu canlandırmada kurban gösterilmez; Mina'daki hayvanlar kurbanlık sürüyü temsil eder.",act:'Kurbanı tamamla',near:1200},
- {id:'tiras',t:'Tıraş ve ihramdan çıkış',d:"Erkekler saçlarını kazıtır ya da kısaltır, kadınlar saçlarının ucundan keser. İhram yasaklarının çoğu kalkar.",act:'Tıraş ol'},
- {id:'ziyaret',t:'Ziyaret tavafı',place:'kabe',d:"Haccın farzlarından olan tavaf. Mekke'ye inilerek Kâbe yedi kez dolaşılır.",act:'Tavafa başla',goal:7,near:45},
- {id:'cemreler',t:'Teşrik günleri: üç cemre',place:'cem_ula',d:"Bayramın 2. ve 3. günleri öğleden sonra sırayla küçük, orta ve büyük cemreye yedişer taş atılır.",act:'Taş at',goal:21,near:30},
- {id:'veda',t:'Veda tavafı',place:'kabe',d:"Mekke'den ayrılmadan önce son kez Kâbe tavaf edilir. Haccınız tamamlanmış olur.",act:'Tavafa başla',goal:7,near:45}
-];
-const HJ={i:0,cnt:0,pebbles:0,auto:null,tw:{last:null,acc:0},say:{next:1},done:false};
-try{const s=JSON.parse(localStorage.getItem('mekke600-hac')||'null');if(s){HJ.i=s.i||0;HJ.pebbles=s.p||0}}catch(e){}
-function saveHJ(){try{localStorage.setItem('mekke600-hac',JSON.stringify({i:HJ.i,p:HJ.pebbles}))}catch(e){}}
-function stepPlace(s){if(!s.place)return null;if(s.place.startsWith('cem_')){const c=CEM.find(c=>'cem_'+c.id===s.place);return c?{x:c.x,z:c.z,name:c.name}:null}return P.find(p=>p.id===s.place)}
-function curStep(){return STEPS[HJ.i]}
-function setTimeOfDay(i){timeIdx=i;applyTime()}
-function nextStep(msg){HJ.auto=null;AV.act=null;HJ.cnt=0;HJ.tw={last:null,acc:0};HJ.say={next:1};if(msg)toast(msg,4500);
-  HJ.i++;if(HJ.i>=STEPS.length){HJ.i=STEPS.length;HJ.done=true;toast('Haccınız tamamlandı. Allah kabul etsin.',6000)}saveHJ();renderHajj()}
-function hajjDist(){const s=curStep();if(!s)return 1e9;const p=stepPlace(s);return p?Math.hypot(p.x-player.x,p.z-player.z):0}
-function renderHajj(){
-  const ul=$('hlist');ul.innerHTML='';
-  STEPS.forEach((s,i)=>{const li=document.createElement('li');li.className=i<HJ.i?'done':i===HJ.i?'cur':'';li.innerHTML=`<span class="dot">${i<HJ.i?'✓':i+1}</span><span>${s.t}</span>`;ul.appendChild(li)});
-  const s=curStep(),box=$('hcur');
-  if(!s){box.innerHTML='<p><b>Haccınız tamamlandı.</b> Baştan başlamak için "Sıfırla"ya basın.</p>';return}
-  box.innerHTML='';const h=document.createElement('h3');h.textContent=s.t;box.appendChild(h);const p=document.createElement('p');p.textContent=s.d;box.appendChild(p);
-  const pr=document.createElement('div');pr.className='prog';pr.id='hprog';box.appendChild(pr);
-  const row=document.createElement('div');row.className='row';
-  const pl=stepPlace(s);if(pl){const b=document.createElement('button');b.className='gbtn';b.textContent='Oraya git';b.onclick=()=>{if(pl.view)goTo(pl);else travelTo(pl.x+12,pl.z+12)};row.appendChild(b)}
-  if(s.goal&&(s.id==='tavaf'||s.id==='ziyaret'||s.id==='veda'||s.id==='say')){const b=document.createElement('button');b.className='gbtn';b.id='hauto';b.textContent='Otomatik yürü';b.onclick=()=>startAuto();row.appendChild(b)}
-  box.appendChild(row);updHajjUI();
-}
-function updHajjUI(){
-  const s=curStep(),ab=$('actBtn');
-  if(!s||!started){ab.hidden=true;return}
-  const d=hajjDist(),ok=!s.near||d<s.near;
-  let prog='';if(s.goal)prog=(s.id==='muzd'?'Toplanan taş: ':s.id.startsWith('cem')||s.id==='akabe'?'Atılan taş: ':'Şavt: ')+HJ.cnt+' / '+s.goal;
-  if(s.id==='akabe'||s.id==='cemreler')prog+=' · Elinizdeki taş: '+HJ.pebbles;
-  if(!ok)prog+=(prog?' · ':'')+'Bu adım için '+(stepPlace(s)?.name||'yere')+' yakınına gidin ('+fmtKm(d)+').';
-  const hp=$('hprog');if(hp)hp.textContent=prog;
-  ab.hidden=!(HJ.on&&ok)||!!HJ.auto;ab.textContent=s.act+(s.goal?' ('+HJ.cnt+'/'+s.goal+')':'');
-}
-function startAuto(){const s=curStep();if(!s)return;
-  if(s.id==='say'){const [x,z]=SAFA;player.x=x-8;player.z=z-14;HJ.auto='say';HJ.say={next:1}}
-  else{const a=Math.atan2(-0.6,7.6);player.x=Math.cos(a)*15;player.z=-Math.sin(a)*15;HJ.auto='tawaf';HJ.tw={last:null,acc:0}}
-  airAlt=airAltT=1.65;fly=null;toast('Otomatik yürüyüş başladı. Hız düğmesiyle hızlandırabilirsiniz; yürümeye başlarsanız durur.',4000);$('hajj').hidden=true;$('hajjBtn').setAttribute('aria-pressed',false)}
-function hajjAction(){
-  const s=curStep();if(!s)return;
-  switch(s.id){
-    case 'ihram':doAct('dua',2.5);toast(TELBIYE,7000);setTimeout(()=>{AV.act=null;nextStep()},2600);break;
-    case 'tavaf':case 'ziyaret':case 'veda':startAuto();break;
-    case 'say':startAuto();break;
-    case 'zemzem':doAct('drink',1.4);setTimeout(()=>nextStep("Zemzem içildi. Sırada Safâ ile Merve arasında sa'y var."),1500);break;
-    case 'mina8':setTimeOfDay(3);toast("8 Zilhicce gecesi Mina'da geçiyor…",3000);setTimeout(()=>{setTimeOfDay(0);nextStep("Sabah oldu. Arafat'a doğru yola çıkın.")},3200);break;
-    case 'arafat':setTimeOfDay(1);doAct('dua',99);toast("Vakfe: öğleden güneş batana kadar Arafat'ta durulur, dua edilir.",5000);
-      setTimeout(()=>setTimeOfDay(2),7000);setTimeout(()=>{AV.act=null;nextStep("Güneş battı. Müzdelife'ye inin.")},14000);break;
-    case 'muzd':if(timeIdx!==3)setTimeOfDay(3);doAct('pick',1);HJ.cnt=Math.min(s.goal,HJ.cnt+7);HJ.pebbles=HJ.cnt;saveHJ();
-      if(HJ.cnt>=s.goal)setTimeout(()=>{setTimeOfDay(0);nextStep("Sabah oldu. Mina'ya dönüp Akabe cemresini taşlayın.")},1100);break;
-    case 'akabe':case 'cemreler':{
-      if(HJ.pebbles<=0){toast("Elinizde taş kalmadı. Müzdelife'de taş toplanır.");break}
-      let target=null,bd=1e9;for(const c of CEM){const d=Math.hypot(c.x-player.x,c.z-player.z);if(d<bd){bd=d;target=c}}
-      if(!target||bd>35){toast('Cemreye 35 metreden yakın olmalısınız.');break}
-      if(s.id==='akabe'&&target.id!=='akabe'){toast("Bayramın ilk günü yalnızca büyük cemreye (Akabe) taş atılır.");break}
-      if(s.id==='cemreler'){const order=['ula','vusta','akabe'],need=order[Math.min(2,Math.floor(HJ.cnt/7))];if(target.id!==need){toast('Sıra: '+CEM.find(c=>c.id===need).name+'.');break}}
-      const yy=Math.atan2(-(target.x-player.x),-(target.z-player.z));yaw=yy;HJ.pebbles--;
-      throwPebble(target,()=>{HJ.cnt++;saveHJ();toast('Allâhu ekber · '+HJ.cnt+'/'+s.goal,1200);updHajjUI();if(HJ.cnt>=s.goal)nextStep(s.id==='akabe'?'Akabe cemresi taşlandı. Sırada kurban var.':'Cemreler tamamlandı. Veda tavafı için Mekke\'ye dönün.')});break}
-    case 'kurban':nextStep("Kurban tamamlandı. Sırada tıraş ve ihramdan çıkış var.");break;
-    case 'tiras':AV.bald=true;if(AV.p&&AV.p.hair)AV.p.hair.visible=false;nextStep("Tıraş olundu. Ziyaret tavafı için Kâbe'ye gidin.");break;
-  }
-  updHajjUI();
-}
-$('actBtn').onclick=hajjAction;
-// otomatik testler için iç durum (yalnızca tools/test çalışırken doldurulur)
-if(window.__MEKKE_TEST__)window.__MEKKE_TEST__={HJ,hajjAction,STEPS,player,CEM,startAuto,hajjTick,renderHajj,updHajjUI,setPlayer:(x,z)=>{player.x=x;player.z=z}};
-$('hajjBtn').onclick=()=>{HJ.on=true;const v=$('hajj').hidden;$('hajj').hidden=!v;$('hajjBtn').setAttribute('aria-pressed',v);if(v){togglePlaces(false);renderHajj()}};
-$('hajjClose').onclick=()=>{$('hajj').hidden=true;$('hajjBtn').setAttribute('aria-pressed',false)};
-$('hajjReset').onclick=()=>{HJ.i=0;HJ.cnt=0;HJ.pebbles=0;HJ.done=false;HJ.auto=null;AV.bald=false;if(AV.p&&AV.p.hair)AV.p.hair.visible=true;saveHJ();renderHajj()};
-/* lap and trip counting, also when walking yourself */
-function hajjTick(dt){
-  const s=curStep();if(!s)return;
-  const spd=1.25*SPD;
-  if(s.id==='tavaf'||s.id==='ziyaret'||s.id==='veda'){
-    const r=Math.hypot(player.x,player.z);
-    if(HJ.auto==='tawaf'){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,13,17);phi+=spd/rr*dt;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw=Math.atan2(Math.sin(phi),Math.cos(phi))}
-    if(r<60){const phi=Math.atan2(-player.z,player.x);if(HJ.tw.last!=null){let d=phi-HJ.tw.last;d=Math.atan2(Math.sin(d),Math.cos(d));HJ.tw.acc+=d}HJ.tw.last=phi;
-      const laps=Math.max(0,Math.floor(HJ.tw.acc/(Math.PI*2)));if(laps!==HJ.cnt){HJ.cnt=laps;updHajjUI();if(laps>0&&laps<7)toast(laps+'. şavt tamam',1200)}
-      if(HJ.cnt>=7)nextStep(s.id==='veda'?null:s.id==='tavaf'?"Tavaf tamam. Makâm-ı İbrâhim arkasında iki rekât kılınır, ardından Zemzem içilir.":"Ziyaret tavafı tamam. Mina'ya dönüp teşrik günlerinde cemreleri taşlayın.")}
-    else HJ.tw.last=null;
-  }
-  if(s.id==='say'){
-    const ends=[SAFA,MERVE];
-    if(HJ.auto==='say'){const t=ends[HJ.say.next],dx=t[0]-player.x,dz=t[1]-player.z,d=Math.hypot(dx,dz);if(d>1){const st=Math.min(d,spd*dt);player.x+=dx/d*st;player.z+=dz/d*st;yaw=Math.atan2(-dx,-dz)}}
-    const t=ends[HJ.say.next];if(Math.hypot(t[0]-player.x,t[1]-player.z)<16){HJ.cnt++;HJ.say.next=1-HJ.say.next;updHajjUI();toast(HJ.cnt+". şavt · "+(HJ.say.next?'Merve\'ye':'Safâ\'ya')+' doğru',1400);if(HJ.cnt>=7)nextStep("Sa'y tamam. 8 Zilhicce'de Mina'ya çıkılır.")}
-  }
-}
+const HACER_A=Math.atan2(-0.6,7.6);           // Hacerü'l-Esved köşesinin Kâbe merkezinden açısı
+const MINA=[6952,1017],MUZD=[11440,4301],ARAFAT=[16340,7495];
+function setTimeOfDay(i){HOUR=null;timeIdx=i;applyTime()}
+function fadeMsg(text,ms,mid,end){const f=$('fade');$('fadeT').textContent=text;f.hidden=false;RITE.busy=true;
+  requestAnimationFrame(()=>f.classList.add('on'));
+  setTimeout(()=>{mid&&mid()},Math.min(1200,ms/2));
+  setTimeout(()=>{f.classList.remove('on');setTimeout(()=>{f.hidden=true;RITE.busy=false;end&&end()},900)},ms)}
+function nearestCem(){let b=null,bd=1e9;for(const c of CEM){const d=Math.hypot(c.x-player.x,c.z-player.z);if(d<bd){bd=d;b=c}}return{c:b,d:bd}}
+function faceTo(x,z){yaw=Math.atan2(-(x-player.x),-(z-player.z))}
+function sayT(){const ax=MERVE[0]-SAFA[0],az=MERVE[1]-SAFA[1],L2=ax*ax+az*az;return((player.x-SAFA[0])*ax+(player.z-SAFA[1])*az)/L2}
+const HERVELE=[0.4,0.6];                      // vadinin en alçak kesimi: Hz. Hâcer'in koştuğu yer (yaklaşık)
 
-function showHint(){toast(air?'Havadasınız · Sürükle: haritayı kaydır · Sağ tık ya da iki parmak: döndür · Tekerleği ileri çevir ya da +: alçal, en sonda sokağa inersiniz · Çift tık: oraya yaklaş':'Yerdesiniz · Sürükle: etrafa bak · Basılı tut: yürü · Çift tık: oraya git · Tekerleği geri çevir ya da −: yüksel',6500)}
-$('timeBtn').onclick=()=>{timeIdx=(timeIdx+1)%TIMES.length;applyTime()};
+/* tavaf */
+function startTawaf(){
+  const rr=clamp(Math.hypot(player.x,player.z),12,19),tx=Math.cos(HACER_A)*rr,tz=-Math.sin(HACER_A)*rr;
+  Object.assign(RITE,{mode:'tawaf',cnt:0,acc:0,last:null,wrong:0,auto:false});walkTo=null;
+  if(Math.hypot(tx-player.x,tz-player.z)>2)startFly(tx,tz,H(tx,tz)+1.65,HACER_A,0,Math.hypot(tx-player.x,tz-player.z));else{player.x=tx;player.z=tz;yaw=HACER_A}
+  AV.body.setIztiba(!AV.woman);showRite();
+  toast("Tavaf, Hacerü'l-Esved hizasından başlar. Kâbe solunuzda kalacak biçimde yürüyün; her tur bir şavttır.",5200)}
+function tawafTick(dt){
+  const r=Math.hypot(player.x,player.z);
+  if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,12,19);phi+=1.3*SPD/rr*dt;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw=phi}
+  if(r>70&&!fly){endRite("Kâbe'den uzaklaştınız; tavaf bırakıldı.");return}
+  const phi=Math.atan2(-player.z,player.x);
+  if(RITE.last!=null&&!fly){let d=phi-RITE.last;d=Math.atan2(Math.sin(d),Math.cos(d));RITE.acc+=d;
+    if(d<-1e-4)RITE.wrong+=-d;else if(RITE.wrong>0)RITE.wrong=Math.max(0,RITE.wrong-d*0.5);
+    if(RITE.wrong>0.5){toast('Tavaf, Kâbe sol tarafta kalacak biçimde, saat yönünün tersine yapılır.',3500);RITE.wrong=-2}}
+  RITE.last=fly?null:phi;
+  const laps=Math.max(0,Math.floor((RITE.acc+1e-3)/(Math.PI*2)));
+  if(laps>RITE.cnt){RITE.cnt=laps;showRite();if(laps<7)toast(laps+'. şavt tamam',1400)}
+  if(RITE.cnt>=7)endRite("Tavaf tamamlandı. Makâm-ı İbrâhim'in arkasında iki rekât namaz kılınır, ardından Zemzem içilir.",true)}
+/* sa'y */
+function startSay(){
+  const tx=SAFA[0]+(MERVE[0]-SAFA[0])*0.03,tz=SAFA[1]+(MERVE[1]-SAFA[1])*0.03;
+  Object.assign(RITE,{mode:'say',cnt:0,next:1,auto:false});walkTo=null;
+  startFly(tx,tz,H(tx,tz)+1.65,Math.atan2(-(MERVE[0]-SAFA[0]),-(MERVE[1]-SAFA[1])),0,Math.hypot(tx-player.x,tz-player.z));showRite();
+  toast("Sa'y Safâ'dan başlar, Merve'de biter: iki tepe arasında yedi kez. Safâ'dan Merve'ye her gidiş ya da dönüş bir şavttır.",5200)}
+function sayTick(dt){
+  const ends=[SAFA,MERVE],t=ends[RITE.next],inH=(()=>{const k=sayT();return k>HERVELE[0]&&k<HERVELE[1]})();
+  if(RITE.auto&&!fly){const dx=t[0]-player.x,dz=t[1]-player.z,d=Math.hypot(dx,dz);if(d>1){const st=Math.min(d,(inH&&!AV.woman?2.6:1.35)*SPD*dt);player.x+=dx/d*st;player.z+=dz/d*st;yaw=Math.atan2(-dx,-dz)}}
+  if(inH!==RITE.inH){RITE.inH=inH;showRite()}
+  const ax=MERVE[0]-SAFA[0],az=MERVE[1]-SAFA[1],k=clamp(sayT(),0,1),off=Math.hypot(player.x-(SAFA[0]+ax*k),player.z-(SAFA[1]+az*k));
+  if(off>80&&!fly){endRite("Mes'â'dan ayrıldınız; sa'y bırakıldı.");return}
+  if(Math.hypot(t[0]-player.x,t[1]-player.z)<14){RITE.cnt++;RITE.next=1-RITE.next;showRite();
+    if(RITE.cnt>=7){RITE.sayDone=true;endRite("Sa'y tamamlandı. Umrede saçlar kısaltılarak ihramdan çıkılır.",true)}
+    else toast(RITE.cnt+". şavt · "+(RITE.next?"Merve'ye":"Safâ'ya")+' doğru',1600)}}
+/* Arafat vakfesi: öğleden güneş batana kadar; zaman hızlı akar */
+function startVakfe(){
+  Object.assign(RITE,{mode:'vakfe'});walkTo=null;AV.body.act('dua',999);
+  HOUR=Math.max(12.3,timeIdx===1||timeIdx===2?TIMES[timeIdx].h:12.3);if(HOUR>18)HOUR=12.3;RITE.vt=0;timeIdx=1;applyTime();showRite();
+  toast("Vakfe: öğleden güneş batana kadar Arafat'ta durulur, dua edilir. Zaman hızlı akıyor.",5200)}
+function vakfeTick(dt){
+  HOUR+=dt*SPD*(5.9/40);RITE.vt+=dt;if(RITE.vt>0.4){RITE.vt=0;applyTime();showRite()}
+  if(HOUR>=18.15){applyTime();endRite("Güneş battı. Hacılar karanlıkta Müzdelife'ye iner.",true)}}
+/* mağaralar */
+function enterCave(c){Object.assign(RITE,{mode:'cave',cave:c});walkTo=null;const [x,z]=c.inside;
+  startFly(x,z,c.floor+1.62,c.outYaw,-0.04,Math.hypot(x-player.x,z-player.z));showRite()}
+function exitCave(){const c=RITE.cave;RITE.mode=null;const [x,z]=c.mouth;startFly(x,z,H(x,z)+1.65,c.outYaw,0,8);showRite()}
+function endRite(msg,done){
+  const m=RITE.mode;if(m==='cave'){exitCave();return}
+  RITE.mode=null;RITE.auto=false;AV.body.setIztiba(false);if(m==='vakfe'){AV.body.stop();if(!done){HOUR=null;applyTime()}}
+  showRite();if(msg)toast(msg,done?6000:3500)}
+/* tek seferlik ibadetler */
+function drawZemzem(){RITE.busy=true;faceTo(ZEM[0],ZEM[1]);AV.body.act('cek',2.6);BUCKET.t=0;
+  setTimeout(()=>{AV.body.stop();RITE.water=true;RITE.busy=false;toast('Kova doldu. Zemzem içebilirsiniz.',2500)},2700)}
+function drinkZemzem(){AV.body.act('ic',1.8);RITE.water=false;setTimeout(()=>toast('Zemzem içildi.',2200),1600)}
+function cutHair(){fadeMsg(AV.woman?"Kadınlar saçlarının ucundan bir parmak boğumu kadar keser. Umre tamamlanır, ihramdan çıkılır.":"Saçlar kısaltılır ya da tıraş edilir. Umre tamamlanır, ihramdan çıkılır.",4200,()=>{if(!AV.woman){AV.hairK=0.97;AV.body.setHair(0.97)}})}
+function minaNight(){fadeMsg("Mina'da gece geçiriliyor. Hacılar 8 Zilhicce'de öğleden sonraki sabaha kadar burada kalır.",4800,()=>setTimeOfDay(0))}
+function muzdNight(){setTimeOfDay(3);AV.body.act('uzan',999);RITE.busy=true;toast("Müzdelife'de gece açık havada, toprağın üstünde geçirilir.",3200);
+  setTimeout(()=>fadeMsg("Gece Müzdelife'de geçiyor. Sabah namazından sonra Meş'ar-i Harâm'da kısa bir vakfe yapılır, güneş doğmadan Mina'ya hareket edilir.",5200,()=>{setTimeOfDay(0);AV.body.stop()}),3000)}
+function pickPebbles(){if(RITE.pebbles>=70){toast('Yeterince taş topladınız: 70.',2500);return}
+  AV.body.act('topla',1.1);RITE.busy=true;
+  const f=[-Math.sin(yaw),-Math.cos(yaw)],ms=[];for(let i=0;i<7;i++){const m=new THREE.Mesh(pebG,pebM),x=player.x+f[0]*0.7+(Math.random()-0.5)*0.5,z=player.z+f[1]*0.7+(Math.random()-0.5)*0.5;m.position.set(x,H(x,z)+0.04,z);scene.add(m);ms.push(m)}
+  setTimeout(()=>{ms.forEach(m=>scene.remove(m));RITE.pebbles=Math.min(70,RITE.pebbles+7);saveRite();RITE.busy=false;toast('Bir avuç taş toplandı. Elinizde '+RITE.pebbles+' taş var (49 ya da 70 toplanır).',2600)},650)}
+function throwAt(c){
+  if(RITE.pebbles<=0){toast("Elinizde taş yok. Taşlar Müzdelife'de toplanır.",3000);return}
+  faceTo(c.x,c.z);RITE.pebbles--;saveRite();
+  throwPebble(c,()=>{RITE.cem[c.id]++;const n=RITE.cem[c.id];
+    const pf=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,6),puffM.clone());pf.position.set(c.x,c.top-0.6,c.z);scene.add(pf);puffs.push({m:pf,t:0});
+    toast('Allâhu ekber · '+c.name+': '+n+(n<=7?' / 7':''),1600);if(n===7)setTimeout(()=>toast('Bu cemreye yedi taş atıldı.',2600),1700)})}
+
+/* bulunduğun yerde yapılabilecekler */
+function actionsHere(){
+  const L=[];if(!started||air||fly||RITE.busy)return L;
+  const x=player.x,z=player.z,r=Math.hypot(x,z),A=(t,f,k)=>L.push({t,f,k:k||t});
+  if(RITE.mode==='tawaf'){
+    let d=Math.atan2(-z,x)-HACER_A;d=Math.atan2(Math.sin(d),Math.cos(d));
+    if(Math.abs(d)<0.2&&r<24)A("Hacerü'l-Esved'i selamla",()=>{faceTo(7.6,0.6);AV.body.act('selam',1.4)});
+    A(RITE.auto?'Kendim yürüyeyim':'Otomatik yürü',()=>{RITE.auto=!RITE.auto;walkTo=null});A('Tavafı bırak',()=>endRite('Tavaf bırakıldı.'));return L}
+  if(RITE.mode==='say'){A(RITE.auto?'Kendim yürüyeyim':'Otomatik yürü',()=>{RITE.auto=!RITE.auto;walkTo=null});A("Sa'yi bırak",()=>endRite("Sa'y bırakıldı."));return L}
+  if(RITE.mode==='vakfe'){A('Vakfeyi bitir',()=>endRite('Vakfe bitirildi.'));return L}
+  if(RITE.mode==='cave'){A('Mağaradan çık',exitCave);return L}
+  if(r>6.5&&r<42)A('Tavafa başla',startTawaf);
+  if(Math.hypot(x-MAKAM.x,z-MAKAM.z)<8)A('İki rekât namaz kıl',()=>{faceTo(0,0);fadeMsg("Makâm-ı İbrâhim'in arkasında, Kâbe'ye dönülerek iki rekât namaz kılınır.",4200)});
+  if(Math.hypot(x-ZEM[0],z-ZEM[1])<6.5)A(RITE.water?'Zemzem iç':'Kuyudan su çek',RITE.water?drinkZemzem:drawZemzem);
+  if(Math.hypot(x-SAFA[0],z-SAFA[1])<24)A("Sa'ye başla",startSay);
+  if(Math.hypot(x-MERVE[0],z-MERVE[1])<24)A(AV.woman?'Saçının ucundan kes':'Saçını kısalt',cutHair);
+  const nc=nearestCem();if(nc.d<28)A('Taş at · '+nc.c.name.replace(/ \(.*\)/,''),()=>throwAt(nc.c),'tas');
+  else if(Math.hypot(x-MINA[0],z-MINA[1])<800)A("Mina'da geceyi geçir",minaNight);
+  if(Math.hypot(x-MUZD[0],z-MUZD[1])<1300){A('Burada geceyi geçir',muzdNight);A('Taş topla ('+RITE.pebbles+')',pickPebbles,'topla')}
+  if(Math.hypot(x-ARAFAT[0],z-ARAFAT[1])<1700)A('Vakfeye dur',startVakfe);
+  for(const c of Object.values(CAVES))if(Math.hypot(x-c.mouth[0],z-c.mouth[1])<16||Math.hypot(x-c.x,z-c.z)<10)A('Mağaraya gir',()=>enterCave(c),'cave');
+  return L}
+let ACTS=[],actsKey='';
+function renderActs(){
+  ACTS=actionsHere();const key=ACTS.map(a=>a.t).join('|');if(key===actsKey)return;actsKey=key;
+  const box=$('acts');box.innerHTML='';
+  ACTS.forEach((a,i)=>{const b=document.createElement('button');b.className=i===0?'p':'';b.textContent=a.t;if(i===0&&!LOW){const k=document.createElement('kbd');k.textContent='E';b.appendChild(k)}
+    b.onclick=()=>{a.f();actsKey='';renderActs()};box.appendChild(b)})}
+/* üstteki ilerleme göstergesi */
+function showRite(){
+  const el=$('rite'),m=RITE.mode;if(!m){el.hidden=true;return}el.hidden=false;
+  const seg=$('riteSeg');seg.innerHTML='';
+  if(m==='tawaf'||m==='say'){for(let i=0;i<7;i++){const s=document.createElement('i');if(i<RITE.cnt)s.className='on';seg.appendChild(s)}}
+  $('riteT').textContent=m==='tawaf'?'Tavaf':m==='say'?"Sa'y":m==='vakfe'?'Vakfe':(RITE.cave?RITE.cave.name:'');
+  $('riteS').textContent=m==='tawaf'?(RITE.cnt+' / 7 şavt'):m==='say'?(RITE.cnt+' / 7 · '+(RITE.next?"Merve'ye":"Safâ'ya")+(RITE.inH&&!AV.woman?' · hervele: hafif koşu':'')):m==='vakfe'?('Saat '+hhmm(HOUR)+' · gün batımına kadar'):'';
+}
+function riteTick(dt){
+  if(RITE.mode==='tawaf')tawafTick(dt);else if(RITE.mode==='say')sayTick(dt);else if(RITE.mode==='vakfe')vakfeTick(dt);
+  if(BUCKET.t>=0){BUCKET.t+=dt/2.5;const k=Math.min(1,BUCKET.t),d=Math.sin(Math.PI*k)*2.6;BUCKET.rope.scale.y=0.55+d;BUCKET.bk.position.y=-0.7-d;if(k>=1)BUCKET.t=-1}
+}
+/* hac ve umre listesi: nerede ne yapılır */
+const MENASIK=[
+ ['Tavaf',"Kâbe Hacerü'l-Esved köşesinden başlanarak, Kâbe sol tarafta kalacak şekilde yedi kez dolaşılır. Erkekler bu tavafta ridâyı sağ koltuk altından geçirir (ıztıbâ).",'kabe'],
+ ["Makâm-ı İbrâhim","Tavaftan sonra Makâm'ın arkasında iki rekât namaz kılınır.",'makam'],
+ ['Zemzem',"Kuyudan su çekilir ve içilir.",'zemzem'],
+ ["Sa'y","Safâ'dan başlanır, Merve'de bitirilir; iki tepe arasında yedi kez gidilir.",'safa'],
+ ['Saç kısaltma',"Sa'yden sonra Merve'de saçlar kısaltılır ve umre tamamlanır.",'merve'],
+ ['Mina',"8 Zilhicce'de çıkılır, gece burada geçirilir. Bayram günleri burada konaklanır.",'mina'],
+ ['Arafat vakfesi',"9 Zilhicce'de öğleden güneş batana kadar Arafat'ta durulur, dua edilir. Haccın en önemli rüknüdür.",'rahme'],
+ ['Müzdelife',"Arafat'tan sonra gece burada açık havada geçirilir; cemreler için taş toplanır.",'muzdelife'],
+ ['Cemreler',"Bayramın ilk günü büyük cemreye, sonraki günler üçüne yedişer taş atılır.",'cemreler'],
+ ['Hira Mağarası',"Nur Dağı'nda, ilk vahyin geldiği mağara.",'hiramagara'],
+ ['Sevr Mağarası',"Hicrette saklanılan mağara.",'sevrmagara'],
+];
+function renderHajj(){const ul=$('hlist');ul.innerHTML='';
+  for(const [t,d,id] of MENASIK){const p=P.find(q=>q.id===id);const li=document.createElement('li');
+    li.innerHTML=`<div class="r"><b></b><button class="gbtn">Git</button></div><p></p>`;li.querySelector('b').textContent=t;li.querySelector('p').textContent=d;
+    li.querySelector('button').onclick=()=>{if(p)goTo(p);$('hajj').hidden=true;$('hajjBtn').setAttribute('aria-pressed',false)};ul.appendChild(li)}
+  $('hbag').textContent='Elinizdeki taş: '+RITE.pebbles+'. Taşlar Müzdelife\'de toplanır.'}
+$('hajjBtn').onclick=()=>{const v=$('hajj').hidden;$('hajj').hidden=!v;$('hajjBtn').setAttribute('aria-pressed',v);if(v){togglePlaces(false);renderHajj()}};
+$('hajjClose').onclick=()=>{$('hajj').hidden=true;$('hajjBtn').setAttribute('aria-pressed',false)};
+// otomatik testler için iç durum (yalnızca tools/test çalışırken doldurulur)
+if(window.__MEKKE_TEST__)window.__MEKKE_TEST__={RITE,actionsHere,renderActs,showRite,riteTick,player,CEM,CAVES,MAKAM,SAFA,MERVE,ZEM,
+  setPlayer:(x,z)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=1.65;air=false},flyDone:()=>{fly=null},
+  // fixed camera for before/after screenshots: position, height above ground, heading, tilt, time of day
+  setView:(x,z,alt,yw,pt,ti)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=alt;air=alt>25;yaw=yw;pitch=pt;player.y=H(x,z)+alt;if(ti!=null){HOUR=null;timeIdx=ti;applyTime()}},
+  act:(n,d)=>AV.body.act(n,d),setVIEW:v=>{VIEW=v;if(v<2)buildAvatar(v===1)},setCam:d=>{camDist=d},iztiba:o=>AV.body.setIztiba(o)};
+
+const hintSeen={};function showHint(){const k=air?'a':'g';if(hintSeen[k])return;hintSeen[k]=1;toast(air?'Havadasınız · Sürükle: haritayı kaydır · Sağ tık ya da iki parmak: döndür · Tekerlek ya da +: alçal · Dokun: oraya yaklaş':'Dokun: oraya yürü · Sürükle: etrafa bak · Tekerlek ya da −: yüksel',5000)}
+$('timeBtn').onclick=()=>{if(RITE.mode==='vakfe')endRite();HOUR=null;timeIdx=(timeIdx+1)%TIMES.length;applyTime()};
 $('qBtn').onclick=()=>{quality=quality?0:1;$('qBtn').setAttribute('aria-pressed',!!quality);$('qTxt').textContent='Kalite: '+(quality?'Yüksek':'Normal');applyQuality();toast(quality?'Yüksek kalite: gölgeler açık':'Normal kalite: akıllı tahtalar ve zayıf bilgisayarlar için')};
 $('fsBtn').onclick=()=>{try{const d=document;if(d.fullscreenElement){d.exitFullscreen&&d.exitFullscreen()}else{const r=d.documentElement.requestFullscreen&&d.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>toast('Tam ekran bu görünümde açılamıyor'))}}catch(e){toast('Tam ekran bu görünümde açılamıyor')}};
-$('nearBtn').onclick=()=>{if(nearP)openCard(nearP)};
+$('hereInfo').onclick=()=>{if(nearP)openCard(nearP)};
+let showLabels=true;$('infoBtn').onclick=()=>{showLabels=!showLabels;document.body.classList.toggle('nolabels',!showLabels);$('infoBtn').setAttribute('aria-pressed',showLabels);$('infoTxt').textContent='Yer adları: '+(showLabels?'Açık':'Kapalı')};
 $('sndBtn').onclick=toggleSound;
 /* phone menu: all tool buttons live in one sheet */
 $('menuBtn').onclick=()=>{const o=!$('tools').classList.contains('open');$('tools').classList.toggle('open',o);$('menuBtn').setAttribute('aria-expanded',o)};
-$('tools').addEventListener('click',e=>{if(e.target.closest('.tbtn')&&getComputedStyle($('menuBtn')).display!=='none'){$('tools').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)}});
-$('eraBtn').onclick=()=>{setEra(era===600?606:600);$('eraTxt').textContent='Kâbe: '+(era===600?'600 yılı':'605 sonrası')};
+$('tools').addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(b&&['hajjBtn','qrBtn','fsBtn'].includes(b.id)){$('tools').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)}});
+canvas.addEventListener('pointerdown',()=>{$('tools').classList.remove('open');$('menuBtn').setAttribute('aria-expanded',false)});
+$('eraBtn').onclick=()=>setEra(era===600?606:600);
 /* open on a phone: QR code for the page address */
 function makeQR(url){const box=$('qrcode');box.innerHTML='';
   if(!/^https?:\/\//.test(url)){box.innerHTML='<div class="ph">Karekod için sayfanın herkese açık bağlantısını aşağıya yapıştırın.</div>';return}
@@ -1007,7 +1240,7 @@ function attachMap(m){
     else if(m.ptr.size===2){const[a,b]=[...m.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(m.g)zoomMap(m,d/m.g,(a.x+b.x)/2,(a.y+b.y)/2);m.g=d}});
   const up=e=>{const p=m.ptr.get(e.pointerId);if(!p)return;m.ptr.delete(e.pointerId);m.g=null;
     if(e.type==='pointerup'&&!p.moved&&m.ptr.size===0){const pl=placeAt(m,e.clientX,e.clientY);
-      if(pl){goTo(pl);openCard(pl)}else{const[w0,w1]=m2w(m,e.clientX,e.clientY);travelTo(w0,w1)}
+      if(pl){goTo(pl)}else{const[w0,w1]=m2w(m,e.clientX,e.clientY);travelTo(w0,w1)}
       if(m.big)closeBig()}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();zoomMap(m,Math.pow(1.2,-clamp(e.deltaY/100,-3,3)),e.clientX,e.clientY)},{passive:false});
@@ -1096,9 +1329,15 @@ function tick(now){
     if(keys.has('KeyW')||keys.has('ArrowUp'))fwd+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))fwd-=1;
     if(keys.has('KeyD'))str+=1;if(keys.has('KeyA'))str-=1;if(keys.has('ArrowLeft'))turn+=1;if(keys.has('ArrowRight'))turn-=1;
     yaw+=turn*1.8*dt;fwd+=jy;str+=jx;if(holdMove||fwdBtn)fwd+=1;
-    if(keys.has('KeyQ')||keys.has('PageUp'))airAltT=clamp(Math.max(2.6,airAltT)*(1+dt*1.5),1.65,3000);if(keys.has('KeyE')||keys.has('PageDown')){airAltT=airAltT*(1-dt*1.5);if(airAltT<2.4)airAltT=1.65}
+    if(keys.has('KeyQ')||keys.has('PageUp'))airAltT=clamp(Math.max(2.6,airAltT)*(1+dt*1.5),1.65,3000);if(keys.has('KeyZ')||keys.has('PageDown')){airAltT=airAltT*(1-dt*1.5);if(airAltT<2.4)airAltT=1.65}
     const mag=Math.min(1,Math.hypot(fwd,str));
-    if(mag>0.05)HJ.auto=null;
+    if(mag>0.05){RITE.auto=false;walkTo=null}
+    else if(walkTo&&airAlt<4){ // dokunulan yere yürü
+      const dx=walkTo.x-player.x,dz=walkTo.z-player.z,d=Math.hypot(dx,dz);
+      if(d<0.35||walkTo.stuck>0.6)walkTo=null;
+      else{const st=Math.min(d,(walkTo.run?3.6:1.5)*SPD*dt),nx=player.x+dx/d*st,nz=player.z+dz/d*st;
+        if(!blocked(nx,nz)){player.x=nx;player.z=nz}else if(!blocked(nx,player.z))player.x=nx;else if(!blocked(player.x,nz))player.z=nz;else walkTo.stuck+=dt;
+        let ty=Math.atan2(-dx,-dz)-yaw;ty=Math.atan2(Math.sin(ty),Math.cos(ty));yaw+=ty*Math.min(1,dt*4)}}
     if(mag>0.05){
       const run=keys.has('ShiftLeft')||keys.has('ShiftRight')||Math.hypot(jx,jy)>0.97||(holdMove&&now-holdStart>2500);
       const altAbove=player.y-H(player.x,player.z);
@@ -1110,21 +1349,23 @@ function tick(now){
       else if(!blocked(nx,nz)){player.x=nx;player.z=nz}else if(!blocked(nx,player.z))player.x=nx;else if(!blocked(player.x,nz))player.z=nz;
     }
     if(airAlt<=1.7&&Math.abs(zoomImp)>0.01){const st=zoomImp*Math.min(1,dt*6);zoomImp-=st;const nx=clamp(player.x-Math.sin(yaw)*st,BX0,BX1),nz=clamp(player.z-Math.cos(yaw)*st,BZ0,BZ1);if(!blocked(nx,nz)){player.x=nx;player.z=nz}else zoomImp=0}
-    hajjTick(dt);
-    if(airAlt<4){if(airAlt<=1.7&&!HJ.auto&&blocked(player.x,player.z)){const [a,b]=freeSpot(player.x,player.z);player.x=a;player.z=b}
+    riteTick(dt);
+    if(airAlt<4){if(airAlt<=1.7&&!RITE.auto&&blocked(player.x,player.z)){const [a,b]=freeSpot(player.x,player.z);player.x=a;player.z=b}
       const gy=H(player.x,player.z)+airAlt;player.y+=(gy-player.y)*Math.min(1,dt*12)}
     else{let g=H(player.x,player.z);for(let a=0;a<4;a++)g=Math.max(g,H(player.x+Math.cos(a*1.57)*airAlt*0.3,player.z+Math.sin(a*1.57)*airAlt*0.3));const ty=g+airAlt;player.y+=(ty-player.y)*Math.min(1,dt*5);player.y=Math.max(player.y,H(player.x,player.z)+airAlt*0.5)}
   }
   const altAbove=Math.max(0,player.y-H(player.x,player.z));
   if(audio){const tg=soundOn?0.09+Math.min(0.16,altAbove/3000):0;audio.g.gain.value+=(tg-audio.g.gain.value)*Math.min(1,dt*2);audio.f.frequency.value=380+Math.sin(now/3700)*120+Math.sin(now/1100)*40}
-  scene.fog.near=700+altAbove*2;scene.fog.far=Math.min(11000+altAbove*7,19000);
+  scene.fog.density=FOGD/(1+altAbove*0.0005);   // thinner haze when looking down from above
   // living world
   const crowd=PEOPLE.update(dt,now,player.x,player.z);CARAVANS.update(dt,now);
+  for(let i=puffs.length-1;i>=0;i--){const q=puffs[i];q.t+=dt;q.m.scale.setScalar(1+q.t*5);q.m.material.opacity=0.5*(1-q.t/0.8);if(q.t>0.8){scene.remove(q.m);puffs.splice(i,1)}}
+  if(tapRing.material.opacity>0){tapRing.material.opacity=Math.max(0,tapRing.material.opacity-dt*0.9);tapRing.scale.setScalar(1+(0.9-tapRing.material.opacity)*0.6);if(!walkTo)tapRing.material.opacity=Math.max(0,tapRing.material.opacity-dt*2)}
   for(let i=pebbles.length-1;i>=0;i--){const b=pebbles[i];b.t+=dt/0.55;const k=Math.min(1,b.t);b.m.position.lerpVectors(b.s,b.e,k);b.m.position.y+=Math.sin(Math.PI*k)*2.2;if(k>=1){scene.remove(b.m);pebbles.splice(i,1);b.onHit&&b.onHit()}}
   if(audio&&audio.cg){const tg=soundOn?Math.min(0.14,crowd*0.0035):0;audio.cg.gain.value+=(tg-audio.cg.gain.value)*Math.min(1,dt*2)}
   // your body and the camera
   const feet=H(player.x,player.z),moved=Math.hypot(player.x-AV.lx,player.z-AV.lz);AV.lx=player.x;AV.lz=player.z;
-  const third=VIEW<2&&airAlt<4&&!fly;AV.g.visible=VIEW<2&&airAlt<4;
+  const inCave=RITE.mode==='cave',third=VIEW<2&&airAlt<4&&!fly&&!inCave;AV.g.visible=VIEW<2&&airAlt<4&&!inCave;
   AV.g.position.set(player.x,feet,player.z);
   {let d=yaw-AV.head;d=Math.atan2(Math.sin(d),Math.cos(d));AV.head+=d*Math.min(1,dt*10);AV.g.rotation.y=AV.head+Math.PI}
   animAvatar(dt,moved<20?moved:0);
@@ -1135,7 +1376,12 @@ function tick(now){
   }else camera.position.set(player.x,player.y,player.z);
   camera.rotation.set(pitch,yaw,0);
   sky.position.copy(camera.position);stars.position.copy(camera.position);
-  sun.position.set(player.x+sunDir.x*400,player.y+sunDir.y*400,player.z+sunDir.z*400);sun.target.position.set(player.x,player.y,player.z);
+  { // the sun's shadow box follows the viewer and grows with height, so mountains cast shadows on the valley seen from the air
+    const sc=camera.position,ext=clamp(150+Math.max(0,sc.y-H(sc.x,sc.z))*2.2,150,4500),cam=sun.shadow.camera,fx=-Math.sin(yaw)*ext*0.5,fz=-Math.cos(yaw)*ext*0.5;
+    if(Math.abs(cam.right-ext)>ext*0.05){cam.left=-ext;cam.right=ext;cam.top=ext;cam.bottom=-ext;cam.far=ext*4+3000;cam.updateProjectionMatrix();sun.shadow.normalBias=0.3+ext/sun.shadow.mapSize.x*2.5}
+    const cx=sc.x+fx,cz=sc.z+fz,cy=H(cx,cz),d=ext*2+1500;
+    sun.position.set(cx+sunDir.x*d,cy+sunDir.y*d,cz+sunDir.z*d);sun.target.position.set(cx,cy,cz);
+    camera.updateMatrixWorld();const sv=V_SUN.copy(sunDir).transformDirection(camera.matrixWorldInverse);FOG_SUNV.x=sv.x;FOG_SUNV.y=sv.y;FOG_SUNV.z=sv.z }
   const bob=Math.sin(now/600);
   for(const p of P){const d=Math.hypot(p.x-player.x,p.z-player.z,p.gy-player.y);const s=clamp(d/70,1,90);p.mesh.scale.setScalar(s);p.mesh.position.y=p.gy+s*0.9+bob*0.35*s;p.mesh.rotation.y=now/1400}
   renderer.render(scene,camera);
@@ -1153,13 +1399,13 @@ function tick(now){
     const r=p.summit?60:(p.city?24:150);
     if(!air&&dist<r&&dist<nd){nd=dist;nearP=p}
   }
-  const ne=$('near');
-  if(nearP&&started&&(current!==nearP||$('card').hidden)){ne.hidden=false;$('nearTxt').textContent=nearP.name+' yakınındasınız'}else ne.hidden=true;
+  const hr=$('here');if(nearP&&started){if(hr.hidden||$('hereTxt').textContent!==nearP.name){hr.hidden=false;$('hereTxt').textContent=nearP.name}}else if(!hr.hidden)hr.hidden=true;
+  if(current&&!$('card').hidden&&Math.hypot(current.x-player.x,current.z-player.z)>cardD0+150)closeCard();
   if(frame%3===0){
     $('altV').textContent=Math.round(E(player.x,player.z)+(airAlt>4?altAbove:0))+' m'+(airAlt>4?' (yerden '+Math.round(altAbove)+' m)':'');$('distV').textContent=fmtKm(Math.hypot(player.x,player.z));
     drawMini();drawCompass();
   }
-  if(frame%10===0)updHajjUI();
+  if(frame%6===0)renderActs();
 }
 // instanced groups (houses, camels, tents, people…) spread far from their origin, so never cull them as one box
 scene.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false});

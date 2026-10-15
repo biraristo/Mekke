@@ -1,0 +1,61 @@
+{
+ "boyut": 1024,
+ "lisans": "CC0 1.0 — https://ambientcg.com",
+ "katmanlar": [
+  {
+   "ad": "kaya",
+   "kaynak": "ambientCG Rock035 (CC0)",
+   "baglanti": "https://ambientcg.com/get?file=Rock035_2K-JPG.zip",
+   "ortalama": [
+    92,
+    81,
+    73
+   ],
+   "not_": "Koyu granit; dağların ana yüzeyi"
+  },
+  {
+   "ad": "kaya2",
+   "kaynak": "ambientCG Rock061 (CC0)",
+   "baglanti": "https://ambientcg.com/get?file=Rock061_2K-JPG.zip",
+   "ortalama": [
+    124,
+    101,
+    84
+   ],
+   "not_": "Kahverengi, güneşte yanmış kaya; çeşitlilik"
+  },
+  {
+   "ad": "cakil",
+   "kaynak": "ambientCG Ground110 (CC0)",
+   "baglanti": "https://ambientcg.com/get?file=Ground110_2K-JPG.zip",
+   "ortalama": [
+    140,
+    124,
+    104
+   ],
+   "not_": "Dağ eteği ve dere yatağı çakılı"
+  },
+  {
+   "ad": "kum",
+   "kaynak": "ambientCG Ground093A (CC0)",
+   "baglanti": "https://ambientcg.com/get?file=Ground093A_2K-JPG.zip",
+   "ortalama": [
+    194,
+    172,
+    135
+   ],
+   "not_": "Vadi kumu, rüzgâr izli"
+  },
+  {
+   "ad": "toprak",
+   "kaynak": "ambientCG Ground081 (CC0)",
+   "baglanti": "https://ambientcg.com/get?file=Ground081_2K-JPG.zip",
+   "ortalama": [
+    168,
+    148,
+    119
+   ],
+   "not_": "Sıkışmış toprak, yol ve vadi tabanı"
+  }
+ ]
+}
