@@ -256,4 +256,16 @@ body.nolabels .lbl{display:none}
 @media (max-width:820px){#mapbox,#minimap{width:122px!important;height:122px!important}}
 @media (max-height:500px){#mapbox,#minimap{width:104px!important;height:104px!important}}
 
+/* havadayken sağda yükseklik düğmeleri */
+#altCtl{position:fixed;right:var(--sar);bottom:calc(100px + var(--sab));display:flex;flex-direction:column;overflow:hidden;padding:0;z-index:4}
+#altCtl[hidden]{display:none}
+#altCtl button{width:56px;height:56px;border:0;background:transparent;color:var(--accent);font-size:22px;cursor:pointer;touch-action:none}
+#altCtl button+button{border-top:1px solid var(--line)}#altCtl button:active{background:var(--accent);color:var(--accent-ink)}
+/* telefonda menü ekrana sığar */
+@media (max-width:820px){
+  #tools{left:var(--sal);right:var(--sar);grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tools .tbtn{font-size:14px;padding:8px 10px;gap:8px;min-height:48px}#tools .tbtn .t{white-space:normal;text-align:left;line-height:1.2}
+  #altCtl{bottom:calc(96px + var(--sab))}
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

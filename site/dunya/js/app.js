@@ -1029,7 +1029,7 @@ let walkTo=null;
 const tapRing=(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(0.35,0.5,32),new THREE.MeshBasicMaterial({color:0xe6a53a,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m})();
 function goToPoint(cx,cy){
   const g=groundAt(cx,cy);if(!g)return;
-  if(air){const back=airAlt*0.6*Math.cos(pitch)/Math.max(0.3,Math.sin(-pitch)),tx=g[0]+Math.sin(yaw)*back,tz=g[1]+Math.cos(yaw)*back;airAlt=airAltT=clamp(airAltT*0.6,30,3000);
+  if(air){const back=airAlt*0.6*Math.cos(pitch)/Math.max(0.3,Math.sin(-pitch)),tx=g[0]+Math.sin(yaw)*back,tz=g[1]+Math.cos(yaw)*back;   // havadayken dokununca yükseklik değişmez
     fly={from:{x:player.x,z:player.z,y:player.y,yaw,pitch},to:{x:clamp(tx,BX0,BX1),z:clamp(tz,BZ0,BZ1),y:H(tx,tz)+airAlt,yaw,pitch},t:0,dur:1.2,arc:0};return}
   const [nx,nz]=freeSpot(g[0],g[1]);const dist=Math.hypot(nx-player.x,nz-player.z);
   tapRing.position.set(nx,H(nx,nz)+0.06,nz);tapRing.material.opacity=0.9;tapRing.scale.setScalar(1);
@@ -1393,6 +1393,7 @@ function attachMap(m){
 const mini=mkMap($('minimap'),{mpp:4,follow:true,big:false});
 const bigM=mkMap($('bigcv'),{mpp:12,follow:false,big:true});
 function updFollow(){mini.follow=true}
+holdBtn('aUp',()=>zoomBy(0.85));holdBtn('aDown',()=>zoomBy(1.18));
 holdBtn('bZin',()=>zoomMap(bigM,1.3));holdBtn('bZout',()=>zoomMap(bigM,1/1.3));
 $('bMe').onclick=()=>{bigM.cx=player.x;bigM.cz=player.z};
 function sizeBig(){const r=bigM.cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);bigM.cv.width=Math.max(200,Math.round(r.width*dpr));bigM.cv.height=Math.max(200,Math.round(r.height*dpr))}
@@ -1472,7 +1473,7 @@ function tick(now){
     { const prev=airAlt;
       airAlt=Math.abs(airAltT-airAlt)<0.01?airAltT:Math.exp(Math.log(airAlt)+(Math.log(airAltT)-Math.log(airAlt))*Math.min(1,dt*5));
       const tp=a=>-0.62*sstep(4,300,a);pitch=clamp(pitch+tp(airAlt)-tp(prev),-1.45,1.15);
-      const na=airAlt>25;if(na!==air){air=na;$('airBtn').setAttribute('aria-pressed',air);showHint()} }
+      const na=airAlt>25;if(na!==air){air=na;$('airBtn').setAttribute('aria-pressed',air);$('altCtl').hidden=!air;showHint()} }
     let fwd=0,str=0,turn=0;
     if(keys.has('KeyW')||keys.has('ArrowUp'))fwd+=1;if(keys.has('KeyS')||keys.has('ArrowDown'))fwd-=1;
     if(keys.has('KeyD'))str+=1;if(keys.has('KeyA'))str-=1;if(keys.has('ArrowLeft'))turn+=1;if(keys.has('ArrowRight'))turn-=1;
@@ -1563,6 +1564,7 @@ function tick(now){
     drawMini();drawCompass();
   }
   if(frame%6===0)renderActs();
+  {const ac=$('altCtl');if(ac.hidden===air)ac.hidden=!air}
 }
 // instanced groups (houses, camels, tents, people…) spread far from their origin, so never cull them as one box
 scene.traverse(o=>{if(o.isInstancedMesh)o.frustumCulled=false});

@@ -36,6 +36,7 @@ const GORUNUMLER = [
   { ad: 'e-evler', x: 110, z: 95, alt: 9, yaw: 0.785, pitch: -0.22, saat: 2 },
   { ad: 'f-sokak', x: 60, z: 160, alt: 1.65, yaw: 0.6, pitch: 0.02, saat: 1, cam: 3 },
   { ad: 'k-konak-yeri', x: 0, z: 0, alt: 7, yaw: 0.785, pitch: -0.2, saat: 2, pre: "const f=window.__flames.fires[4];T.setView(f[0]+22,f[1]+22,7,0.785,-0.2,2)" },
+  { ad: 'm-telefon-menu', x: 0, z: 300, alt: 400, yaw: 0, pitch: -0.6, saat: 1, ui: true, pre: "document.getElementById('menuBtn').click()" },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
