@@ -1,0 +1,9 @@
+// Cloudflare yayın ayarı: "site" klasörü statik site olarak yayınlanır.
+// İleride ortak sınıf oturumu (Durable Objects) da buraya eklenecek.
+{
+  "name": "mekke",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
