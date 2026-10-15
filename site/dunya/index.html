@@ -39,7 +39,7 @@
 
   <div id="bigmap" hidden>
     <div class="bm glass">
-      <header><h2>Harita</h2><span>Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaş · Dokun: oraya git · Turuncu noktaya dokun: bilgi</span><button id="bKab" class="kabBtn" aria-pressed="true">Kabile bölgeleri</button><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button></header>
+      <header><h2>Harita</h2><span>Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaş · Dokun: oraya git · Turuncu noktaya dokun: bilgi</span><button id="bKab" class="kabBtn" aria-pressed="true">Belgelenmiş Mekke</button><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button></header>
       <div class="bmc"><canvas id="bigcv" aria-label="Büyük harita"></canvas>
         <div class="mtools big"><button id="bZin" aria-label="Yakınlaştır">+</button><button id="bZout" aria-label="Uzaklaştır">−</button><button id="bMe" aria-label="Konumuma dön">◎</button></div>
       </div>
@@ -53,6 +53,8 @@
 
   <section id="places" class="glass" hidden aria-label="Gezi noktaları">
     <header><h2>Gezi noktaları</h2><button class="xbtn" id="placesClose" aria-label="Listeyi kapat">×</button></header>
+    <input id="psearch" type="search" placeholder="Ara: ev, kuyu, çarşı…" aria-label="Gezi noktalarında ara" autocomplete="off">
+    <div id="ptabs" role="tablist" aria-label="Kategoriler"></div>
     <ul id="plist"></ul>
     <button class="about" id="aboutBtn">Arazi verisi ve ölçüler</button>
   </section>

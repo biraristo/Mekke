@@ -74,8 +74,9 @@ globalThis.MEKKE_ATLAS = {
   ],
 
   // ---- Tek tek yerler (sonraki adımlarda oyuna yerleştirilecek) -----------------
-  // tur: ev | kuyu | carsi | sokak | gecit | mezar | olay
-  // xz: yaklaşık oyun konumu (yoksa null: henüz yerleştirilmedi)
+  // tur: ev | kuyu | carsi | panayir | konak | gecit | mezar
+  // xz: yaklaşık oyun konumu: [x, z]; ya da { rota, yakin:[x,z], yan } (yolun o noktasından yana metre);
+  //     ya da { rotaSonu: 'taif' } (yolun haritadaki ucu); null: henüz yerleştirilmedi
   kayitlar: [
     // evler
     { id: 'nedve', tur: 'ev', ad: "Dâru'n-Nedve", sahip: 'Kusay; Abdüddâr oğulları', yer: "Harem'in kuzeybatısı, kapısı Kâbe'ye bakar; Kureyş'in meclisi", kaynak: 'EZ s. 635', etiket: 'kaynakta', xz: [-35, -45] },
@@ -98,15 +99,30 @@ globalThis.MEKKE_ATLAS = {
     { id: 'acul', tur: 'kuyu', ad: 'Acûl kuyusu', sahip: 'Kusay kazdı', yer: "Ümmü Hânî'nin evinde, Hazvere", kaynak: 'EZ s. 598', etiket: 'kaynakta', xz: [-95, 50] },
     { id: 'secle', tur: 'kuyu', ad: 'Secle kuyusu', sahip: 'Hâşim (ya da Kusay)', yer: "Safâ ile Merve arası, mescidin dibinde", kaynak: 'EZ s. 600; ID', etiket: 'kaynakta', xz: [130, -60] },
     { id: 'tavi', tur: 'kuyu', ad: 'Tavî kuyusu', sahip: 'Abdşems', yer: "Bir şerhe göre Sûku'l-Leyl'de, Mevlid yakını", kaynak: 'EZ s. 600 (dipnot)', etiket: 'kaynakta', xz: [330, -170] },
-    { id: 'humm', tur: 'kuyu', ad: 'Humm kuyusu', sahip: 'Kilâb / Abdşems', yer: "Aşağı Mekke, Şi'b Humm", kaynak: 'EZ s. 598, 606', etiket: 'kaynakta', xz: null },
+    { id: 'humm', tur: 'kuyu', ad: 'Humm kuyusu', sahip: 'Kilâb / Abdşems', yer: "Aşağı Mekke, Şi'b Humm", kaynak: 'EZ s. 598, 606', etiket: 'kaynakta', xz: [-230, 640] },
     { id: 'bezr', tur: 'kuyu', ad: 'Bezr kuyusu', sahip: 'Hâşim oğulları', yer: 'Mustenzer yanı, Handeme ağzı', kaynak: 'EZ s. 600', etiket: 'kaynakta', xz: null },
-    { id: 'meymun', tur: 'kuyu', ad: 'Meymûn b. Hadramî kuyusu', sahip: 'Meymûn el-Hadramî', yer: "Ma'lâ'dan Mina'ya giden yol; cahiliyede açılan son kuyu", kaynak: 'ID s. 189', etiket: 'kaynakta', xz: null },
-    { id: 'kerradem', tur: 'kuyu', ad: 'Kerr Âdem', sahip: 'Rivayet: Hz. Âdem', yer: "Şi'b Havvâ, Mina yolunun sağı", kaynak: 'EZ s. 597', etiket: 'kaynakta', xz: null },
+    { id: 'meymun', tur: 'kuyu', ad: 'Meymûn b. Hadramî kuyusu', sahip: 'Meymûn el-Hadramî', yer: "Ma'lâ'dan Mina'ya giden yol; cahiliyede açılan son kuyu", kaynak: 'ID s. 189', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [900, -900], yan: 22 } },
+    { id: 'kerradem', tur: 'kuyu', ad: 'Kerr Âdem', sahip: 'Rivayet: Hz. Âdem', yer: "Şi'b Havvâ, Mina yolunun sağı", kaynak: 'EZ s. 597', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [3200, -500], yan: 30 } },
+    { id: 'selasil', tur: 'kuyu', ad: 'Selâsil kuyusu', sahip: '', yer: "Şi'bü'l-Bey'a'nın ağzı, Akabe yakını", kaynak: 'ID s. 189', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [4560, -70], yan: -26 } },
+    { id: 'sukya', tur: 'kuyu', ad: 'Sukyâ kuyusu', sahip: 'Mahzûm (Hişâm b. Muğîre)', yer: "Müzdelife ile Arafat arası, Arafat'a giderken yolun solu", kaynak: 'EZ s. 606', etiket: 'kaynakta', xz: { rota: 'hac', yakin: [13000, 5300], yan: -30 } },
+    { id: 'tuva', tur: 'kuyu', ad: 'Tuvâ kuyusu (Zî Tuvâ)', sahip: '', yer: "Kâbe'nin 1,4 km kuzeybatısı, Zî Tuvâ vadisi (bugün Cervel)", kaynak: 'EZ s. 600; Saudipedia "Tuwa Well"', etiket: 'olculmus', xz: [-1060, -660],
+      bilgi: "Mekke'ye gelen kafileler şehre girmeden önce bu vadide konaklardı. Hz. Peygamber de fetihte, umrede ve Veda Haccı'nda geceyi burada geçirip, bu kuyudan abdest alıp sabah şehre girdi." },
     // çarşılar
     { id: 'hazvere', tur: 'carsi', ad: 'Hazvere çarşısı', sahip: '', yer: "Harem'in batı/güneybatı kenarı", kaynak: 'TDV "Mekke"', etiket: 'kaynakta', xz: [-110, 70] },
     { id: 'sukulleyl', tur: 'carsi', ad: "Sûku'l-Leyl", sahip: '', yer: "Şi'b Ebî Tâlib yanı; karşısında meyve ve hurma pazarı", kaynak: 'EZ s. 616, 622', etiket: 'kaynakta', xz: [420, -240] },
     { id: 'dareyn', tur: 'carsi', ad: 'Dareyn kervan pazarı', sahip: '', yer: "Dâr Ebî Süfyân ile Dâr Hanzala arası; Serât ve Tâif kervanları tahıl, bal, yağ satar", kaynak: 'EZ s. 622', etiket: 'kaynakta', xz: [150, -440] },
     { id: 'suveyka', tur: 'carsi', ad: 'Süveyka', sahip: '', yer: "Harem'in kuzeyi, Merve'ye yol", kaynak: 'EZ s. 617, 621', etiket: 'kaynakta', xz: [-30, -200] },
+    { id: 'cedan', tur: 'ev', ad: "Abdullah b. Ced'ân'ın evi", sahip: "Abdullah b. Ced'ân (Teym)", yer: 'Aşağı Mekke (yer yaklaşık)', kaynak: 'İbn Hişâm, es-Sîre; TDV "Hilfü\'l-fudûl"', etiket: 'kaynakta', xz: [-60, 330],
+      bilgi: "Hilfü'l-fudûl burada yapıldı: Mekke'ye gelen bir yabancının hakkı yenince Hâşim, Muttalib, Esed, Zühre ve Teym oğulları, haksızlığa uğrayan kim olursa olsun onun yanında duracaklarına yemin ettiler. Genç Muhammed el-Emîn de bu antlaşmada bulundu." },
+    // panayırlar: hac mevsiminden önce sırayla Ukâz, Mecenne, Zülmecâz kurulur, oradan Arafat'a çıkılırdı
+    { id: 'zulmecaz', tur: 'panayir', ad: 'Zülmecâz panayırı', sahip: 'Bütün Arap kabileleri', yer: "Arafat'a bir fersah (≈ 6 km), Kebkeb dağı yakını. Buradaki yeri temsilîdir.", kaynak: 'EZ; TDV "Zülmecâz"', etiket: 'temsili', xz: [20450, 3550],
+      bilgi: "Zilhiccenin 1'inden 8'ine kadar kurulan, hac öncesindeki son panayır. Kureyş tüccarlarının getirdiği mallarla kabilelerin ürünleri alınıp satılır, Arafat ve Müzdelife'de su olmadığı için burada su ikmali yapılırdı. Terviye günü (8 Zilhicce) panayır dağılır, herkes Arafat'a çıkardı. Şiir okunur, övünme yarışları ve antlaşmalar yapılırdı." },
+    { id: 'ukaz', tur: 'panayir', ad: 'Ukâz panayırı (harita dışında)', sahip: 'Kureyş ve bütün Araplar', yer: "Mekke'nin güneydoğusu, Tâif ile Nahle arasındaki geniş vadi; Mekke'ye ≈ 30 mil (≈ 50–60 km), Tâif'e ≈ 15 mil. Bu işaret oraya giden Tâif yolunun haritadaki ucudur.", kaynak: 'TDV "Ukâz"', etiket: 'kaynakta', xz: { rotaSonu: 'taif' },
+      bilgi: "Arabistan'ın en büyük panayırı; Zilkadenin başından yirmisine kadar sürerdi. Gazze ve Busrâ'dan, Şam'dan, Tâif'ten ve Yemen'den mal gelir, açık artırmayla satılırdı. Şairler kırmızı deriden çadırlarda şiir okuyup yarışır, anlaşmazlıklar hakemle çözülürdü." },
+    { id: 'mecenne', tur: 'panayir', ad: 'Mecenne panayırı (harita dışında)', sahip: 'Araplar', yer: "Aşağı Mekke yönünde, Merrüzzahrân'da el-Asfar dağı yakını; Mekke'ye bir berîd (≈ 20–25 km). Bu işaret oraya giden yolun haritadaki ucudur.", kaynak: 'Yâkūt, Mu\'cemü\'l-büldân; TDV "Zilkade"', etiket: 'kaynakta', xz: { rotaSonu: 'sam' },
+      bilgi: "Ukâz'dan sonra, Zilkadenin son on gününde kurulurdu. Ardından Zülmecâz'a geçilirdi." },
+    { id: 'zituva', tur: 'konak', ad: 'Zî Tuvâ', sahip: '', yer: "Kâbe'nin kuzeybatısında, şehre girişten önceki vadi", kaynak: 'Buhârî, Hac; Saudipedia "Tuwa Well"', etiket: 'olculmus', xz: [-1220, -620],
+      bilgi: "Kuzeyden ve batıdan gelen kafileler geceyi burada geçirir, sabah şehre girerdi." },
     // geçitler ve mezarlık
     { id: 'keda', tur: 'gecit', ad: 'Kedâ geçidi', sahip: '', yer: "Hacûn'un üstü; Medine ve Şam'dan gelenlerin girişi", kaynak: 'EZ s. 645', etiket: 'kaynakta', xz: [240, -1200] },
     { id: 'kuda', tur: 'gecit', ad: 'Kudâ geçidi', sahip: '', yer: 'Aşağı Mekke çıkışı; Cidde ve Yemen yönü', kaynak: 'TDV "Mekke"', etiket: 'kaynakta', xz: null },

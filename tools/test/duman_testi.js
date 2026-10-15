@@ -73,6 +73,14 @@ Promise.resolve(app).then(() => {
     const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
     // her mekânda o yerde yapılan eylem çıkmalı
     need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    // belgelenmiş Mekke: her kuyuda su çekilir, belgeli evlerin önünde bilgi düğmesi çıkar, panayır kurulu
+    const atl = T.P.filter(p => p.atlas);
+    if (atl.length < 25) fail('atlas yerleri az: ' + atl.length);
+    for (const w of T.WELLS) need(at(w.x + 2.6, w.z), 'su çek', w.k.ad);
+    let evOk = 0; for (const p of atl.filter(p => p.t === 'ev')) { const L = at(p.x, p.z); if (L.some(a => a.t.includes('Bu ev'))) evOk++; }
+    if (evOk < atl.filter(p => p.t === 'ev').length * 0.8) fail('belgeli ev bilgisi az çıktı: ' + evOk);
+    if (!T.FAIRS.length) fail('Zülmecâz panayırı kurulmadı');
+    console.log('belgelenmiş Mekke tamam · yer ' + atl.length + ' · kuyu ' + T.WELLS.length + ' · ev bilgisi ' + evOk + ' · panayır ' + T.FAIRS.length);
     let z = need(at(T.ZEM[0] + 3, T.ZEM[1] + 2), 'su çek', 'Zemzem'); z.f(); T.RITE.busy = false; T.RITE.water = true;
     need(at(T.ZEM[0] + 3, T.ZEM[1] + 2), 'Zemzem iç', 'Zemzem').f(); run(5);
     need(at(T.MERVE[0] + 5, T.MERVE[1]), 'Saç', 'Merve');
@@ -105,5 +113,5 @@ Promise.resolve(app).then(() => {
       console.log(`dokun-git yürüyüşü: ${ok}/${tried} hedefe ulaştı (yol bulunamayan: ${noPath})`);
       if (ok < tried * 0.95) fail('dokun-git yürüyüşü hedefe ulaşamıyor'); }
     console.log('BAŞARILI' + (phone ? ' (telefon profili)' : ' (masaüstü profili)')); process.exit(0);
-  } catch (e) { fail('etkileşim', e); }
+  } catch (e) { fail('etkileşim ' + (e && e.stack || ''), e); }
 }).catch(e => fail('açılış', e));

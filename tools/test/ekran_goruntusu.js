@@ -38,6 +38,10 @@ const GORUNUMLER = [
   { ad: 'k-konak-yeri', x: 0, z: 0, alt: 7, yaw: 0.785, pitch: -0.2, saat: 2, pre: "const f=window.__flames.fires[4];T.setView(f[0]+22,f[1]+22,7,0.785,-0.2,2)" },
   { ad: 'm-telefon-menu', x: 0, z: 300, alt: 400, yaw: 0, pitch: -0.6, saat: 1, ui: true, pre: "document.getElementById('menuBtn').click()" },
   { ad: 'h-harita-kabileler', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: 'T.mapOpen(20,-250,1.6)' },
+  { ad: 'w-kuyu', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, cam: 3.2, pre: "const w=T.WELLS.find(w=>w.k.id==='acul')||T.WELLS[0];T.setView(w.x+5,w.z+5,1.65,0.785,-0.1,1)" },
+  { ad: 'p-panayir-zulmecaz', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 2, pre: "const f=T.FAIRS[0];T.setView(f[0]+95,f[1]+70,26,Math.atan2(95,70),-0.2,2)" },
+  { ad: 'b-belgeli-ev', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, cam: 3.5, ui: true, pre: "const p=T.P.find(p=>p.id==='at-hatice');const dx=p.look[0]-p.x,dz=p.look[1]-p.z,d=Math.hypot(dx,dz);T.setView(p.x-dx/d*6,p.z-dz/d*6,1.65,Math.atan2(-dx,-dz),-0.05,1)" },
+  { ad: 'g-gezi-listesi', x: 0, z: 300, alt: 400, yaw: 0, pitch: -0.6, saat: 1, ui: true, pre: "document.getElementById('placesBtn').click();[...document.querySelectorAll('#ptabs button')].find(b=>b.textContent==='Kuyular').click()" },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
