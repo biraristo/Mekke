@@ -358,7 +358,7 @@ function houseFits(x,z,w,d,ry){
 }
 // aile avluları: alçak, köşeleri yumuşatılmış kerpiç-taş duvarla çevrili; içinde 1–3 ev, kapıları avluya bakar; sokağa bir kapı boşluğu
 // merkezde sık ve büyük, yamaçlara doğru seyrek ve küçük. Avluların sayısı ve tek tek yerleri temsilîdir.
-const walls=[],yards=[],YG=new Map();
+const walls=[],yards=[],huts=[],YG=new Map();
 function yardFree(b){for(let ix=Math.floor(b.x0/32);ix<=Math.floor(b.x1/32);ix++)for(let iz=Math.floor(b.z0/32);iz<=Math.floor(b.z1/32);iz++){const a=YG.get(ix+','+iz);if(a)for(const o of a)if(b.x0<o.x1&&b.x1>o.x0&&b.z0<o.z1&&b.z1>o.z0)return false}return true}
 function yardAdd(b){for(let ix=Math.floor(b.x0/32);ix<=Math.floor(b.x1/32);ix++)for(let iz=Math.floor(b.z0/32);iz<=Math.floor(b.z1/32);iz++){const k=ix+','+iz;let a=YG.get(k);if(!a){a=[];YG.set(k,a)}a.push(b)}}
 function compFits(x,z,W,D,ry){
@@ -391,8 +391,10 @@ function addWall(ax,az,bx_,bz){const L=Math.hypot(bx_-ax,bz-az);if(L<0.4)return;
   const SP=21;
   for(let gz=-1150;gz<=1150;gz+=SP)for(let gx2=-950;gx2<=950;gx2+=SP){
     const x=gx2+(rnd()-.5)*6,z=gz+(rnd()-.5)*6,dist=Math.hypot(x*1.25,z*0.85);
-    const p=dist<260?0.97:dist<820?0.97*Math.exp(-(dist-260)/210):0;if(rnd()>p)continue;
+    const p=dist<260?0.97:dist<820?0.97*Math.exp(-(dist-260)/150):0;if(rnd()>p)continue;
     if(E(x,z)>316)continue;
+    if(dist>300&&(vn(x/90+4.1,z/90-2.7)<-0.25||slope(x,z)>0.09))continue;   // kenarlarda boş açıklıklar, yamaçlar boş
+    if(dist>430&&rnd()<0.45){if(!boxHit(x,z,5)&&!onLane(x,z,4)&&slope(x,z)<0.07&&yardFree({x0:x-4,x1:x+4,z0:z-4,z1:z+4})){const r=2+rnd()*1.1;huts.push([x,z,r]);addBox({x0:x-r-0.3,x1:x+r+0.3,z0:z-r-0.3,z1:z+r+0.3,o:{x,z,c:1,s:0,hw:r*0.9,hd:r*0.9,top:H(x,z)+3}})}continue}
     let best=1e9,ang=0,bs=null;for(const sg of segs){const dd=segDist(x,z,sg[0],sg[1],sg[2],sg[3]);if(dd<best){best=dd;ang=sg[4];bs=sg}}
     const face=((x-bs[0])*Math.sin(ang)+(z-bs[1])*Math.cos(ang))>0?2:0,fs=face===2?-1:1,ry=ang+(rnd()-.5)*0.12;
     const k=dist<300?1:dist<550?0.88:0.76;
@@ -642,6 +644,44 @@ function mergeGeos(parts){const pos=[],nor=[];const m=new THREE.Matrix4(),q=new 
     const a=n.attributes.position.array,b=n.attributes.normal.array;for(let i=0;i<a.length;i++){pos.push(a[i]);nor.push(b[i])}}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return G}
 const INSAN_K=MEKKE_INSAN(THREE).kalabalik(mergeGeos);
+/* keçi kılı çadır (beytü'ş-şa'r): alçak, uzun, sıra sıra direklere oturan dam; arkası ve yanları kapalı, önü açık; iplerle gerili.
+   birim ölçü: x boyu 1, z derinliği 1, y yüksekliği 1 (orta direk); ön +z */
+const TENT_H=z=>z<0?1-(-z/0.55)*0.45:1-(z/0.55)*0.24;   // ortada en yüksek, arkaya doğru alçalır
+const tentGeo=(()=>{
+  const roof=new THREE.PlaneGeometry(1.1,1.1,30,10);roof.rotateX(-Math.PI/2);const p=roof.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),sag=0.075*Math.pow(Math.sin((x+0.5)*Math.PI*3),2)*(1-Math.abs(z)*0.6),edge=Math.abs(x)>0.5?(Math.abs(x)-0.5)*1.5:0;p.setY(i,TENT_H(z)-sag-edge)}
+  roof.computeVertexNormals();
+  const quad=(a,b,c,d)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c,...a,...c,...d],3));g.computeVertexNormals();return g};
+  const zb=-0.55,yb=TENT_H(zb),zf=0.15,yf=TENT_H(zf)-0.05;
+  const back=quad([-0.55,0,zb],[0.55,0,zb],[0.55,yb,zb],[-0.55,yb,zb]);
+  const sideL=quad([-0.55,0,zb],[-0.55,0,zf],[-0.55,yf,zf],[-0.55,yb,zb]),sideR=quad([0.55,0,zf],[0.55,0,zb],[0.55,yb,zb],[0.55,yf,zf]);
+  return mergeGeos([[roof,[0,0,0]],[back,[0,0,0]],[sideL,[0,0,0]],[sideR,[0,0,0]]])})();
+// çadır listesi [x,z,yön,boy,yükseklik,derinlik,renk]: dam, ön direkler, gergi ipleri ve çarpışma
+function buildTents(items){if(!items.length)return;
+  const dm=new THREE.Object3D(),cT=new THREE.Color();
+  const tm=new THREE.InstancedMesh(tentGeo,MAT({color:0xffffff,map:texCloth,side:THREE.DoubleSide,roughness:1}),items.length);
+  const poleG=new THREE.CylinderGeometry(0.05,0.06,1,5);poleG.translate(0,0.5,0);const pm=new THREE.InstancedMesh(poleG,matWood,items.length*4);
+  const ropeG=new THREE.CylinderGeometry(0.012,0.012,1,3);ropeG.translate(0,0.5,0);const rm=new THREE.InstancedMesh(ropeG,MAT({color:0x8a7550}),items.length*4);
+  let pi=0,ri=0;
+  items.forEach(([x,z,ry,sx,sy,sz,col],i)=>{const y=H(x,z)-0.05,c=Math.cos(ry),s=Math.sin(ry),W=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c];
+    dm.position.set(x,y,z);dm.rotation.set(0,ry,0);dm.scale.set(sx,sy,sz);dm.updateMatrix();tm.setMatrixAt(i,dm.matrix);tm.setColorAt(i,cT.set(col));
+    const hf=TENT_H(0.5)*sy-0.05;
+    for(const fx of[-0.5,-1/6,1/6,0.5]){const q=W(fx*sx,0.5*sz);dm.position.set(q[0],H(q[0],q[1])-0.05,q[1]);dm.rotation.set(0,0,0);dm.scale.set(1,hf,1);dm.updateMatrix();pm.setMatrixAt(pi++,dm.matrix)}
+    // köşelerden toprağa gergi ipleri
+    for(const [ax,az,gx,gz,ah] of [[-0.55,0.5,-0.85,0.95,hf],[0.55,0.5,0.85,0.95,hf],[-0.55,-0.5,-0.9,-0.95,TENT_H(-0.5)*sy],[0.55,-0.5,0.9,-0.95,TENT_H(-0.5)*sy]]){
+      const a=W(ax*sx,az*sz),g=W(gx*sx,gz*sz),ya=H(a[0],a[1])+ah-0.1,yg=H(g[0],g[1]),dx=a[0]-g[0],dy=ya-yg,dz=a[1]-g[1],L=Math.hypot(dx,dy,dz);
+      dm.position.set(g[0],yg,g[1]);dm.rotation.set(Math.acos(dy/L),Math.atan2(dx,dz),0,'YXZ');dm.scale.set(1,L,1);dm.updateMatrix();rm.setMatrixAt(ri++,dm.matrix);dm.rotation.set(0,0,0,'XYZ')}
+    const hw=0.56*sx,hd=0.56*sz,ex=hw*Math.abs(c)+hd*Math.abs(s)+0.3,ez=hw*Math.abs(s)+hd*Math.abs(c)+0.3;
+    addBox({x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez,o:{x,z,c,s,hw,hd,top:y+sy}})});
+  if(tm.instanceColor)tm.instanceColor.needsUpdate=true;tm.castShadow=tm.receiveShadow=true;pm.castShadow=true;
+  for(const m of [tm,pm,rm]){m.frustumCulled=false;scene.add(m)}}
+// deri kubbe çadır (kubbe): panayırda şairlerin ve tüccarların kırmızı deri çadırları
+function buildDomes(items){if(!items.length)return;const g=new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2);
+  const m=new THREE.InstancedMesh(g,MAT({color:0x8a3a2c,map:texCloth,roughness:0.85,side:THREE.DoubleSide}),items.length),dm=new THREE.Object3D();
+  items.forEach(([x,z,r],i)=>{dm.position.set(x,H(x,z)-0.1,z);dm.rotation.set(0,rnd()*6.28,0);dm.scale.set(r,r*0.8,r);dm.updateMatrix();m.setMatrixAt(i,dm.matrix);
+    addBox({x0:x-r-0.3,x1:x+r+0.3,z0:z-r-0.3,z1:z+r+0.3,o:{x,z,c:1,s:0,hw:r*0.85,hd:r*0.85,top:H(x,z)+r}})});
+  m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}
+const hacPts=ROUTES.hac||[];
 let camelGeo;
 {
   // camel, facing +z, about 2.2 m at the hump
@@ -664,20 +704,12 @@ let camelGeo;
   list.forEach(([x,z,r],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,r,0);const s=0.9+rnd()*0.2;dm.scale.set(s,s,s);dm.updateMatrix();cm.setMatrixAt(i,dm.matrix);cm.setColorAt(i,coats[Math.floor(rnd()*coats.length)])});
   if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;scene.add(cm);
 
-  // black goat-hair tents of pilgrims in the hajj season
-  // birim çadır (1 × 1 × 1): direkler arasında sarkan dam, arkası kapalı, önü açık
-  const tg=(()=>{const roof=new THREE.PlaneGeometry(1,1,12,6),p=roof.attributes.position;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),sag=Math.abs(Math.sin(x*Math.PI*2.5))*0.1,fall=Math.pow(Math.abs(y+0.1)*1.6,1.2)*0.6;p.setXYZ(i,x,1-sag-fall,y)}
-    roof.computeVertexNormals();const back=new THREE.PlaneGeometry(1,0.62,8,1);back.translate(0,0.31,-0.5);
-    const side=new THREE.PlaneGeometry(0.8,0.6);side.rotateY(Math.PI/2);
-    const parts=[[roof,[0,0,0]],[back,[0,0,0]],[side.clone(),[-0.5,0.3,-0.1]],[side,[0.5,0.3,-0.1]]];
-    return mergeGeos(parts)})();
-  window.__tentGeo=tg;
+  // hac mevsiminde Mina, Müzdelife ve Arafat'ta kabilelerin keçi kılı çadırları (yerleri temsilî); hac yolunun üstüne kurulmaz
   const camps=[[7300,1120,520,150],[11420,4300,380,60],[15900,7350,900,170]];const tl=[];
-  for(const [cx,cz,R,n] of camps){let made=0;for(let t=0;t<n*8&&made<n;t++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*0.6;if(slope(x,z)>0.08)continue;tl.push([x,z]);made++}}
-  const tents=new THREE.InstancedMesh(tg,MAT({color:0x3a302a,map:texCloth,side:THREE.DoubleSide}),tl.length);
-  tl.forEach(([x,z],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,rnd()*3,0);dm.scale.set(5+rnd()*4,1.7+rnd()*0.5,3+rnd()*1.2);dm.updateMatrix();tents.setMatrixAt(i,dm.matrix)});
-  tents.castShadow=true;scene.add(tents);
+  for(const [cx,cz,R,n] of camps){let made=0;for(let t=0;t<n*10&&made<n;t++){const a=rnd()*6.28,d=Math.sqrt(rnd())*R,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d*0.6;
+    if(slope(x,z)>0.08||boxHit(x,z,6)||polyDist(x,z,hacPts)<14)continue;const sx=6+rnd()*4,sz=3.6+rnd()*1.2,ry=rnd()*6.28;tl.push([x,z,ry,sx,1.9+rnd()*0.4,sz,[0x3a302a,0x2e2622,0x4a3e34][made%3]]);
+    addBox({x0:x-6,x1:x+6,z0:z-6,z1:z+6,o:{x,z,c:1,s:0,hw:0.01,hd:0.01,top:0}});made++}}
+  buildTents(tl);
 
   // granite boulders on the slopes
   const rg=new THREE.IcosahedronGeometry(1,0);const bl=[];
@@ -730,9 +762,7 @@ const ROADCAMPS=[];
       for(let t=0;t<nt;t++){const ta=t/nt*6.28+rnd(),td=10+rnd()*5;tents.push([cx+Math.cos(ta)*td,cz+Math.sin(ta)*td,ta+Math.PI/2+Math.PI])}
       const nc=3+Math.floor(rnd()*5);for(let c=0;c<nc;c++){const ca=rnd()*6.28,cd=13+rnd()*8;sit.push([cx+Math.cos(ca)*cd,cz+Math.sin(ca)*cd,rnd()*6.28])}
       fires.push([cx,cz])}}
-  const dm=new THREE.Object3D(),tm=new THREE.InstancedMesh(window.__tentGeo,MAT({color:0x5a4a3e,map:texCloth,side:THREE.DoubleSide}),Math.max(1,tents.length));
-  tents.forEach(([x,z,ry],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,ry,0);dm.scale.set(7+rnd()*3,2.2+rnd()*0.4,4+rnd());dm.updateMatrix();tm.setMatrixAt(i,dm.matrix)});
-  tm.castShadow=true;tm.receiveShadow=true;tm.frustumCulled=false;scene.add(tm);
+  const dm=new THREE.Object3D();buildTents(tents.map(([x,z,ry],i)=>[x,z,ry,7+rnd()*3,2.1+rnd()*0.3,4+rnd(),[0x4a3e34,0x3a302a,0x5a4a3e][i%3]]));
   const cm=new THREE.InstancedMesh(camelSitGeo,MAT({color:0xffffff}),Math.max(1,sit.length)),coats=[0xb8915e,0xa47c4c,0xc9a678,0x8f6a43].map(c=>new THREE.Color(c));
   sit.forEach(([x,z,ry],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,ry,0);dm.scale.setScalar(0.9+rnd()*0.2);dm.updateMatrix();cm.setMatrixAt(i,dm.matrix);cm.setColorAt(i,coats[i%4])});
   if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;cm.frustumCulled=false;scene.add(cm);
@@ -791,10 +821,8 @@ function addCamp(cx,cz,o){const dm=new THREE.Object3D(),tl=[],sl=[],fl=[];
   for(let t=0;t<o.tents*10&&tl.length<o.tents;t++){const a=rnd()*6.28,d=o.r0+Math.sqrt(rnd())*(o.r1-o.r0),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(slope(x,z)>0.1||boxHit(x,z,5))continue;tl.push([x,z,a+Math.PI/2+Math.PI*(rnd()<.5?0:1),rnd()<(o.red||0)]);addBox({x0:x-4.6,x1:x+4.6,z0:z-4.6,z1:z+4.6,o:{x,z,c:1,s:0,hw:0.01,hd:0.01,top:0}})}
   for(let t=0;t<o.camels*10&&sl.length<o.camels;t++){const a=rnd()*6.28,d=o.r0*0.7+rnd()*(o.r1-o.r0*0.7),x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(slope(x,z)>0.12||boxHit(x,z,2))continue;sl.push([x,z,rnd()*6.28])}
   for(let f=0;f<o.fires;f++){const a=f/o.fires*6.28+rnd(),d=o.r0*0.8+rnd()*(o.r1-o.r0)*0.5;fl.push([cx+Math.cos(a)*d,cz+Math.sin(a)*d])}
-  const tm=new THREE.InstancedMesh(window.__tentGeo,MAT({color:0xffffff,map:texCloth,side:THREE.DoubleSide}),Math.max(1,tl.length)),cT=new THREE.Color();
-  tl.forEach(([x,z,ry,red],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,ry,0);dm.scale.set(6+rnd()*3,2.1+rnd()*0.4,3.6+rnd());dm.updateMatrix();tm.setMatrixAt(i,dm.matrix);tm.setColorAt(i,cT.set(red?0x8a3a2c:[0x3a302a,0x4a3e34,0x5a4a3e][i%3]));
-    const c=Math.cos(ry),s=Math.sin(ry);addBox({x0:x-4.5,x1:x+4.5,z0:z-4.5,z1:z+4.5,o:{x,z,c,s,hw:3.2,hd:1.9,top:H(x,z)+2}})});
-  if(tm.instanceColor)tm.instanceColor.needsUpdate=true;tm.castShadow=tm.receiveShadow=true;tm.frustumCulled=false;scene.add(tm);
+  buildTents(tl.filter(t=>!t[3]).map(([x,z,ry],i)=>[x,z,ry,6+rnd()*3,2.0+rnd()*0.3,3.6+rnd(),[0x3a302a,0x4a3e34,0x5a4a3e][i%3]]));
+  buildDomes(tl.filter(t=>t[3]).map(([x,z])=>[x,z,2.2+rnd()*0.9]));
   const cm=new THREE.InstancedMesh(camelSitGeo,MAT({color:0xffffff}),Math.max(1,sl.length)),coats=[0xb8915e,0xa47c4c,0xc9a678,0x8f6a43].map(c=>new THREE.Color(c));
   sl.forEach(([x,z,ry],i)=>{dm.position.set(x,H(x,z)-0.05,z);dm.rotation.set(0,ry,0);dm.scale.setScalar(0.9+rnd()*0.2);dm.updateMatrix();cm.setMatrixAt(i,dm.matrix);cm.setColorAt(i,coats[i%4])});
   if(cm.instanceColor)cm.instanceColor.needsUpdate=true;cm.castShadow=true;cm.frustumCulled=false;scene.add(cm);
