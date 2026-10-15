@@ -101,7 +101,7 @@ Promise.resolve(app).then(() => {
     // sokaklarda görünmez duvar kalmamalı: yolların ortası serbest olmalı
     { let n = 0, eski = 0, yeni = 0; let seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       for (const L of T.lanes) for (let k = 0; k < L.pts.length - 1; k++) { const [ax, az] = L.pts[k], [bx, bz] = L.pts[k + 1];
-        for (let t = 0; t < 1; t += 0.1) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x, z) > 1300 || Math.hypot(x, z) < 45) continue; n++; if (T.boxHit(x, z, 0.55)) eski++; if (T.hitsAt(x, z, 0.42)) yeni++; } }
+        for (let t = 0; t < 1; t += 0.1) { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; if (Math.hypot(x, z) > 1300 || Math.hypot(x, z) < 45) continue; n++; if (T.boxHit(x, z, 0.55)) eski++; if (T.hitsAt(x, z, 0.42)) { yeni++; if (process.env.DBG) console.log('engel', Math.round(x), Math.round(z), JSON.stringify(T.obsAt(x, z, 0.42).map(o => o.o ? { x: Math.round(o.o.x), z: Math.round(o.o.z), hw: +o.o.hw.toFixed(2), hd: +o.o.hd.toFixed(2) } : { x0: Math.round(o.x0), z0: Math.round(o.z0), x1: Math.round(o.x1), z1: Math.round(o.z1) }))); } } }
       console.log(`sokak ortası noktalar: ${n} · eski hesapta engelli: ${eski} · yeni hesapta engelli: ${yeni}`);
       if (yeni > n * 0.01) fail('sokaklarda hâlâ görünmez duvar var');
       // dokun-git: rastgele sokak noktaları arasında yürüyüş
