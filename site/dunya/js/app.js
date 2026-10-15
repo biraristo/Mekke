@@ -1324,7 +1324,7 @@ if(window.__MEKKE_TEST__)window.__MEKKE_TEST__={RITE,actionsHere,renderActs,show
   walkTest:(tx,tz)=>{const pts=navPath(player.x,player.z,tx,tz);walkTo={pts:pts||[[tx,tz]],i:0,run:true,stuck:0};return !!pts},walking:()=>!!walkTo,hitsAt,houses,freeSpot,lanes,boxHit,
   // fixed camera for before/after screenshots: position, height above ground, heading, tilt, time of day
   setView:(x,z,alt,yw,pt,ti)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=alt;air=alt>25;yaw=yw;pitch=pt;player.y=H(x,z)+alt;if(ti!=null){HOUR=null;timeIdx=ti;applyTime()}},
-  act:(n,d)=>AV.body.act(n,d),setVIEW:v=>{VIEW=v;if(v<2)buildAvatar(v===1)},setCam:d=>{camDist=d},iztiba:o=>AV.body.setIztiba(o)};
+  act:(n,d)=>AV.body.act(n,d),setVIEW:v=>{VIEW=v;if(v<2)buildAvatar(v===1)},setCam:d=>{camDist=d},iztiba:o=>AV.body.setIztiba(o),mapOpen:(x,z,mpp)=>{openBig();bigM.cx=x;bigM.cz=z;bigM.mpp=mpp;bigM.follow=false;drawMap(bigM);setTimeout(()=>{sizeBig();drawMap(bigM)},800)}};
 
 const hintSeen={};function showHint(){const k=air?'a':'g';if(hintSeen[k])return;hintSeen[k]=1;toast(air?'Havadasınız · Sürükle: haritayı kaydır · Sağ tık ya da iki parmak: döndür · Tekerlek ya da +: alçal · Dokun: oraya yaklaş':'Dokun: oraya yürü · Sürükle: etrafa bak · Tekerlek ya da −: yüksel',5000)}
 $('timeBtn').onclick=()=>{if(RITE.mode==='vakfe')endRite();HOUR=null;timeIdx=(timeIdx+1)%TIMES.length;applyTime()};
@@ -1396,6 +1396,9 @@ function updFollow(){mini.follow=true}
 holdBtn('aUp',()=>zoomBy(0.85));holdBtn('aDown',()=>zoomBy(1.18));
 holdBtn('bZin',()=>zoomMap(bigM,1.3));holdBtn('bZout',()=>zoomMap(bigM,1/1.3));
 $('bMe').onclick=()=>{bigM.cx=player.x;bigM.cz=player.z};
+let atlasOn=true;try{atlasOn=localStorage.getItem('mekke600-kabile')!=='0'}catch(e){}
+function setAtlas(on){atlasOn=on;const b=$('bKab');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}try{localStorage.setItem('mekke600-kabile',on?'1':'0')}catch(e){}drawMini()}
+if($('bKab')){$('bKab').onclick=()=>setAtlas(!atlasOn);setAtlas(atlasOn)}
 function sizeBig(){const r=bigM.cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);bigM.cv.width=Math.max(200,Math.round(r.width*dpr));bigM.cv.height=Math.max(200,Math.round(r.height*dpr))}
 function openBig(){$('bigmap').hidden=false;sizeBig();bigM.cx=player.x;bigM.cz=player.z;const dpr=Math.min(2,devicePixelRatio||1);bigM.mpp=Math.max(1.5,mini.mpp*0.6)/dpr*1.6;drawMap(bigM)}
 function closeBig(){$('bigmap').hidden=true}
@@ -1422,8 +1425,19 @@ function drawMap(m){
   for(const k in RC){ctx.strokeStyle=k==='hac'?'rgba(214,120,30,.95)':k==='sam'?'rgba(40,140,90,.95)':k==='hicret'?'rgba(150,70,150,.9)':'rgba(48,86,150,.9)';ctx.lineWidth=(k==='hac'?3.2:2.2)*dpr;ctx.setLineDash(k==='hac'?[]:[7*dpr,5*dpr]);ctx.beginPath();
     RC[k].pts.forEach(([x,z],i)=>{const X=(x-vx0)/m.mpp,Z=(z-vz0)/m.mpp;i?ctx.lineTo(X,Z):ctx.moveTo(X,Z)});ctx.stroke()}
   ctx.setLineDash([]);
+  // kabile bölgeleri (yaklaşık; veri: icerik/atlas.js)
+  const KAB=(globalThis.MEKKE_ATLAS||{}).kabileler||[];
+  if(atlasOn&&m.mpp<14&&KAB.length){ctx.save();ctx.lineJoin='round';
+    for(const k of KAB){ctx.beginPath();k.poly.forEach(([x,z],i)=>{const X=(x-vx0)/m.mpp,Z=(z-vz0)/m.mpp;i?ctx.lineTo(X,Z):ctx.moveTo(X,Z)});ctx.closePath();
+      ctx.globalAlpha=m.big?0.3:0.2;ctx.fillStyle=k.renk;ctx.fill();if(m.big){ctx.globalAlpha=0.75;ctx.strokeStyle=k.renk;ctx.lineWidth=1.5*dpr;ctx.setLineDash([5*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([])}}
+    ctx.restore()}
   for(const c of CEM){const X=(c.x-vx0)/m.mpp,Z=(c.z-vz0)/m.mpp;ctx.fillStyle='#4a4038';ctx.beginPath();ctx.arc(X,Z,3*dpr,0,7);ctx.fill()}
   if(rot)ctx.restore();
+  // kabile adları yalnız büyük haritada
+  if(m.big&&atlasOn&&m.mpp<14&&KAB.length){const kf=Math.round(clamp(9/m.mpp*1.6,13,18)*dpr);ctx.font=`italic 700 ${kf}px "Source Sans 3",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const k of KAB){let cx=0,cz=0;k.poly.forEach(([x,z])=>{cx+=x;cz+=z});cx/=k.poly.length;cz/=k.poly.length;const X=(cx-vx0)/m.mpp,Z=(cz-vz0)/m.mpp;if(X<0||Z<0||X>W||Z>Hh)continue;
+      ctx.lineWidth=3*dpr;ctx.strokeStyle='rgba(32,26,44,.7)';ctx.strokeText(k.kisa,X,Z);ctx.fillStyle='#fff3dc';ctx.fillText(k.kisa,X,Z)}
+    ctx.textAlign='left'}
   // places
   const fs=Math.round(13*dpr);ctx.font=`600 ${fs}px "Source Sans 3",sans-serif`;ctx.textBaseline='middle';const boxes=[];
   const ordered=[...P].sort((a,b)=>(b.id==='kabe')-(a.id==='kabe'));
@@ -1443,6 +1457,8 @@ function drawMap(m){
   if(rot){m.mpp=keep;const nb=$('mNorth'),R=m.cv.getBoundingClientRect().width/2;nb.style.transform=`translate(${R+Math.sin(yaw)*(R-2)}px,${R-Math.cos(yaw)*(R-2)}px)`;return}
   // north + scale bar
   ctx.font=`700 ${Math.round(15*dpr)}px "Source Sans 3",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3*dpr;ctx.strokeStyle='rgba(32,26,44,.85)';ctx.strokeText('K ▲',22*dpr,14*dpr);ctx.fillStyle='#f6ecd8';ctx.fillText('K ▲',22*dpr,14*dpr);
+  if(atlasOn&&m.mpp<14&&KAB.length){const t='Kabile bölgeleri yaklaşıktır · kaynak: Ezrakî';ctx.font=`600 ${Math.round(12*dpr)}px "Source Sans 3",sans-serif`;ctx.textAlign='left';const tw=ctx.measureText(t).width;
+    ctx.fillStyle='rgba(32,26,44,.8)';ctx.fillRect(8*dpr,Hh-56*dpr,tw+12*dpr,22*dpr);ctx.fillStyle='#f6ecd8';ctx.fillText(t,14*dpr,Hh-45*dpr)}
   const st=niceStep(m.mpp/dpr),len=st/m.mpp,y0=Hh-12*dpr,x0=12*dpr;ctx.textAlign='left';
   ctx.fillStyle='rgba(32,26,44,.8)';ctx.fillRect(x0-4*dpr,y0-18*dpr,len+8*dpr+60*dpr,24*dpr);
   ctx.fillStyle='#f6ecd8';ctx.fillRect(x0,y0-3*dpr,len,4*dpr);ctx.font=`600 ${Math.round(12*dpr)}px "Source Sans 3",sans-serif`;ctx.fillText(st>=1000?(st/1000)+' km':st+' m',x0+len+6*dpr,y0-1*dpr);

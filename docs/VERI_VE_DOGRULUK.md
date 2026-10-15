@@ -71,3 +71,7 @@ Ham zip dosyaları depoya konmaz (yaklaşık 130 MB); betik onlardan yaklaşık 
 | Cemreler | Mina girişinde, hac yolu boyunca | Taş yığını ve küçük işaret taşı | Bugünkü duvarlar 2000'li yıllarda yapıldı |
 
 Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevresine kırıklı granit sırtları eklenir (`peak()`); ölçümün hata payı içindedir.
+
+## Şehir atlası ve kabile bölgeleri
+
+`site/dunya/icerik/atlas.js` elle yazılır. Kabile bölgeleri ve tek tek yerler (ev, kuyu, çarşı, geçit) Ezrakî'nin *Ahbâru Mekke* kitabındaki tariflerden ("falanın evinin yanında, filan sokağın ağzında") ve TDV İslâm Ansiklopedisi'nden çıkarıldı. Kesin sınır yoktur; haritada bölgeler kesikli çizgiyle ve "yaklaşıktır" notuyla gösterilir. Başka projelerin (SirahMaps, Bin İmâd) haritalarından konum alınmadı. Her kaydın `kaynak` ve `etiket` alanı vardır.

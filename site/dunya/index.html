@@ -39,7 +39,7 @@
 
   <div id="bigmap" hidden>
     <div class="bm glass">
-      <header><h2>Harita</h2><span>Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaş · Dokun: oraya git · Turuncu noktaya dokun: bilgi</span><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button></header>
+      <header><h2>Harita</h2><span>Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaş · Dokun: oraya git · Turuncu noktaya dokun: bilgi</span><button id="bKab" class="kabBtn" aria-pressed="true">Kabile bölgeleri</button><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button></header>
       <div class="bmc"><canvas id="bigcv" aria-label="Büyük harita"></canvas>
         <div class="mtools big"><button id="bZin" aria-label="Yakınlaştır">+</button><button id="bZout" aria-label="Uzaklaştır">−</button><button id="bMe" aria-label="Konumuma dön">◎</button></div>
       </div>
@@ -157,6 +157,7 @@
 <script src="vendor/three.r170.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- uygulama -->
+<script src="icerik/atlas.js"></script>
 <script src="js/insan.js"></script>
 <script src="js/app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
