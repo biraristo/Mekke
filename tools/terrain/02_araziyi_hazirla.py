@@ -3,7 +3,7 @@
 
 Girdi : raw/genis_bolge_z13.json        (W: 36 × 25 km bölge)
         raw/sehir_ve_bolge_z13_z14.json (C: Kâbe çevresi 3 × 3 km, daha ince)
-Çıktı : ../../prototype/data/dem.js     (const DEM = {reg, city})
+Çıktı : ../../site/dunya/data/dem.js     (const DEM = {reg, city})
 
 Koordinat sistemi: Kâbe (21.42250 K, 39.82621 D) başlangıç noktası;
 x doğuya, z güneye doğru metre. Yükseklikler deniz seviyesinden metre.
@@ -24,7 +24,7 @@ import numpy as np
 from scipy import ndimage as nd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', '..', 'prototype', 'data', 'dem.js')
+OUT = os.path.join(HERE, '..', '..', 'site', 'dunya', 'data', 'dem.js')
 
 LAT0, LON0 = 21.42250, 39.82621                     # Kâbe
 MX = 111320 * math.cos(math.radians(LAT0)); MZ = 110574

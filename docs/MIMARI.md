@@ -101,4 +101,4 @@ Hedefi en zayıf cihaz belirler (okul tahtası).
 
 ## Prototipten hedef yapıya geçiş
 
-Bugünkü `prototype/` tek dosyalık bir uygulamadır. Kilometre taşı 3'ten itibaren yeni yapı (`src/`) kurulur ve prototipteki parçalar sırayla taşınır: arazi, sunum, insanlar, hac rehberi, arayüz. Prototip, yeni yapı onun bütün özelliklerini karşılayana kadar çalışır hâlde kalır.
+Bugünkü `site/dunya/` tek dosyalık bir uygulamadır. Kilometre taşı 3'ten itibaren yeni yapı (`src/`) kurulur ve prototipteki parçalar sırayla taşınır: arazi, sunum, insanlar, hac rehberi, arayüz. Prototip, yeni yapı onun bütün özelliklerini karşılayana kadar çalışır hâlde kalır.

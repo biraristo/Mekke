@@ -6,7 +6,7 @@ Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerin
 
 ## Şu an ne var?
 
-`prototype/` klasöründe çalışan bir prototip bulunuyor:
+`site/` klasörü doğrudan yayınlanan sitedir: ana sayfa (`site/index.html`) ve üç boyutlu dünya (`site/dunya/`). Dünyanın bugünkü hâli çalışan bir prototiptir:
 
 - NASA SRTM uydu ölçümüne dayanan, Kâbe'den Arafat'a 36 × 25 km'lik gerçek arazi
 - Gerçek koordinatlarında Kâbe, Safâ, Merve, Mina, Müzdelife, Arafat, Hira, Sevr ve diğer mekânlar
@@ -22,25 +22,30 @@ Prototip, ileride modüler bir yapıya taşınacak bir ilk sürümdür. Yol hari
 
 ## Çalıştırma
 
-Prototip statik dosyalardan oluşur, derleme gerekmez. Bir yerel sunucuyla açmak yeterli:
+Site statik dosyalardan oluşur, derleme gerekmez. Bir yerel sunucuyla açmak yeterli:
 
 ```bash
-cd prototype
+cd site
 python3 -m http.server 8000
 # tarayıcıda http://localhost:8000
 ```
+
+Yayın: Cloudflare Pages, depodaki `site` klasörünü doğrudan yayınlar; `main` dalına her gönderimde site kendiliğinden güncellenir.
 
 İnternet bağlantısı gerekir; 3D kütüphanesi (Three.js r128) ve yazı tipleri çevrimiçi yüklenir.
 
 ## Klasör yapısı
 
 ```
-prototype/            Çalışan prototip
-  index.html          Sayfa iskeleti ve arayüz
-  css/style.css       Görünüm
-  js/app.js           Uygulama (şimdilik tek dosya)
-  data/dem.js         Arazi yükseklik verisi (araçlarla üretilir)
-  data/routes.js      Hac ve kervan yolları (araçlarla üretilir)
+site/                 Yayınlanan site (Cloudflare Pages çıktı klasörü)
+  index.html          Ana sayfa: Keşfet, Sınıfta anlat, Sınıfa katıl
+  manifest.webmanifest, sw.js, ikonlar   Uygulama gibi kurulma ve çevrimdışı çalışma
+  dunya/              Üç boyutlu dünya (prototip)
+    index.html        Sayfa iskeleti ve arayüz
+    css/style.css     Görünüm
+    js/app.js         Uygulama (şimdilik tek dosya)
+    data/dem.js       Arazi yükseklik verisi (araçlarla üretilir)
+    data/routes.js    Hac ve kervan yolları (araçlarla üretilir)
 tools/
   terrain/            Arazi ve yol verisini üreten betikler, ham uydu verisi
   test/               Otomatik duman testi

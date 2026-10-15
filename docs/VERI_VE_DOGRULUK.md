@@ -16,8 +16,8 @@ Koordinat sistemi: Kâbe (21.42250 K, 39.82621 D) başlangıç noktası; x doğu
 ```bash
 cd tools/terrain
 # 1. Ham veri tarayıcıda indirilir: 01_tarayicida_indir.js
-python3 02_araziyi_hazirla.py   # → prototype/data/dem.js
-python3 03_yollari_cikar.py     # → prototype/data/routes.js
+python3 02_araziyi_hazirla.py   # → site/dunya/data/dem.js
+python3 03_yollari_cikar.py     # → site/dunya/data/routes.js
 ```
 
 ## Yapılan düzeltmeler

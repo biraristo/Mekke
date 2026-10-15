@@ -9,7 +9,7 @@
  *              node tools/test/duman_testi.js --telefon (telefon profili)
  */
 const fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '..', '..', 'prototype');
+const ROOT = path.join(__dirname, '..', '..', 'site', 'dunya');
 const phone = process.argv.includes('--telefon');
 const fail = (m, e) => { console.error('BAŞARISIZ:', m, e || ''); process.exit(1); };
 

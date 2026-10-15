@@ -5,13 +5,13 @@ Yollar, 60 m'lik arazi ızgarasında A* araması ile vadi tabanlarını izleyere
 dik yokuş ve tırmanış pahalıdır, düz vadi tabanı ucuzdur. Böylece o arazide
 yürünebilecek en doğal hat elde edilir. Bu, tarihî yolun santim santim izi değildir.
 
-Girdi : ../../prototype/data/dem.js
-Çıktı : ../../prototype/data/routes.js   (const ROUTES = {hac, sam, cidde, yemen, taif})
+Girdi : ../../site/dunya/data/dem.js
+Çıktı : ../../site/dunya/data/routes.js   (const ROUTES = {hac, sam, cidde, yemen, taif})
 Çalıştırma: python3 03_yollari_cikar.py
 """
 import json,base64,gzip,numpy as np,heapq,math,os,sys
 HERE=os.path.dirname(os.path.abspath(__file__))
-src=open(os.path.join(HERE,'..','..','prototype','data','dem.js')).read()
+src=open(os.path.join(HERE,'..','..','site','dunya','data','dem.js')).read()
 D=json.loads(src[src.index('{'):src.rindex('}')+1])
 g=D['reg'];A=np.frombuffer(gzip.decompress(base64.b64decode(g['d'])),'<u2').reshape(g['nz'],g['nx']).astype(float)/g['q']+100
 x0,z0,s=g['x0'],g['z0'],g['s'];NZ,NX=A.shape
@@ -80,6 +80,6 @@ R['cidde']=route([(-33,0),(-900,100),(-12500,-1800)])
 R['yemen']=route([(0,600),(500,13000)])
 R['taif']=route([(16340,7495),(22600,5600)])
 for k,v in R.items():print(k,len(v),'nokta')
-out=os.path.join(HERE,'..','..','prototype','data','routes.js')
+out=os.path.join(HERE,'..','..','site','dunya','data','routes.js')
 open(out,'w').write('/* Üretildi: tools/terrain/03_yollari_cikar.py — elle düzenlemeyin */\nconst ROUTES='+json.dumps(R)+';\n')
 print('yazıldı:',os.path.normpath(out))
