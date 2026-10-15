@@ -569,7 +569,7 @@ const RC={};for(const k in ROUTES){const pts=ROUTES[k].filter(p=>Math.hypot(p[0]
   const mat=MAT({vertexColors:true,map:texGround,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
   const cA=new THREE.Color(0xf0e4cb),cB=new THREE.Color(0xd8c5a2);
   for(const k in RC){
-    const pts=RC[k].pts,w=k==='hac'?10:6,S=[];
+    const pts=RC[k].pts,w=k==='hac'?10:k==='hicret'?2.5:6,S=[];
     for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx_,bz]=pts[i+1],L=Math.hypot(bx_-ax,bz-az),n=Math.max(1,Math.ceil(L/(Math.hypot(ax,az)<2500?5:12)));for(let q=0;q<n;q++)S.push([ax+(bx_-ax)*q/n,az+(bz-az)*q/n])}
     S.push(pts[pts.length-1]);
     const pos=[],col=[],uv=[],ind=[];
@@ -680,6 +680,10 @@ const P=[
         606:["Yeniden inşa sırasında taşı yerine koyma şerefi için kabileler arasında anlaşmazlık çıktı. Harem'e ilk giren kişinin hakemliğine başvurmaya karar verdiler; gelen kişi, 35 yaşındaki Muhammed el-Emîn oldu.",
                "Taşı bir örtünün ortasına koydu, her kabilenin reisine örtünün bir ucundan tutturdu. Taş birlikte kaldırıldı ve onu kendi eliyle yerine yerleştirdi."]},
   src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Hacerülesved\"."},
+ {g:'Harem',id:'makam',name:"Makâm-ı İbrâhim",kind:'Kâbe',x:MAKAM.x,z:MAKAM.z,my:2.5,view:[MAKAM.x+9,MAKAM.z+6],look:[MAKAM.x,MAKAM.z,0.5],
+  text:["Hz. İbrâhim'in Kâbe'nin duvarlarını yükseltirken üzerine çıktığı taş. Rivayete göre o dönemde Kâbe'nin duvarının dibinde, kapıya yakın duruyordu; bugünkü yerine Hz. Ömer döneminde alındı.",
+        "Tavaftan sonra Makâm-ı İbrâhim'in arkasında iki rekât namaz kılınır (Bakara 2:125). Buradaki yeri temsilîdir."],
+  src:"Bakara 2:125; Ezrakî, Ahbâru Mekke; TDV İslâm Ansiklopedisi, \"Makâm-ı İbrâhim\"."},
  {g:'Harem',id:'hatim',name:'Hicr ve Hatîm',kind:'Kâbe',x:-4.8,z:-10.6,my:3,view:[-17,-24],look:[-3,-6,1],
   text:{600:["Kâbe'nin kuzeybatı tarafındaki bu alan, 600 yılında henüz binanın içindeydi. Hz. İbrâhim'in temelleri buraya kadar uzanıyordu.","605'teki yeniden inşada para yetmeyince bu bölüm dışarıda bırakılacak ve alçak bir duvarla çevrilecek."],
         606:["Kureyş'in inşasında dışarıda kalan bölüm, alçak ve yarım daire biçimli bir duvarla çevrildi. Bu duvara Hatîm, içindeki alana Hicr denir.","Hicr aslen Kâbe'den sayıldığı için tavaf bugün de bu duvarın dışından yapılır."]},
@@ -745,10 +749,15 @@ const P=[
   text:["Mina'nın girişinde, Akabe'den doğuya doğru sıralanan üç taşlama yeri: büyük (Akabe), orta (Vustâ) ve küçük (Ûlâ) cemre. Rivayete göre şeytan Hz. İbrâhim'e bu üç yerde göründü, o da taş atarak onu kovdu.",
         "Bayramın ilk günü yalnız Akabe cemresine, sonraki günler üçüne de yedişer taş atılır. O dönemde cemreler küçük taş işaretleri ve taş yığınlarıydı; bugünkü uzun duvarlar 2000'li yıllarda yapıldı. Hac rehberiyle burada taş atabilirsiniz."],
   src:"TDV İslâm Ansiklopedisi, \"Cemre\", \"Remy\"."},
- {g:'Ticaret yolları',id:'samyolu',name:'Şam yolu',kind:'Kervan yolu',x:RP('sam',4200)[0],z:RP('sam',4200)[1],my:6,view:RPv('sam',4200),look:[...RP('sam',4400),2],
-  text:["Kuzeye, Medine (Yesrib), Hicr ve Tebük üzerinden Şam'a giden kervan yolu. Kureyş'in yaz kervanları bu yoldan Gazze, Busra ve Şam pazarlarına gider; yolculuk bir ay kadar sürerdi.",
-        "Kureyş sûresinde anılan kış ve yaz yolculuklarının yaz ayağıdır. Mekke'den Şam'a deri, kuru üzüm ve Yemen'den gelen kokulu maddeler götürülür; buğday, zeytinyağı ve kumaş getirilirdi."],
-  src:"Kureyş sûresi; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Îlâf\"."},
+ {g:'Ticaret yolları',id:'samyolu',name:'Medine ve Şam yolu',kind:'Kervan yolu',x:RP('sam',4200)[0],z:RP('sam',4200)[1],my:6,view:RPv('sam',4200),look:[...RP('sam',4400),2],
+  text:["Kuzeye giden büyük kervan yolu. Mekke'den Merrüzzahrân (Vâdî Fâtıma) üzerinden kuzeye uzanır; yaklaşık 450 km sonra Yesrib'e, yani Medine'ye varır. Kervanla 10–12 gün sürerdi. Yol oradan Hicr ve Tebük üzerinden Şam'a devam ederdi.",
+        "Medine, 622'deki hicretten sonra İslâm'ın merkezi oldu. Hz. Peygamber 630'da Mekke'nin fethine ve 632'de Veda Haccı'na bu yönden geldi. Kureyş'in yaz kervanları da bu yoldan Şam pazarlarına giderdi (Kureyş sûresi).",
+        "Çizgi, uydu verisinden vadi tabanları izlenerek çizildi; haritanın kenarına kadar olan kısmıdır."],
+  src:"İbn Hişam, es-Sîre; Kureyş sûresi; TDV İslâm Ansiklopedisi, \"Medine\", \"Îlâf\"."},
+ {g:'Ticaret yolları',id:'hicretyolu',name:'Hicret yolu',kind:'Yol (temsilî)',x:RP('hicret',3500)[0],z:RP('hicret',3500)[1],my:5,view:RPv('hicret',3500),look:[...RP('hicret',3600),2],
+  text:["622'de Hz. Peygamber ve Hz. Ebû Bekir, Sevr Mağarası'nda üç gün kaldıktan sonra kılavuz Abdullah b. Uraykıt ile yola çıktı. İzlerini kaybettirmek için alışılmış kuzey yolunu değil, batıya, Kızıldeniz kıyısına inen ve sahil boyunca kuzeye uzanan yolu seçtiler.",
+        "Yolculuk yaklaşık iki hafta sürdü ve Kubâ'ya, oradan Medine'ye varıldı. Mor çizgi, Sevr'den sahile doğru inen yolun bu haritadaki kısmının temsilî bir çizimidir."],
+  src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Hicret\"."},
  {g:'Ticaret yolları',id:'yemenyolu',name:'Yemen yolu',kind:'Kervan yolu',x:RP('yemen',4500)[0],z:RP('yemen',4500)[1],my:6,view:RPv('yemen',4500),look:[...RP('yemen',4700),2],
   text:["Güneye, Necrân ve San'a'ya inen kervan yolu. Kureyş'in kış kervanları bu yoldan Yemen'e gider; buhur, tütsü, baharat, kumaş ve Hint ile Doğu Afrika'dan gelen mallar alınırdı.",
         "Yemen'den gelip Şam'a giden 'tütsü yolu' Mekke'den geçtiği için şehir bir ticaret durağı olmuştu."],
@@ -787,11 +796,7 @@ const P=[
   text:["Sevr Dağı'nın zirvesine yakın, büyük bir kayanın altında oluşmuş, girişi dar ve alçak bir mağara.",
         "622'de Mekke'den Medine'ye hicret sırasında Hz. Peygamber ve Hz. Ebû Bekir bu mağarada üç gün saklandı. Kur'an bu olayı anar (Tevbe 9:40). Rivayete göre izlerini sürenler mağaranın ağzına kadar geldi; girişte örümcek ağı ve güvercin yuvası görünce içeri bakmadılar.",
         "Mağaranın kayaları temsilîdir; yeri ve yüksekliği gerçeğe göredir."],
-  src:"Tevbe 9:40; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Sevr\"."},
- {g:'Harem',id:'makam',name:"Makâm-ı İbrâhim",kind:'Kâbe',x:MAKAM.x,z:MAKAM.z,my:2.5,view:[MAKAM.x+9,MAKAM.z+6],look:[MAKAM.x,MAKAM.z,0.5],
-  text:["Hz. İbrâhim'in Kâbe'nin duvarlarını yükseltirken üzerine çıktığı taş. Rivayete göre o dönemde Kâbe'nin duvarının dibinde, kapıya yakın duruyordu; bugünkü yerine Hz. Ömer döneminde alındı.",
-        "Tavaftan sonra Makâm-ı İbrâhim'in arkasında iki rekât namaz kılınır (Bakara 2:125). Buradaki yeri temsilîdir."],
-  src:"Bakara 2:125; Ezrakî, Ahbâru Mekke; TDV İslâm Ansiklopedisi, \"Makâm-ı İbrâhim\"."}
+  src:"Tevbe 9:40; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Sevr\"."}
 ];
 
 // route points by distance along a road
@@ -908,9 +913,9 @@ canvas.addEventListener('pointermove',e=>{
   if(ptrs.size===1){
     if(!p.moved&&!holdMove)return;
     // mouse and pen turn like a game (drag right = turn right, drag down = look down); fingers drag the view like a photo
-    const k=p.type==='touch'?0.006:-0.0045;
+    const k=p.type==='touch'?-0.0062:-0.0045;   // sürükleyince o yöne dönülür (fare ve parmak aynı)
     if(air&&p.btn===0&&!holdMove)panAir(dx,dy);
-    else if(air){const s=p.type==='touch'?1:-1;yaw+=dx*0.005*s;pitch=clamp(pitch+dy*0.004*s,-1.45,-0.12)}
+    else if(air){const s=-1;yaw+=dx*0.005*s;pitch=clamp(pitch+dy*0.004*s,-1.45,-0.12)}
     else{yaw+=dx*k;pitch=clamp(pitch+dy*k,-1.4,1.15)}
   }else if(ptrs.size===2&&gesture){
     const g=twoInfo();zoomBy(g.d/gesture.d);
@@ -930,14 +935,13 @@ function endPtr(e){
 canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;const n=clamp(-e.deltaY/100,-3,3);zoomBy(Math.pow(1.18,n))},{passive:false});
 function holdBtn(id,fn){const b=$(id);let iv=0;const stop=()=>{clearInterval(iv);iv=0};
   b.addEventListener('pointerdown',e=>{e.preventDefault();fly=null;fn();stop();iv=setInterval(fn,130)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,stop))}
-holdBtn('zIn',()=>zoomBy(1.25));holdBtn('zOut',()=>zoomBy(0.8));
 const fwdBtn=0;
 addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomBy(1.25);if(e.key==='-')zoomBy(0.8);if(e.code==='KeyE'&&!e.repeat&&document.activeElement.tagName!=='INPUT'){const a=ACTS[0];if(a)a.f()}});
 const joy=$('joy'),knob=$('knob');let jx=0,jy=0,joyId=null;
 function joyUpd(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const R=r.width/2-14,m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}knob.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;jx=dx/R;jy=-dy/R}
-joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyUpd(e);fly=null});
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joy.classList.add('on');joyUpd(e);fly=null});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyUpd(e)});
-['pointerup','pointercancel'].forEach(t=>joy.addEventListener(t,e=>{if(e.pointerId===joyId){joyId=null;jx=jy=0;knob.style.transform='translate(-50%,-50%)'}}));
+['pointerup','pointercancel'].forEach(t=>joy.addEventListener(t,e=>{if(e.pointerId===joyId){joyId=null;jx=jy=0;joy.classList.remove('on');knob.style.transform='translate(-50%,-50%)'}}));
 
 /* ---------- UI ---------- */
 let toastT=0;function toast(s,ms){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms||2800)}
@@ -1054,7 +1058,7 @@ function tawafTick(dt){
   const r=Math.hypot(player.x,player.z);
   // otomatik yürüyüşte beden yürür; bakış sizdedir: kamera turla birlikte döner, sürükleyerek etrafa bakılır
   if(RITE.auto&&!fly){let phi=Math.atan2(-player.z,player.x);const rr=clamp(r,16,21),dp=1.3*SPD/rr*dt;phi+=dp;player.x=Math.cos(phi)*rr;player.z=-Math.sin(phi)*rr;yaw+=dp;AV.moveYaw=phi}
-  if(r>70&&!fly){endRite("Kâbe'den uzaklaştınız; tavaf bırakıldı.");return}
+  if(r>45&&!fly){endRite("Kâbe'den uzaklaştınız; tavaf bırakıldı.");return}
   const phi=Math.atan2(-player.z,player.x);
   if(RITE.last!=null&&!fly){let d=phi-RITE.last;d=Math.atan2(Math.sin(d),Math.cos(d));RITE.acc+=d;
     if(d<-1e-4)RITE.wrong+=-d;else if(RITE.wrong>0)RITE.wrong=Math.max(0,RITE.wrong-d*0.5);
@@ -1074,7 +1078,7 @@ function sayTick(dt){
   if(RITE.auto&&!fly){const dx=t[0]-player.x,dz=t[1]-player.z,d=Math.hypot(dx,dz);if(d>1){const st=Math.min(d,(inH&&!AV.woman?2.6:1.35)*SPD*dt);player.x+=dx/d*st;player.z+=dz/d*st;AV.moveYaw=Math.atan2(-dx,-dz)}}
   if(inH!==RITE.inH){RITE.inH=inH;showRite()}
   const ax=MERVE[0]-SAFA[0],az=MERVE[1]-SAFA[1],k=clamp(sayT(),0,1),off=Math.hypot(player.x-(SAFA[0]+ax*k),player.z-(SAFA[1]+az*k));
-  if(off>80&&!fly){endRite("Mes'â'dan ayrıldınız; sa'y bırakıldı.");return}
+  if(off>35&&!fly){endRite("Mes'â'dan ayrıldınız; sa'y bırakıldı.");return}
   if(Math.hypot(t[0]-player.x,t[1]-player.z)<14){RITE.cnt++;RITE.next=1-RITE.next;showRite();
     if(RITE.cnt>=7){RITE.sayDone=true;endRite("Sa'y tamamlandı. Umrede saçlar kısaltılarak ihramdan çıkılır.",true)}
     else toast(RITE.cnt+". şavt · "+(RITE.next?"Merve'ye":"Safâ'ya")+' doğru',1600)}}
@@ -1166,6 +1170,7 @@ const MENASIK=[
  ['Cemreler',"Bayramın ilk günü büyük cemreye, sonraki günler üçüne yedişer taş atılır.",'cemreler'],
  ['Hira Mağarası',"Nur Dağı'nda, ilk vahyin geldiği mağara.",'hiramagara'],
  ['Sevr Mağarası',"Hicrette saklanılan mağara.",'sevrmagara'],
+ ['Medine yolu',"Kuzeye, Medine'ye giden kervan yolu.",'samyolu'],
 ];
 function renderHajj(){const ul=$('hlist');ul.innerHTML='';
   for(const [t,d,id] of MENASIK){const p=P.find(q=>q.id===id);const li=document.createElement('li');
@@ -1235,36 +1240,37 @@ function attachMap(m){
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);m.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false});if(m.ptr.size===2){const[a,b]=[...m.ptr.values()];m.g=Math.hypot(a.x-b.x,a.y-b.y)}});
   cv.addEventListener('pointermove',e=>{const p=m.ptr.get(e.pointerId);if(!p)return;const r=cv.getBoundingClientRect(),sx=cv.width/r.width,dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(Math.hypot(p.x-p.sx,p.y-p.sy)>6)p.moved=true;
-    if(m.ptr.size===1&&p.moved){m.cx-=dx*sx*m.mpp;m.cz-=dy*sx*m.mpp;m.follow=false;updFollow()}
+    if(m.ptr.size===1&&p.moved&&m.big){m.cx-=dx*sx*m.mpp;m.cz-=dy*sx*m.mpp;m.follow=false;updFollow()}
     else if(m.ptr.size===2){const[a,b]=[...m.ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(m.g)zoomMap(m,d/m.g,(a.x+b.x)/2,(a.y+b.y)/2);m.g=d}});
   const up=e=>{const p=m.ptr.get(e.pointerId);if(!p)return;m.ptr.delete(e.pointerId);m.g=null;
+    if(e.type==='pointerup'&&!p.moved&&m.ptr.size===0&&!m.big){openBig();return}
     if(e.type==='pointerup'&&!p.moved&&m.ptr.size===0){const pl=placeAt(m,e.clientX,e.clientY);
       if(pl){goTo(pl)}else{const[w0,w1]=m2w(m,e.clientX,e.clientY);travelTo(w0,w1)}
       if(m.big)closeBig()}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{e.preventDefault();zoomMap(m,Math.pow(1.2,-clamp(e.deltaY/100,-3,3)),e.clientX,e.clientY)},{passive:false});
 }
-const mini=mkMap($('minimap'),{mpp:7,follow:true,big:false});
+const mini=mkMap($('minimap'),{mpp:4,follow:true,big:false});
 const bigM=mkMap($('bigcv'),{mpp:12,follow:false,big:true});
-function updFollow(){$('mFollow').hidden=mini.follow}
-function setMap(mode){mini.mpp=mode==='city'?7:70;mini.follow=true;updFollow();$('mCity').setAttribute('aria-pressed',mode==='city');$('mReg').setAttribute('aria-pressed',mode!=='city')}
-$('mCity').onclick=()=>setMap('city');$('mReg').onclick=()=>setMap('reg');
-$('mFollow').onclick=()=>{mini.follow=true;updFollow()};
-holdBtn('mZin',()=>zoomMap(mini,1.3));holdBtn('mZout',()=>zoomMap(mini,1/1.3));
+function updFollow(){mini.follow=true}
 holdBtn('bZin',()=>zoomMap(bigM,1.3));holdBtn('bZout',()=>zoomMap(bigM,1/1.3));
 $('bMe').onclick=()=>{bigM.cx=player.x;bigM.cz=player.z};
 function sizeBig(){const r=bigM.cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);bigM.cv.width=Math.max(200,Math.round(r.width*dpr));bigM.cv.height=Math.max(200,Math.round(r.height*dpr))}
 function openBig(){$('bigmap').hidden=false;sizeBig();bigM.cx=player.x;bigM.cz=player.z;const dpr=Math.min(2,devicePixelRatio||1);bigM.mpp=Math.max(1.5,mini.mpp*0.6)/dpr*1.6;drawMap(bigM)}
 function closeBig(){$('bigmap').hidden=true}
-$('mBig').onclick=openBig;$('bmClose').onclick=closeBig;$('bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')closeBig()});
+$('bmClose').onclick=closeBig;$('bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')closeBig()});
 addEventListener('resize',()=>{if(!$('bigmap').hidden)sizeBig()});
 function niceStep(m){const s=[10,20,50,100,200,500,1000,2000,5000,10000];return s.find(v=>v/m>70)||10000}
 function drawMap(m){
   const ctx=m.ctx,W=m.cv.width,Hh=m.cv.height,dpr=m.big?Math.min(2,devicePixelRatio||1):2;
+  // mini harita: yuvarlak, baktığınız yön hep yukarıda; havadayken kendiliğinden uzaklaşır
+  const rot=!m.big,keep=m.mpp;if(rot&&air)m.mpp=clamp(airAlt/30,keep,90);
+  const cR=Math.cos(yaw),sR=Math.sin(yaw),RT=(X,Z)=>{if(!rot)return[X,Z];const dx=X-W/2,dz=Z-Hh/2;return[W/2+dx*cR-dz*sR,Hh/2+dx*sR+dz*cR]};
   if(m.follow){m.cx=player.x;m.cz=player.z}
   m.cx=clamp(m.cx,XMIN,XMAX);m.cz=clamp(m.cz,ZMIN,ZMAX);
   const vx0=m.cx-W/2*m.mpp,vz0=m.cz-Hh/2*m.mpp,vw=W*m.mpp,vh=Hh*m.mpp;
   ctx.fillStyle='#3a3130';ctx.fillRect(0,0,W,Hh);
+  if(rot){ctx.save();ctx.translate(W/2,Hh/2);ctx.rotate(yaw);ctx.translate(-W/2,-Hh/2)}
   const [city,reg]=bases();
   ctx.imageSmoothingEnabled=true;
   for(const b of [reg,city]){if(b===city&&m.mpp>14)continue;const k=b.px/b.w;
@@ -1272,25 +1278,28 @@ function drawMap(m){
   // lanes in the city view
   if(m.mpp<9){ctx.strokeStyle='rgba(248,236,214,.55)';ctx.lineCap='round';for(const s of streets){ctx.lineWidth=Math.max(1,s.w/m.mpp*0.7);ctx.beginPath();s.pts.forEach(([x,z],i)=>{const X=(x-vx0)/m.mpp,Z=(z-vz0)/m.mpp;i?ctx.lineTo(X,Z):ctx.moveTo(X,Z)});ctx.stroke()}}
   // roads
-  for(const k in RC){ctx.strokeStyle=k==='hac'?'rgba(214,120,30,.95)':'rgba(48,86,150,.9)';ctx.lineWidth=(k==='hac'?3.2:2.2)*dpr;ctx.setLineDash(k==='hac'?[]:[7*dpr,5*dpr]);ctx.beginPath();
+  for(const k in RC){ctx.strokeStyle=k==='hac'?'rgba(214,120,30,.95)':k==='sam'?'rgba(40,140,90,.95)':k==='hicret'?'rgba(150,70,150,.9)':'rgba(48,86,150,.9)';ctx.lineWidth=(k==='hac'?3.2:2.2)*dpr;ctx.setLineDash(k==='hac'?[]:[7*dpr,5*dpr]);ctx.beginPath();
     RC[k].pts.forEach(([x,z],i)=>{const X=(x-vx0)/m.mpp,Z=(z-vz0)/m.mpp;i?ctx.lineTo(X,Z):ctx.moveTo(X,Z)});ctx.stroke()}
   ctx.setLineDash([]);
   for(const c of CEM){const X=(c.x-vx0)/m.mpp,Z=(c.z-vz0)/m.mpp;ctx.fillStyle='#4a4038';ctx.beginPath();ctx.arc(X,Z,3*dpr,0,7);ctx.fill()}
+  if(rot)ctx.restore();
   // places
   const fs=Math.round(13*dpr);ctx.font=`600 ${fs}px "Source Sans 3",sans-serif`;ctx.textBaseline='middle';const boxes=[];
   const ordered=[...P].sort((a,b)=>(b.id==='kabe')-(a.id==='kabe'));
-  for(const p of ordered){const X=(p.x-vx0)/m.mpp,Z=(p.z-vz0)/m.mpp;if(X<-20||Z<-20||X>W+20||Z>Hh+20)continue;
+  for(const p of ordered){const [X,Z]=RT((p.x-vx0)/m.mpp,(p.z-vz0)/m.mpp);if(rot&&Math.hypot(X-W/2,Z-Hh/2)>W/2-6)continue;if(X<-20||Z<-20||X>W+20||Z>Hh+20)continue;
     const r=(p.id==='kabe'?7:5)*dpr*(m.big?1.2:1);ctx.fillStyle='#e6a53a';ctx.strokeStyle='#201a2c';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(X,Z,r,0,7);ctx.fill();ctx.stroke();
-    if(m.big||m.mpp<20||!p.city){const label=p.id==='kabe'?'Kâbe':p.name,tw=ctx.measureText(label).width,bx0=X+r+4*dpr,by0=Z-fs*0.65;
+    if(m.big||(m.mpp<20&&(p.id==='kabe'||m.mpp<6))||(!p.city&&m.mpp>=20)){const label=p.id==='kabe'?'Kâbe':p.name,tw=ctx.measureText(label).width,bx0=X+r+4*dpr,by0=Z-fs*0.65;
+      if(rot&&Math.hypot(bx0+tw-W/2,Z-Hh/2)>W/2-6)continue;   // yuvarlak haritanın dışına taşan ad yazılmaz
       if(boxes.some(b=>bx0<b[2]&&bx0+tw>b[0]&&by0<b[3]&&by0+fs*1.3>b[1]))continue;boxes.push([bx0,by0,bx0+tw,by0+fs*1.3]);
       ctx.lineWidth=3.5*dpr;ctx.strokeStyle='rgba(32,26,44,.85)';ctx.strokeText(label,bx0,Z);ctx.fillStyle='#f6ecd8';ctx.fillText(label,bx0,Z)}}
   // you
   const px=(player.x-vx0)/m.mpp,pz=(player.z-vz0)/m.mpp,sc=dpr*(m.big?1.3:1);
-  ctx.save();ctx.translate(clamp(px,8,W-8),clamp(pz,8,Hh-8));ctx.rotate(-yaw);
+  ctx.save();ctx.translate(clamp(px,8,W-8),clamp(pz,8,Hh-8));ctx.rotate(rot?0:-yaw);
   const fov=camera.fov*Math.PI/180*camera.aspect/2,cl=(air?Math.min(airAlt*1.6,2500):220)/m.mpp;
   const gr=ctx.createRadialGradient(0,0,0,0,0,Math.max(10,cl));gr.addColorStop(0,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,Math.max(10,cl),-Math.PI/2-fov,-Math.PI/2+fov);ctx.closePath();ctx.fill();
   ctx.fillStyle='#fff';ctx.strokeStyle='#201a2c';ctx.lineWidth=2.5*dpr;ctx.beginPath();ctx.moveTo(0,-12*sc);ctx.lineTo(9*sc,9*sc);ctx.lineTo(0,4*sc);ctx.lineTo(-9*sc,9*sc);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+  if(rot){m.mpp=keep;const nb=$('mNorth'),R=m.cv.getBoundingClientRect().width/2;nb.style.transform=`translate(${R+Math.sin(yaw)*(R-2)}px,${R-Math.cos(yaw)*(R-2)}px)`;return}
   // north + scale bar
   ctx.font=`700 ${Math.round(15*dpr)}px "Source Sans 3",sans-serif`;ctx.textAlign='center';ctx.lineWidth=3*dpr;ctx.strokeStyle='rgba(32,26,44,.85)';ctx.strokeText('K ▲',22*dpr,14*dpr);ctx.fillStyle='#f6ecd8';ctx.fillText('K ▲',22*dpr,14*dpr);
   const st=niceStep(m.mpp/dpr),len=st/m.mpp,y0=Hh-12*dpr,x0=12*dpr;ctx.textAlign='left';
@@ -1389,7 +1398,7 @@ function tick(now){
   const W=innerWidth,Hh=innerHeight;nearP=null;let nd=1e9;
   for(const p of P){p._d=Math.hypot(p.x-player.x,p.z-player.z);const r=p.summit?60:(p.city?24:150);if(!air&&p._d<r&&p._d<nd){nd=p._d;nearP=p}}
   // yer adları: yakından uzağa yerleşir, üst üste binen uzaktaki ad gizlenir; bulunduğunuz yerin adı üstte zaten yazılı
-  const placed=[],topSafe=W<821?310:190,botSafe=Hh-(W<821?230:150);
+  const placed=[],topSafe=W<821?250:190,botSafe=Hh-(W<821?230:150);
   for(const p of [...P].sort((a,b)=>a._d-b._d)){
     const dist=p._d,max=air?1e9:(p.summit||!p.city?30000:2200);
     v3.set(p.x,p.mesh.position.y+p.mesh.scale.x*1.2,p.z).project(camera);

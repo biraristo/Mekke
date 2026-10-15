@@ -6,7 +6,7 @@ dik yokuş ve tırmanış pahalıdır, düz vadi tabanı ucuzdur. Böylece o ara
 yürünebilecek en doğal hat elde edilir. Bu, tarihî yolun santim santim izi değildir.
 
 Girdi : ../../site/dunya/data/dem.js
-Çıktı : ../../site/dunya/data/routes.js   (const ROUTES = {hac, sam, cidde, yemen, taif})
+Çıktı : ../../site/dunya/data/routes.js   (const ROUTES = {hac, sam, cidde, yemen, taif, hicret})
 Çalıştırma: python3 03_yollari_cikar.py
 """
 import json,base64,gzip,numpy as np,heapq,math,os,sys
@@ -79,6 +79,8 @@ R['sam']=route([(0,0),(150,-500),(310,-1028),(-5348,-4954),(-11400,-10400)])
 R['cidde']=route([(-33,0),(-900,100),(-12500,-1800)])
 R['yemen']=route([(0,600),(500,13000)])
 R['taif']=route([(16340,7495),(22600,5600)])
+# Hicret yolu (622): Sevr Mağarası'ndan batıya, sahile doğru inen yolun harita içindeki kısmı (temsilî)
+R['hicret']=route([(2382,4998),low((1400,4300)),(-12500,1500)])
 for k,v in R.items():print(k,len(v),'nokta')
 out=os.path.join(HERE,'..','..','site','dunya','data','routes.js')
 open(out,'w').write('/* Üretildi: tools/terrain/03_yollari_cikar.py — elle düzenlemeyin */\nconst ROUTES='+json.dumps(R)+';\n')

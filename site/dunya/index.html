@@ -32,20 +32,9 @@
     <div id="rite" class="glass" hidden><b id="riteT"></b><span id="riteSeg"></span><small id="riteS"></small></div>
   </div>
 
-  <div id="mapbox" class="glass">
-    <div class="mwrap">
-      <canvas id="minimap" width="400" height="400" aria-label="Harita: dokunduğunuz yere gider, sürükleyince kayar"></canvas>
-      <div class="mtools">
-        <button id="mZin" aria-label="Haritayı yakınlaştır">+</button>
-        <button id="mZout" aria-label="Haritayı uzaklaştır">−</button>
-        <button id="mBig" aria-label="Büyük haritayı aç"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-      </div>
-      <button id="mFollow" hidden>Konumuma dön</button>
-    </div>
-    <div class="row" role="group" aria-label="Harita ölçeği">
-      <button id="mCity" aria-pressed="true">Şehir</button>
-      <button id="mReg" aria-pressed="false">Hac yolu</button>
-    </div>
+  <div id="mapbox">
+    <canvas id="minimap" width="360" height="360" aria-label="Harita: dokununca büyük harita açılır; iki parmak ya da tekerlekle yakınlaşır"></canvas>
+    <span class="mk" id="mNorth">K</span>
   </div>
 
   <div id="bigmap" hidden>
@@ -88,10 +77,6 @@
 
 
   <div id="joy" aria-label="Yürüme çubuğu"><div id="knob"></div><div class="jl">Yürü</div></div>
-  <div id="zoomCtl" class="glass" role="group" aria-label="Yakınlaştırma">
-    <button id="zIn" aria-label="Yakınlaştır">+</button>
-    <button id="zOut" aria-label="Uzaklaştır">−</button>
-  </div>
 
   <div id="tools">
     <button class="tbtn hajjb" id="hajjBtn" aria-pressed="false">
