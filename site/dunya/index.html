@@ -23,15 +23,13 @@
 
   <div id="brand" class="glass">
     <h1><a href="../" title="Ana sayfa" style="color:inherit;text-decoration:none">Mekke <span>·</span> 600</a></h1>
-    <div class="seg" role="group" aria-label="Kâbe'nin hangi hâli gösterilsin">
-      <button id="era600" aria-pressed="true">600 yılı<small>Eski Kâbe, çatısız</small></button>
-      <button id="era606" aria-pressed="false">605 sonrası<small>Kureyş'in tamiri</small></button>
-    </div>
   </div>
 
   <div id="hud">
     <div id="compass" class="glass"><canvas id="cmp" width="600" height="72"></canvas></div>
     <div id="alt" class="glass">Rakım <b id="altV">–</b> · Kâbe'ye <b id="distV">–</b></div>
+    <div id="here" class="glass" hidden><span id="hereTxt"></span><button id="hereInfo" aria-label="Bu yer hakkında bilgi">i</button></div>
+    <div id="rite" class="glass" hidden><b id="riteT"></b><span id="riteSeg"></span><small id="riteS"></small></div>
   </div>
 
   <div id="mapbox" class="glass">
@@ -70,14 +68,14 @@
     <button class="about" id="aboutBtn">Arazi verisi ve ölçüler</button>
   </section>
 
-  <section id="hajj" class="glass" hidden aria-label="Hac rehberi">
-    <header><h2>Hac rehberi</h2><button class="xbtn" id="hajjClose" aria-label="Rehberi kapat">×</button></header>
-    <p class="hnote">Adımlar, haccın Hz. Peygamber'in 632'deki Veda Haccı'nda gösterdiği sıra ve şekliyle verilmiştir. 600 yılında hac Câhiliye usulüyle yapılıyordu.</p>
-    <div id="hcur"></div>
-    <ol id="hlist"></ol>
-    <button class="about" id="hajjReset">Rehberi sıfırla</button>
+  <section id="hajj" class="glass" hidden aria-label="Hac ve umre">
+    <header><h2>Hac ve umre</h2><button class="xbtn" id="hajjClose" aria-label="Kapat">×</button></header>
+    <p class="hnote">Bir mekâna gidin; orada yapılan ibadet, ekranın altındaki düğmeyle yapılabilir. Sıra zorunlu değildir.</p>
+    <ul id="hlist"></ul>
+    <p class="hnote" id="hbag"></p>
   </section>
-  <button id="actBtn" hidden></button>
+  <div id="acts" aria-live="polite"></div>
+  <div id="fade" hidden><p id="fadeT"></p></div>
 
   <article id="card" class="glass" hidden aria-live="polite">
     <div class="top"><div class="eyebrow" id="cKind"></div><button class="xbtn" id="cClose" aria-label="Bilgi kartını kapat">×</button></div>
@@ -88,18 +86,16 @@
     <div class="row"><button class="pbtn" id="cGo">Buraya git</button></div>
   </article>
 
-  <div id="near" class="glass" hidden><span id="nearTxt"></span><button class="pbtn" id="nearBtn">Bilgi</button></div>
 
   <div id="joy" aria-label="Yürüme çubuğu"><div id="knob"></div><div class="jl">Yürü</div></div>
   <div id="zoomCtl" class="glass" role="group" aria-label="Yakınlaştırma">
     <button id="zIn" aria-label="Yakınlaştır">+</button>
     <button id="zOut" aria-label="Uzaklaştır">−</button>
   </div>
-  <button id="fwdBtn" class="glass" aria-label="Basılı tutunca ileri gider"><svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4v8H9v-8H5z"/></svg><span>İleri</span></button>
 
   <div id="tools">
     <button class="tbtn hajjb" id="hajjBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11z"/><path d="M4 12h16"/></svg><span class="t">Hac rehberi</span>
+      <svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11z"/><path d="M4 12h16"/></svg><span class="t">Hac ve umre</span>
     </button>
     <button class="tbtn" id="viewBtn">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M7 21v-6l-2-3 3-3h8l3 3-2 3v6"/></svg><span class="t" id="viewTxt">Ben: erkek (ihram)</span>
@@ -117,13 +113,16 @@
       <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.5 1.5 1.5 4.5 0 6M19 6c3 3 3 9 0 12"/></svg><span class="t" id="sndTxt">Ses: Kapalı</span>
     </button>
     <button class="tbtn" id="qBtn" aria-pressed="false">
-      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span class="t" id="qTxt">Kalite: Normal</span>
+      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span class="t" id="qTxt">Kalite: Yüksek</span>
     </button>
-    <button class="tbtn mob" id="eraBtn">
+    <button class="tbtn" id="eraBtn">
       <svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="14"/><path d="M5 10h14"/></svg><span class="t" id="eraTxt">Kâbe: 600 yılı</span>
     </button>
     <button class="tbtn" id="qrBtn">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg><span class="t">Telefonda aç</span>
+    </button>
+    <button class="tbtn" id="infoBtn" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="t" id="infoTxt">Yer adları: Açık</span>
     </button>
     <button class="tbtn" id="fsBtn">
       <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="t">Tam ekran</span>
@@ -154,15 +153,13 @@
       <h1>Mekke <span>·</span> 600</h1>
       <p class="lead">Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerinde dolaşın. Dağlar, vadiler ve yükseklikler NASA uydu ölçümlerinden; Kâbe'den Arafat'a 20 km'yi yürüyebilir ya da uçabilirsiniz.</p>
       <ul>
+        <li><b>Gitmek</b>Gitmek istediğiniz yere bir kez dokunun ya da tıklayın; oraya yürürsünüz. Uzak yerlere uçarak gidersiniz.</li>
         <li><b>Bakmak</b>Ekranı parmakla ya da fareyle sürükleyin.</li>
-        <li><b>Yürümek</b>Ekrana basılı tutun ya da "İleri" düğmesine basın. Basılıyken sürükleyerek yön verin.</li>
-        <li><b>Oraya git</b>Gitmek istediğiniz yere çift tıklayın ya da çift dokunun.</li>
-        <li><b>Yükselmek, inmek</b>Fare tekerleğini geri çevirin ya da − düğmesine basın: yerden 3 km'ye kadar yükselirsiniz. İleri çevirince ya da + ile sokağa geri inersiniz. Dokunmatikte iki parmakla açıp kapatın.</li>
-        <li><b>Kendinizi görün</b>İhramlı bedeninizi arkadan görürsünüz. "Ben" düğmesiyle erkek, kadın ya da kendi gözünüzden görünüm.</li>
-        <li><b>Hac rehberi</b>Tavaf, sa'y, Arafat vakfesi, Müzdelife'de taş toplama ve Mina'da şeytan taşlama adım adım.</li>
-        <li><b>Havadayken</b>Sürükleyince harita kayar; sağ tık ya da iki parmakla döner.</li>
-        <li><b>Uzak yerler</b>"Gezi noktaları" listesi ya da sağ üstteki harita sizi Mina'ya, Arafat'a, Hira'ya götürür.</li>
-        <li><b>Ölçüler</b>Üstteki gösterge bulunduğunuz yerin deniz seviyesinden yüksekliğini verir.</li>
+        <li><b>Yürümek</b>Sol alttaki çubuk, klavyede W A S D ya da ekrana basılı tutmak.</li>
+        <li><b>Yükselmek</b>Fare tekerleği, iki parmak ya da + − düğmeleri: sokaktan 3 km yüksekliğe kadar.</li>
+        <li><b>İbadetler</b>Kâbe'de tavaf, Zemzem'de su, Safâ'da sa'y, Arafat'ta vakfe, Müzdelife'de konaklama, cemrelerde taş atma: bir mekâna gidince ekranın altında o yerde yapılabilecek düğme çıkar (klavyede E).</li>
+        <li><b>Bilgi</b>Bir yerin adına ya da üstte çıkan (i) işaretine dokunun. Bilgi kartları yalnızca siz isteyince açılır.</li>
+        <li><b>Menü</b>Saat, hız, Kâbe'nin hâli (600 / 605 sonrası), erkek ya da kadın beden, kalite ve diğer ayarlar.</li>
       </ul>
       <p class="note">Arazi, Şubat 2000'de uzay mekiğiyle yapılan SRTM ölçümüne dayanır. Bugünkü yapıların etkisi ayıklanmış, sonradan tıraşlanan Ebû Kubeys Dağı kaynaklardaki 420 metrelik yüksekliğine getirilmiştir. Evlerin yerleri temsilîdir. Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir.</p>
       <button class="pbtn" id="startBtn" disabled>Arazi yükleniyor…</button>
@@ -177,6 +174,7 @@
 <script src="vendor/three.r170.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- uygulama -->
+<script src="js/insan.js"></script>
 <script src="js/app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </body>

@@ -60,3 +60,14 @@ Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evl
 | Güneşin yeri | Güneş konumu formülü, Mekke enlemi 21,42° K | — | **Ölçülmüş/hesaplanmış.** Yılın günü temsilîdir (ilkbahar ekinoksu), çünkü hac ayı mevsimler arasında dolaşıyordu. Saatler güneş saatidir. |
 
 Ham zip dosyaları depoya konmaz (yaklaşık 130 MB); betik onlardan yaklaşık 6 MB'lık site dosyalarını üretir.
+
+## Mekânlar ve mağaralar
+
+| Mekân | Yer | Biçim | Not |
+|---|---|---|---|
+| Hira Mağarası | Yaklaşık 21,4575° K, 39,8593° D; Nur Dağı zirvesinin ~35 m altında, ağzı Kâbe yönüne | Temsilî | Ölçüler kaynaklardaki 3,5 × 1,5 m'ye yakın tutuldu |
+| Sevr Mağarası | Yaklaşık 21,3773° K, 39,8492° D; Sevr zirvesinin yakınında | Temsilî | Kayaların biçimi temsilî |
+| Makâm-ı İbrâhim | Kâbe duvarının dibinde, kapıya yakın | Temsilî | Rivayete göre bugünkü yerine Hz. Ömer döneminde alındı |
+| Cemreler | Mina girişinde, hac yolu boyunca | Taş yığını ve küçük işaret taşı | Bugünkü duvarlar 2000'li yıllarda yapıldı |
+
+Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevresine kırıklı granit sırtları eklenir (`peak()`); ölçümün hata payı içindedir.

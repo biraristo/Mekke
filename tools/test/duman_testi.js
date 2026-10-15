@@ -35,7 +35,7 @@ function el(id) {
 Object.assign(global, {
   window: global, innerWidth: phone ? 844 : 1280, innerHeight: phone ? 390 : 800, devicePixelRatio: phone ? 3 : 1,
   matchMedia: () => ({ matches: phone }), screen: phone ? { width: 390, height: 844 } : { width: 1920, height: 1080 },
-  document: { getElementById: el, createElement: () => el('yeni' + Math.random()), body: {}, activeElement: null, documentElement: {} },
+  document: { getElementById: el, createElement: () => el('yeni' + Math.random()), body: { classList: { toggle() {}, add() {}, remove() {} } }, activeElement: { tagName: 'BODY' }, documentElement: {} },
   addEventListener: () => {}, __MEKKE_TEST__: true, location: { href: 'https://ornek.org/', protocol: 'https:' }, localStorage: { getItem: () => null, setItem: () => {} },
 });
 let tick = null;
@@ -65,20 +65,31 @@ Promise.resolve(app).then(() => {
   const E = elements;
   try {
     E.startBtn.onclick(); run(5);
-    for (const b of ['era606', 'era600', 'aboutBtn', 'mReg', 'mCity', 'airBtn', 'timeBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'menuBtn', 'qrBtn']) { E[b].onclick(); run(3); }
+    for (const b of ['eraBtn', 'eraBtn', 'aboutBtn', 'mReg', 'mCity', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn']) { E[b].onclick(); run(3); }
     console.log('düğmeler tamam · rakım', E.altV.textContent);
-    const T = global.__MEKKE_TEST__; T.HJ.on = true;
-    for (let i = 0; i < T.STEPS.length; i++) {
-      Object.assign(T.HJ, { i, cnt: 0, pebbles: 49 });
-      const st = T.STEPS[i]; const c = st.id === 'akabe' ? T.CEM[0] : st.id === 'cemreler' ? T.CEM[2] : null;
-      if (c) T.setPlayer(c.x + 5, c.z + 5);
-      T.renderHajj(); T.hajjAction(); run(40); T.updHajjUI();
-    }
-    console.log('hac rehberinin bütün adımları hatasız çalıştı');
-    Object.assign(T.HJ, { i: 1, cnt: 0 }); T.renderHajj(); T.startAuto(); for (let q = 0; q < 12000 && T.HJ.i === 1; q++) run(1);
-    if (T.HJ.i !== 2) fail('otomatik tavaf yedi şavtı tamamlamadı'); console.log('otomatik tavaf yedi şavtı tamamladı');
-    Object.assign(T.HJ, { i: 3, cnt: 0 }); T.renderHajj(); T.startAuto(); for (let q = 0; q < 40000 && T.HJ.i === 3; q++) run(1);
-    if (T.HJ.i !== 4) fail("otomatik sa'y yedi şavtı tamamlamadı (" + T.HJ.cnt + ')'); console.log("otomatik sa'y yedi şavtı tamamladı");
+    const T = global.__MEKKE_TEST__;
+    const at = (x, z) => { T.setPlayer(x, z); run(3); return T.actionsHere(); };
+    const need = (L, word, where) => { const a = L.find(a => a.t.includes(word)); if (!a) fail(where + ': "' + word + '" eylemi çıkmadı (' + L.map(a => a.t).join(', ') + ')'); return a; };
+    const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
+    // her mekânda o yerde yapılan eylem çıkmalı
+    need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    let z = need(at(T.ZEM[0] + 3, T.ZEM[1] + 2), 'su çek', 'Zemzem'); z.f(); T.RITE.busy = false; T.RITE.water = true;
+    need(at(T.ZEM[0] + 3, T.ZEM[1] + 2), 'Zemzem iç', 'Zemzem').f(); run(5);
+    need(at(T.MERVE[0] + 5, T.MERVE[1]), 'Saç', 'Merve');
+    need(at(6952, 1017), 'Mina', 'Mina').f(); T.RITE.busy = false;
+    need(at(11440, 4301), 'geceyi', 'Müzdelife').f(); T.RITE.busy = false;
+    const tl = need(at(11440, 4301), 'Taş topla', 'Müzdelife'); tl.f(); T.RITE.busy = false; T.RITE.pebbles = 21;
+    const c = T.CEM[0]; need(at(c.x + 6, c.z + 6), 'Taş at', 'Cemre').f(); run(40);
+    for (const cv of Object.values(T.CAVES)) { const g = need(at(cv.mouth[0], cv.mouth[1]), 'Mağaraya gir', cv.name); g.f(); settle(); need(T.actionsHere(), 'çık', cv.name).f(); settle(); }
+    need(at(16340, 7495), 'Vakfeye', 'Arafat').f(); for (let q = 0; q < 4000 && T.RITE.mode === 'vakfe'; q++) run(1);
+    if (T.RITE.mode) fail('vakfe gün batımında bitmedi'); console.log('mekân eylemleri tamam (Makâm, Zemzem, Merve, Mina, Müzdelife, cemre, mağaralar, Arafat)');
+    // tavaf: otomatik yürüyüşle yedi şavt
+    need(at(12, 12), 'Tavafa', 'Kâbe').f(); settle(); if (T.RITE.mode !== 'tawaf') fail('tavaf başlamadı');
+    T.RITE.auto = true; for (let q = 0; q < 20000 && T.RITE.mode === 'tawaf'; q++) run(1);
+    if (T.RITE.mode || T.RITE.cnt < 7) fail('otomatik tavaf yedi şavtı tamamlamadı (' + T.RITE.cnt + ')'); console.log('otomatik tavaf yedi şavtı tamamladı');
+    need(at(T.SAFA[0] + 4, T.SAFA[1] + 4), "Sa'ye", 'Safâ').f(); settle(); if (T.RITE.mode !== 'say') fail("sa'y başlamadı");
+    T.RITE.auto = true; for (let q = 0; q < 60000 && T.RITE.mode === 'say'; q++) run(1);
+    if (T.RITE.mode || !T.RITE.sayDone) fail("otomatik sa'y yedi şavtı tamamlamadı (" + T.RITE.cnt + ')'); console.log("otomatik sa'y yedi şavtı tamamladı");
     console.log('BAŞARILI' + (phone ? ' (telefon profili)' : ' (masaüstü profili)')); process.exit(0);
   } catch (e) { fail('etkileşim', e); }
 }).catch(e => fail('açılış', e));

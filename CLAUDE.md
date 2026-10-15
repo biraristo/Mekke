@@ -6,6 +6,7 @@ Bu depoda çalışırken önce şu belgeleri oku: `docs/VIZYON.md`, `docs/MIMARI
 - Proje sahibi bir öğretmen; teknik terim bilmesi gerekmez. Kararları ve sonuçları Türkçe, sade dille anlat.
 - İş kilometre taşlarıyla ilerler. Bir kilometre taşına başlamadan önce ne yapılacağını ve sonunda ne görüleceğini kısaca anlat, onay al.
 - Her değişiklikten sonra duman testini çalıştır: `node tools/test/duman_testi.js` ve `node tools/test/duman_testi.js --telefon`.
+- Görsel değişikliklerden sonra `tools/test/ekran_goruntusu.js` ile önce/sonra görüntüsü al (Playwright, ekran kartı olmadan; görünüm başına 1–2 dakika).
 - `site/dunya/data/*.js` dosyaları üretilir; elle düzenleme, `tools/terrain/` betiklerini çalıştır.
 
 ## Değişmez içerik kuralları (özet)

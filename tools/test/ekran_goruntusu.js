@@ -25,6 +25,13 @@ const GORUNUMLER = [
   { ad: '2-yerden-kabe', x: 6, z: 42, alt: 1.65, yaw: 0.14, pitch: 0.08, saat: 2 },
   { ad: '3-ebu-kubeys-tarafi', x: -160, z: 30, alt: 30, yaw: -1.5708, pitch: -0.05, saat: 2 },
   { ad: '4-daglar-ogle', x: -1500, z: 1800, alt: 900, yaw: -2.3, pitch: -0.3, saat: 1 },
+  // bunlar yeni özellikler için: beden, arayüz, tavaf, mağara, kalabalık
+  { ad: '5-beden-erkek', x: 3, z: 17, alt: 1.65, yaw: 0.2, pitch: -0.12, saat: 1, cam: 2.6 },
+  { ad: '6-beden-kadin', x: 3, z: 17, alt: 1.65, yaw: 0.2, pitch: -0.12, saat: 1, cam: 2.6, pre: 'T.setVIEW(1)' },
+  { ad: '7-tavaf-arayuz', x: 12, z: 12, alt: 1.65, yaw: 0.8, pitch: -0.05, saat: 2, cam: 4, ui: true,
+    pre: "T.setVIEW(0);T.actionsHere().find(a=>a.t.includes('Tavafa')).f()", post: "T.flyDone();T.RITE.cnt=3;T.RITE.acc=3*6.2832+0.3;T.showRite();T.renderActs()" },
+  { ad: '8-hira-magarasi', cave: 'hira', alt: 1.65, pitch: 0.02, saat: 2, cam: 4 },
+  { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -67,11 +74,15 @@ function sunucu() {
   await sayfa.waitForFunction(() => !document.getElementById('startBtn').disabled, null, { timeout: 180000 });
   await sayfa.click('#startBtn');
   if (process.argv.includes('--golgesiz')) await sayfa.evaluate(() => document.getElementById('qBtn').click());
-  await sayfa.addStyleTag({ content: '#app>*:not(#gl){display:none!important}' });
+  const gizle = await sayfa.addStyleTag({ content: '#app>*:not(#gl){display:none!important}' });
   for (const g of GORUNUMLER.filter(g => !sadece.length || sadece.includes(g.ad[0]))) {
-    await sayfa.evaluate(g => window.__MEKKE_TEST__.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat), g);
+    await sayfa.evaluate(g => { const T = window.__MEKKE_TEST__;
+      if (g.cave) { const c = T.CAVES[g.cave], dx = c.mouth[0] - c.x, dz = c.mouth[1] - c.z, d = Math.hypot(dx, dz);
+        g.x = c.mouth[0] + dx / d * 5; g.z = c.mouth[1] + dz / d * 5; g.yaw = Math.atan2(dx, dz); }
+      T.setCam(g.cam || 4.2); T.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat); if (g.pre) eval(g.pre); }, g);
     await sayfa.waitForTimeout(4000);
-    await sayfa.evaluate(g => window.__MEKKE_TEST__.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat), g);
+    await sayfa.evaluate(g => { const T = window.__MEKKE_TEST__; if (g.post) eval(g.post); else if (!g.pre && !g.cave) T.setView(g.x, g.z, g.alt, g.yaw, g.pitch, g.saat); }, g);
+    await sayfa.evaluate(on => { document.querySelectorAll('style').forEach(st => { if (st.textContent.includes('#app>*:not(#gl)')) st.disabled = on; }); }, !!g.ui);
     await sayfa.waitForTimeout(2500);
     await sayfa.screenshot({ path: path.join(cikti, g.ad + '.png'), timeout: 180000 });
     console.log('kaydedildi:', g.ad);

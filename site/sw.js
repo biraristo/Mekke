@@ -7,12 +7,13 @@
  *
  * Yeni bir sürümde önbelleği tamamen yenilemek gerekirse SURUM'ü artırın.
  */
-const SURUM = 'mekke600-v3';
+const SURUM = 'mekke600-v4';
 const KABUK = [
   './', './index.html', './manifest.webmanifest',
   './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/apple-touch-icon.png', './ikon/favicon-64.png',
-  './dunya/', './dunya/index.html', './dunya/css/style.css', './dunya/js/app.js',
+  './dunya/', './dunya/index.html', './dunya/css/style.css', './dunya/js/insan.js', './dunya/js/app.js',
   './dunya/vendor/three.r170.min.js', './dunya/data/dem.js', './dunya/data/routes.js',
+  ...['kaya', 'kaya2', 'cakil', 'kum', 'toprak'].flatMap(a => ['renk', 'normal', 'veri'].map(k => `./dunya/assets/doku/${a}_${k}.jpg`)),
 ];
 const DIS = ['cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
