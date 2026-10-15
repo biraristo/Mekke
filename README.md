@@ -30,9 +30,9 @@ python3 -m http.server 8000
 # tarayıcıda http://localhost:8000
 ```
 
-Yayın: Cloudflare Pages, depodaki `site` klasörünü doğrudan yayınlar; `main` dalına her gönderimde site kendiliğinden güncellenir.
+Yayın: Cloudflare Workers (statik dosyalar, `wrangler.jsonc`), depodaki `site` klasörünü doğrudan yayınlar; `main` dalına her gönderimde site kendiliğinden güncellenir.
 
-İnternet bağlantısı gerekir; 3D kütüphanesi (Three.js r128) ve yazı tipleri çevrimiçi yüklenir.
+İlk açılışta internet gerekir (3D kütüphanesi Three.js r128 ve yazı tipleri çevrimiçi yüklenir). Bir kez açıldıktan sonra site, uygulama gibi eklenebilir ve internetsiz de çalışır.
 
 ## Klasör yapısı
 

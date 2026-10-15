@@ -12,6 +12,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Alegreya:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" type="image/png" href="../ikon/favicon-64.png">
+<link rel="apple-touch-icon" href="../ikon/apple-touch-icon.png">
 </head>
 <body>
 <div id="app">
@@ -19,7 +22,7 @@
   <div id="labels"></div>
 
   <div id="brand" class="glass">
-    <h1>Mekke <span>·</span> 600</h1>
+    <h1><a href="../" title="Ana sayfa" style="color:inherit;text-decoration:none">Mekke <span>·</span> 600</a></h1>
     <div class="seg" role="group" aria-label="Kâbe'nin hangi hâli gösterilsin">
       <button id="era600" aria-pressed="true">600 yılı<small>Eski Kâbe, çatısız</small></button>
       <button id="era606" aria-pressed="false">605 sonrası<small>Kureyş'in tamiri</small></button>
@@ -175,5 +178,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- uygulama -->
 <script src="js/app.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </body>
 </html>
