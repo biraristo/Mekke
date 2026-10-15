@@ -175,32 +175,55 @@ window.MEKKE_INSAN = function (THREE) {
     // eteğin bacak hareketini izlemesi için temel konumlar
     for (const m of p.cloth) { const a = m.geometry.attributes.position; if (a && a.array instanceof Float32Array) m.userData.base = a.array.slice(); }
 
-    let phase = 0;
+    let phase = 0, ws = 0, rs = 0, idleT = 0, clock = 0;
     const st = { act: null, t: 0, dur: 1 };
-    function anim(dt, speed) {
-      const w = clamp(speed / 1.6, 0, 1), run = clamp((speed - 2.2) / 2, 0, 1);
-      phase += dt * (3.6 + speed * 2.4) * (w > 0.02 ? 1 : 0);
-      const s = Math.sin(phase), c = Math.cos(phase), amp = 0.42 * w + 0.18 * run;
-      // bacaklar: uyluk salınımı, dizde bükülme (öndeki bacak gerilir, geride kalan bükülür)
+    // yürüyüş döngüsü: adım uzunluğuna bağlı tempo (ayak kaymaz), topuk basışı, salınan bacakta diz bükümü,
+    // leğende iniş-çıkış ve yana kayma, gövdede karşı dönüş, kollarda dirsekli salınım; dururken nefes, ağırlık aktarma ve etrafa bakınma
+    function anim(dt, speed, incline) {
+      clock += dt; incline = incline || 0;
+      const wT = clamp(speed / 1.4, 0, 1), rT = clamp((speed - 2.4) / 1.6, 0, 1);
+      ws += (wT - ws) * Math.min(1, dt * 7); rs += (rT - rs) * Math.min(1, dt * 5);
+      const w = ws, run = rs, stride = 1.45 + run * 1.2;
+      if (speed > 0.05) { phase += dt * Math.PI * 2 * speed / stride; idleT = 0; } else idleT += dt;
+      const s = Math.sin(phase), c = Math.cos(phase), amp = (0.36 + 0.06 * Math.max(0, incline)) * w + 0.3 * run;
+      // bacaklar
       p.L.th.rotation.x = -s * amp; p.R.th.rotation.x = s * amp;
-      p.L.kn.rotation.x = Math.max(0, c) * 0.75 * w + 0.03; p.R.kn.rotation.x = Math.max(0, -c) * 0.75 * w + 0.03;
-      p.L.an.rotation.x = -p.L.kn.rotation.x * 0.3; p.R.an.rotation.x = -p.R.kn.rotation.x * 0.3;
-      hips.position.y = 0.95 + Math.abs(c) * 0.025 * w - 0.01 * w;
-      hips.rotation.y = s * 0.06 * w; sp.rotation.y = -s * 0.1 * w; sp.rotation.x = 0.03 * w + 0.08 * run;
-      neck.rotation.y = s * 0.04 * w;
-      let aL = s * 0.38 * w, aR = -s * 0.38 * w, eL = 0.15 + 0.25 * w, eR = 0.15 + 0.25 * w, zL = 0.06, zR = -0.06, lean = 0, kneeB = 0, yRot = 0;
+      const swingL = Math.max(0, Math.sin(phase + 0.9)), swingR = Math.max(0, Math.sin(phase + 0.9 + Math.PI));
+      p.L.kn.rotation.x = (swingL * (0.85 + 0.6 * run) + Math.max(0, -c) * 0.12) * w + 0.04;
+      p.R.kn.rotation.x = (swingR * (0.85 + 0.6 * run) + Math.max(0, c) * 0.12) * w + 0.04;
+      p.L.an.rotation.x = (-p.L.kn.rotation.x * 0.35 + Math.max(0, s) * 0.25 * w); p.R.an.rotation.x = (-p.R.kn.rotation.x * 0.35 + Math.max(0, -s) * 0.25 * w);
+      // leğen: iki adımda bir iniş-çıkış, basan bacağa doğru kayma ve hafif yalpa
+      const bob = (0.032 + 0.05 * run) * w * (1 - s * s) - 0.018 * w;
+      hips.position.y = 0.95 + bob; hips.position.x = -c * 0.022 * w * (1 - run);
+      hips.rotation.y = s * 0.09 * w; hips.rotation.z = c * 0.045 * w;
+      // gövde: karşı dönüş, koşarken ve yokuşta öne eğilme
+      sp.rotation.y = -s * 0.13 * w; sp.rotation.z = -c * 0.02 * w;
+      sp.rotation.x = 0.02 * w + 0.2 * run + clamp(incline, -0.4, 0.5) * 0.45 * w;
+      // baş: adımlarda sabit kalır, dururken etrafa bakınır, nefes alır
+      const breathe = Math.sin(clock * 1.7) * 0.012, look = idleT > 2.5 ? Math.sin(clock * 0.31) * Math.sin(clock * 0.13 + 1) * 0.7 : 0;
+      neck.rotation.y = s * 0.05 * w * -1 + look * (1 - w); neck.rotation.x = -sp.rotation.x * 0.5 + breathe * 0.5;
+      p.head.rotation.x = -bob * 0.6; p.head.rotation.z = -hips.rotation.z * 0.5;
+      // dururken: nefes, ağırlığı bir bacaktan ötekine aktarma
+      if (w < 0.3) { const k = 1 - w / 0.3, shift = Math.sin(clock * 0.27); sp.rotation.x += breathe * k; hips.position.x += shift * 0.025 * k; hips.rotation.z += shift * 0.03 * k;
+        p.L.kn.rotation.x += Math.max(0, shift) * 0.12 * k; p.R.kn.rotation.x += Math.max(0, -shift) * 0.12 * k; }
+      // kollar: bacakların tersine salınır, öne gelirken dirsek bükülür; koşarken dirsekler 90°
+      const asw = (0.42 + 0.25 * run) * w;
+      let aL = s * asw, aR = -s * asw, eL = 0.18 + 0.2 * w + Math.max(0, -s) * 0.35 * w + 1.1 * run, eR = 0.18 + 0.2 * w + Math.max(0, s) * 0.35 * w + 1.1 * run;
+      let zL = 0.07 + breathe, zR = -0.07 - breathe, lean = 0, kneeB = 0, yRot = 0;
       if (st.act) {
         st.t += dt; const t = clamp(st.t / st.dur, 0, 1), k = Math.sin(Math.PI * t);
         switch (st.act) {
-          case 'at': aR = t < 0.45 ? -2.6 * (t / 0.45) : -2.6 + 3.0 * ((t - 0.45) / 0.55); eR = t < 0.45 ? 1.2 : 0.2; break;
+          case 'at': aR = t < 0.45 ? -2.6 * (t / 0.45) : -2.6 + 3.0 * ((t - 0.45) / 0.55); eR = t < 0.45 ? 1.2 : 0.2; sp.rotation.y += (t < 0.45 ? 0.35 : -0.25) * k; break;
           case 'topla': lean = 0.9 * k; kneeB = 0.9 * k; aR = -0.5 * k; aL = -0.3 * k; eR = 0.3; break;
-          case 'dua': aL = aR = -0.55; eL = eR = 1.55; zL = 0.25; zR = -0.25; break;
+          case 'dua': aL = aR = -0.55; eL = eR = 1.55; zL = 0.25; zR = -0.25; neck.rotation.x = 0.12; break;
           case 'ic': aR = -0.55 * k - 0.1; eR = 2.2 * k; zR = -0.25 * k; neck.rotation.x = -0.25 * k; break;
           case 'selam': aR = -1.6 * k; eR = 0.25; zR = -0.35 * k; break;
-          case 'cek': aL = aR = -0.9 + 0.5 * Math.sin(st.t * 6); eL = eR = 0.9; lean = 0.35; break;
+          case 'cek': aL = aR = -0.9 + 0.5 * Math.sin(st.t * 6); eL = eR = 0.9 - 0.4 * Math.sin(st.t * 6); lean = 0.35 + 0.08 * Math.sin(st.t * 6); kneeB = 0.15; break;
           case 'uzan': yRot = 1; break;
+          case 'otur': kneeB = 1.5; lean = -0.1; aL = aR = -0.4; eL = eR = 0.9; break;
+          case 'bak': neck.rotation.y = Math.sin(st.t * 1.4) * 0.9; aR = -0.5 * k; eR = 1.4 * k; zR = -0.3; break;
         }
-        if (t >= 1 && !['dua', 'uzan', 'cek'].includes(st.act)) st.act = null;
+        if (t >= 1 && !['dua', 'uzan', 'cek', 'otur'].includes(st.act)) st.act = null;
       }
       p.AL.sh.rotation.set(aL, 0, zL); p.AR.sh.rotation.set(aR, 0, zR);
       p.AL.el.rotation.x = -eL; p.AR.el.rotation.x = -eR;

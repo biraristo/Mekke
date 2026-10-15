@@ -61,6 +61,11 @@ for (const src of local) {
 const T0 = performance.now();
 Promise.resolve(app).then(() => {
   if (globalThis.__yard) console.log('şehir: ' + JSON.stringify(globalThis.__yard));
+  if (process.env.PATIKA_YAZ) { const T = global.__MEKKE_TEST__; const out = T.TRAILS.map(t => ({ ...t, pts: t.pts.map(p => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]) }));
+    fs.writeFileSync(path.join(ROOT, 'data/patikalar.js'), '/* Üretildi: PATIKA_YAZ=1 node tools/test/duman_testi.js — elle düzenlemeyin. Dağ patikaları (eğimi sınırlı en kısa yol). */\nglobalThis.PATIKALAR=' + JSON.stringify(out) + ';\n'); console.log('patikalar yazıldı: ' + out.length); process.exit(0); }
+  if (globalThis.__roadside) console.log('yol kenarı: ' + JSON.stringify(globalThis.__roadside));
+  if (globalThis.__trDbg) console.log('patika ayrıntı: ' + globalThis.__trDbg.join(' | '));
+  if (globalThis.__trails) console.log('patikalar: ' + globalThis.__trails.join(' · '));
   console.log(`açılış tamam (${Math.round(performance.now() - T0)} ms) · ${elements.startBtn.textContent}`);
   let now = 1000; const run = n => { for (let i = 0; i < n; i++) tick((now += 50)); };
   const E = elements;
@@ -106,7 +111,7 @@ Promise.resolve(app).then(() => {
       console.log(`sokak ortası noktalar: ${n} · eski hesapta engelli: ${eski} · yeni hesapta engelli: ${yeni}`);
       if (yeni > n * 0.01) fail('sokaklarda hâlâ görünmez duvar var');
       // dokun-git: rastgele sokak noktaları arasında yürüyüş
-      const pts = []; for (let i = 0; i < 4000 && pts.length < 160; i++) { const x = (R() - 0.5) * 1400, z = (R() - 0.5) * 1700; if (Math.hypot(x, z) < 50 || T.hitsAt(x, z, 0.9)) continue; pts.push([x, z]); }
+      const pts = []; for (let i = 0; i < 4000 && pts.length < 160; i++) { const x = (R() - 0.5) * 1400, z = (R() - 0.5) * 1700; if (Math.hypot(x, z) < 50 || T.hitsAt(x, z, 0.9) || T.slope(x, z) > 0.25) continue; pts.push([x, z]); }
       let ok = 0, tried = 0, noPath = 0;
       for (let i = 0; i + 1 < pts.length && tried < 30; i += 2) { const [ax, az] = pts[i]; let b = null; for (let j = i + 1; j < pts.length; j++) { const d = Math.hypot(pts[j][0] - ax, pts[j][1] - az); if (d > 30 && d < 170) { b = pts[j]; break; } } if (!b) continue; tried++;
         T.setPlayer(ax, az); run(1); if (!T.walkTest(b[0], b[1])) noPath++; for (let q = 0; q < 3000 && T.walking(); q++) run(1);
