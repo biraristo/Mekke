@@ -50,6 +50,7 @@ process.on('uncaughtException', e => fail('yakalanmamış hata', e));
 
 // --- sayfanın yerel betiklerini sırayla çalıştır --------------------------
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+if (process.env.OYUN) globalThis.__MEKKE_MOD__ = 'oyun';
 const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !/^https?:/.test(s) && !s.startsWith('vendor/'));
 let app = null;
 for (const src of local) {
@@ -79,6 +80,9 @@ Promise.resolve(app).then(() => {
     const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
     // her mekânda o yerde yapılan eylem çıkmalı
     need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    if (process.env.OYUN) { const G = T.GAME(); if (!G) fail('oyun modu açılmadı'); let n = 0;
+      for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }
+      T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }
     // belgelenmiş Mekke: her kuyuda su çekilir, belgeli evlerin önünde bilgi düğmesi çıkar, panayır kurulu
     const atl = T.P.filter(p => p.atlas);
     if (atl.length < 25) fail('atlas yerleri az: ' + atl.length);

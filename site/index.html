@@ -42,6 +42,8 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;border-radius:14px;padding:14px 22px;font-weight:700;font-size:18px;min-height:56px}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn:not(.primary){border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
 .btn.primary:hover{filter:brightness(1.06)}
 .btn svg{width:22px;height:22px}
 .hero .scene{display:block;width:100%;height:auto;margin-top:36px}
@@ -94,8 +96,9 @@ footer p{margin:0 0 10px;max-width:70ch}
   <section class="hero">
     <div class="wrap">
       <h1>Mekke <span>·</span> 600+</h1>
-      <p class="lead">Milâdî 600 yıllarının Mekke'sini ve hac mekânlarını, gerçek arazisi üzerinde dolaşın.</p>
+      <p class="lead">Milâdî 600 yıllarının Mekke'sini; mahalleleri, çarşıları, kuyuları, dağları ve hac mekânlarıyla gerçek arazisi üzerinde dolaşın.</p>
       <div class="cta">
+        <a class="btn" href="dunya/?mod=oyun">Keşif oyunu</a>
         <a class="btn primary" href="dunya/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Keşfetmeye başla</a>
       </div>
     </div>
@@ -117,40 +120,40 @@ footer p{margin:0 0 10px;max-width:70ch}
 
   <section class="doors" aria-labelledby="kapilar">
     <div class="wrap">
-      <h2 id="kapilar">Nasıl kullanmak istersiniz?</h2>
+      <h2 id="kapilar">Nasıl girmek istersiniz?</h2>
       <div class="grid">
         <article class="door">
-          <span class="tag">Herkes için</span>
+          <span class="tag">Serbest gezinti</span>
           <h3>Keşfet</h3>
-          <p>Kâbe'den Arafat'a gerçek araziyi serbestçe dolaşın; ihramlı bedeninizle tavaf edin, cemreleri taşlayın.</p>
+          <p>Kâbe'den Arafat'a gerçek araziyi dolaşın. Çarşılara, kuyulara, belgeli evlere girin; ihramlı bedeninizle tavaf edin, sa'y yapın, cemreleri taşlayın.</p>
           <ul>
-            <li>Kureyş'in 605'teki tamirinden sonraki Kâbe</li>
-            <li>13 adımlı hac rehberi</li>
-            <li>Hac yolu ve kervan yolları</li>
+            <li>Kabile mahalleleri ve belgelenmiş evler</li>
+            <li>Dağlara patikalardan çıkış</li>
+            <li>Panayırlar, kervanlar, sürüler</li>
           </ul>
           <a class="go primary" href="dunya/">Keşfet</a>
         </article>
         <article class="door">
-          <span class="tag">Öğretmen · önizleme</span>
-          <h3>Sınıfta anlat</h3>
-          <p>Tahtada açın, konuyu anlatırken dünyayı görsel olarak kullanın.</p>
+          <span class="tag">Puanlı oyun</span>
+          <h3>Keşif oyunu</h3>
+          <p>Kervanla Mekke'ye yeni geldin. İpuçlarını izleyerek 15 durağı bul, her durakta bir soruyu cevapla, puan ve unvan topla.</p>
           <ul>
-            <li>Tek dokunuşla mekânlar arası geçiş</li>
-            <li>Kuş bakışından sokak hizasına iniş</li>
-            <li>Sahne listesi, ekrana çizim ve sade görünüm yakında</li>
+            <li>Çarşılar, kuyular, dağlar ve tarih durakları</li>
+            <li>İpucu, yön ve harita yardımı</li>
+            <li>İbadet yerlerinde ve ibadet sırasında puan yok</li>
           </ul>
-          <a class="go" href="dunya/?mod=ogretmen">Tahtada aç</a>
+          <a class="go primary" href="dunya/?mod=oyun">Oyuna başla</a>
         </article>
         <article class="door">
-          <span class="tag soon">Öğrenci · yakında</span>
-          <h3>Sınıfa katıl</h3>
-          <p>Öğretmeninizin tahtada gösterdiği kodla aynı dünyaya katılın; sınıfça birlikte hac ve umre yapın.</p>
-          <form class="join" onsubmit="return false">
-            <label for="kod" class="sr" hidden>Sınıf kodu</label>
-            <input id="kod" inputmode="numeric" maxlength="4" placeholder="····" disabled aria-describedby="kodNot">
-            <button disabled>Katıl</button>
+          <span class="tag">Sınıfça birlikte</span>
+          <h3>Ortak giriş</h3>
+          <p>Aynı kodu girenler aynı dünyada birbirini görür. Biri yeni oda kurar, kodu arkadaşlarına söyler. İsim ya da kişisel bilgi istenmez.</p>
+          <form class="join" id="joinForm">
+            <label for="kod" class="sr" hidden>Oda kodu</label>
+            <input id="kod" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="····" aria-describedby="kodNot" autocomplete="off">
+            <button type="submit">Katıl</button>
           </form>
-          <p id="kodNot" style="font-size:14px">Bu bölüm geliştiriliyor.</p>
+          <p id="kodNot" style="font-size:14px">4 haneli kodu girin ya da <a href="#" id="yeniOda">yeni oda kurun</a>. <label style="white-space:nowrap"><input type="checkbox" id="odaOyun"> oyun olarak</label></p>
         </article>
       </div>
     </div>
@@ -197,6 +200,11 @@ btn.addEventListener('click', async () => {
   if (istem) { istem.prompt(); await istem.userChoice; istem = null; btn.hidden = true; }
   else document.getElementById('iosHint').hidden = false;
 });
+// ortak giriş: 4 haneli oda kodu
+const kod = document.getElementById('kod');
+const odaGit = k => { location.href = 'dunya/?oda=' + k + (document.getElementById('odaOyun').checked ? '&mod=oyun' : ''); };
+document.getElementById('joinForm').addEventListener('submit', e => { e.preventDefault(); const k = kod.value.replace(/\D/g, ''); if (k.length === 4) odaGit(k); else { kod.focus(); document.getElementById('kodNot').firstChild.textContent = 'Kod 4 rakam olmalı. '; } });
+document.getElementById('yeniOda').addEventListener('click', e => { e.preventDefault(); const k = String(1000 + Math.floor(Math.random() * 9000)); kod.value = k; odaGit(k); });
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
 if (ios) btn.hidden = false;
 document.getElementById('iosClose').onclick = () => document.getElementById('iosHint').hidden = true;

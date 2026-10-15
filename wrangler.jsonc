@@ -1,7 +1,10 @@
 {
   "name": "mekke",
+  "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "preview_urls": true,
-  "assets": { "directory": "./site" }
+  "preview_urls": false,
+  "assets": { "directory": "./site", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "ODA", "class_name": "Oda" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Oda"] }]
 }
