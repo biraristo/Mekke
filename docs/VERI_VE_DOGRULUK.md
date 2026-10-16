@@ -2,12 +2,12 @@
 
 ## Kaynak
 
-Arazi, NASA'nın Şubat 2000'de uzay mekiği Endeavour ile yaptığı **SRTM** radar ölçümüne dayanır. Veri, AWS Terrain Tiles (terrarium biçimi) üzerinden alındı. Ham dosyalar `tools/terrain/raw/` klasöründe.
+Arazi, Avrupa Uzay Ajansı'nın **Copernicus GLO-30** sayısal yüzey modeline dayanır (TanDEM-X uydu ölçümü, 2011–2015; 1 yay saniyesi ≈ 30 m). Veri, açık lisanslı AWS kopyasından tarayıcıda yalnız oyun bölgesi kesilerek alındı: `tools/terrain/raw/mekke_copernicus30.bin` (512 baytlık JSON başlık + desimetre cinsinden Int16 değerler). Önceki sürüm NASA SRTM (2000) kullanıyordu; Copernicus daha keskin ve daha az gürültülüdür.
 
 | Izgara | Kapsam | Aralık | Kullanım |
 |---|---|---|---|
-| Bölge | 36 × 25 km (enlem 21.30–21.53, boylam 39.70–40.05) | 60 m | Mekke, Mina, Müzdelife, Arafat ve çevresi |
-| Şehir | Kâbe çevresi 3 × 3 km | 10 m | Harem, mahalleler, Safâ ve Merve |
+| Bölge | 36 × 25 km (enlem 21.30–21.53, boylam 39.70–40.05) | 30 m | Mekke, Mina, Müzdelife, Arafat ve çevresi |
+| Şehir | Kâbe çevresi 6 × 6 km | 8 m | Harem, mahalleler, Safâ ve Merve, çevredeki dağlar |
 
 Koordinat sistemi: Kâbe (21.42250 K, 39.82621 D) başlangıç noktası; x doğuya, z güneye doğru metre.
 
@@ -15,33 +15,40 @@ Koordinat sistemi: Kâbe (21.42250 K, 39.82621 D) başlangıç noktası; x doğu
 
 ```bash
 cd tools/terrain
-# 1. Ham veri tarayıcıda indirilir: 01_tarayicida_indir.js
-python3 02_araziyi_hazirla.py   # → site/dunya/data/dem.js
-python3 03_yollari_cikar.py     # → site/dunya/data/routes.js
+gcc -O3 -o c/akarsu c/akarsu.c -lm       # bir kez: akarsu evrimi programı
+python3 04_tarihi_arazi.py   # → site/dunya/data/dem.js ve site/dunya/assets/harita/*.jpg, sehir_ayrinti.png
+python3 03_yollari_cikar.py  # → site/dunya/data/routes.js
 ```
+(`02_araziyi_hazirla.py` eski SRTM hattıdır; artık kullanılmıyor.)
+
+`04_tarihi_arazi.py` şunları yapar:
+1. **Bugünkü yapıları ayıklar.** Vadi tabanında morfolojik açma ile binalar silinir; şehir ızgarasında yamaçlar 40 m'lik yumuşatmayla yol yarmalarından ve yamaç evlerinden arındırılır.
+2. **Tarihî düzeltmeler** (aşağıdaki tablo).
+3. **Akarsu gücü yasasıyla arazi evrimi** (`c/akarsu.c`): dağlarda dallanan dere yatakları ve keskin sırtlar oyulur; vadi tabanı ve ölçülmüş büyük ölçekli yükseklikler korunur. Dere ve sırtların ayrıntısı temsilîdir, dağların yeri ve yüksekliği ölçümdür.
+4. **Pişirme:** kabartma gölgesi, kaya/kum ayrımı ve kuru dere yatakları harita görüntülerine; yüzey yönü ve girinti kararması 3B arazinin ayrıntı dokusuna; kaya ağırlığı `dem.js` içine yazılır.
 
 ## Yapılan düzeltmeler
 
 | # | Sorun | Düzeltme | Doğruluk etiketi |
 |---|---|---|---|
-| 1 | Uydu ölçümü binaları zemin sanar; şehirde 2000 yılının otelleri araziye karışmış | Vadi tabanında, her 250 m çevredeki en alçak %5'lik ölçümler esas alındı; dağlar olduğu gibi bırakıldı | Ölçülmüş, düzeltilmiş |
-| 2 | Karolarda kare kare basamaklanma | Hafif yumuşatma | Ölçülmüş |
-| 3 | SRTM sivri zirveleri alçak gösterir | Hira 642 m, Sevr 759 m bilinen yüksekliklerine getirildi | Kaynakta geçen |
+| 1 | Uydu ölçümü binaları zemin sanar; şehirde bugünkü oteller ve yarmalar araziye karışmış | Vadi tabanında morfolojik açma (≈70 m), yamaçlarda yumuşatma | Ölçülmüş, düzeltilmiş |
+| 2 | Ölçüm dağların dere ayrıntısını yumuşatır | Akarsu evrimi ile dere ve sırtlar yeniden oyuldu | Temsilî ayrıntı |
+| 3 | Uydu ölçümü sivri zirveleri alçak gösterir (Hira 573 m, Sevr 744 m ölçüldü) | Hira 642 m, Sevr 759 m bilinen yüksekliklerine getirildi | Kaynakta geçen |
 | 4 | Cebel-i Rahme küçük olduğu için veride neredeyse yok | Ovadan ~70 m yükselecek şekilde düzeltildi | Kaynakta geçen |
-| 5 | Ebû Kubeys 20. yüzyılda tıraşlandı, üzerine saray yapıldı | Kaynaklardaki 420 metrelik hâline, kuzey-kuzeydoğu yönlü çok tepeli bir sırt olarak getirildi | Kaynakta geçen yükseklik, temsilî biçim |
+| 5 | Ebû Kubeys 20. yüzyılda tıraşlandı, üzerine saray yapıldı | Kaynaklardaki ~420 metrelik hâline (çıktı: 416 m), kuzey-kuzeydoğu yönlü, doğudaki dağ kütlesine bağlanan çok tepeli bir sırt olarak getirildi | Kaynakta geçen yükseklik, temsilî biçim |
 | 6 | Safâ ve Merve bugün kapalı galerinin içinde | Küçük tepe biçimleri verildi (6 m ve 8 m) | Temsilî |
-| 7 | Kayalık alanlar veride yumuşak görünür | Görünüşe birkaç metrelik kaya pürüzü eklenir (uygulama içinde); rakım göstergesi ölçülen değeri gösterir | Temsilî görünüm |
+| 7 | Kayalık alanlar veride yumuşak görünür | Görünüşe birkaç metrelik kaya pürüzü eklenir (uygulama içinde; şehir ızgarasında yarı güçte); rakım göstergesi ölçülen değeri gösterir | Temsilî görünüm |
 
 ## Bilinen sınırlar
 
-- **Kâbe zemini** bu veride ~296 m çıkıyor; bazı kaynaklar 277 m veriyor. Fark büyük olasılıkla yükseklik referansı ve şehirdeki yapı etkisinden kaynaklanıyor.
+- **Kâbe zemini** bu veride ~295 m çıkıyor; bazı kaynaklar 277 m veriyor. Fark büyük olasılıkla yükseklik referansı ve şehirdeki yapı etkisinden kaynaklanıyor.
 - **Vadi tabanı** 600 yılındakinden birkaç metre farklı olabilir; yüzyıllar boyunca seller toprak taşıdı, şehir yükseldi ve kazıldı.
 - 2000 yılından sonra kaldırılan tepeler (Ecyâd Kalesi tepesi, Ömer Dağı) veride hâlâ mevcuttur; bu, 600 yılına daha yakındır.
-- Çözünürlük 30–90 m; daha küçük yeryüzü şekilleri veride yoktur.
+- Ölçüm çözünürlüğü 30 m; daha küçük yeryüzü şekilleri (dere içi kayalar, küçük sırtlar) temsilîdir.
 
 ## Yollar
 
-Hac yolu ve dört kervan yolu (Şam, Yemen, Şuaybe–Cidde, Taif), 60 m'lik ızgarada **A\* araması** ile bulundu: dik yokuş ve tırmanış pahalı, düz vadi tabanı ucuz. Sonuç, o arazide yürünebilecek en doğal hattır; tarihî yolun santim santim izi değildir. Hac yolu Muallâ, Akabe, Mina, Muhassir ve Müzdelife'nin yakınından geçecek şekilde ara noktalarla yönlendirildi.
+Hac yolu ve dört kervan yolu (Şam, Yemen, Şuaybe–Cidde, Taif), 30 m'lik ızgarada **A\* araması** ile bulundu: dik yokuş ve tırmanış pahalı, düz vadi tabanı ucuz. Sonuç, o arazide yürünebilecek en doğal hattır; tarihî yolun santim santim izi değildir. Hac yolu Muallâ, Akabe, Mina, Muhassir ve Müzdelife'nin yakınından geçecek şekilde ara noktalarla yönlendirildi.
 
 ## Mekân koordinatları
 

@@ -24,6 +24,7 @@ const GORUNUMLER = [
   { ad: '1-kusbakisi-vadi', x: -900, z: 900, alt: 600, yaw: -0.785, pitch: -0.45, saat: 2 },
   { ad: '2-yerden-kabe', x: 6, z: 42, alt: 1.65, yaw: 0.14, pitch: 0.08, saat: 2 },
   { ad: '3-ebu-kubeys-tarafi', x: -160, z: 30, alt: 30, yaw: -1.5708, pitch: -0.05, saat: 2 },
+  { ad: 'v-havadan-sehir', x: 300, z: 2600, alt: 1700, yaw: 0, pitch: -0.62, saat: 1 },
   { ad: '4-daglar-ogle', x: -1500, z: 1800, alt: 900, yaw: -2.3, pitch: -0.3, saat: 1 },
   // bunlar yeni özellikler için: beden, arayüz, tavaf, mağara, kalabalık
   { ad: '5-beden-erkek', x: 3, z: 17, alt: 1.65, yaw: 0.2, pitch: -0.12, saat: 1, cam: 2.6 },

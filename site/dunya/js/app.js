@@ -24,13 +24,18 @@ async function decode(g){
 let REG,CITY;
 try{REG=await decode(DEM.reg);CITY=await decode(DEM.city);}catch(e){$('startBtn').textContent='Bu tarayıcı arazi verisini açamadı. Güncel Chrome, Edge ya da Firefox ile deneyin.';return;}
 function sg(G,x,z){let j=(x-G.x0)/G.s,i=(z-G.z0)/G.s;j=clamp(j,0,G.nx-1.0001);i=clamp(i,0,G.nz-1.0001);const j0=j|0,i0=i|0,fj=j-j0,fi=i-i0,a=G.h,n=G.nx,k=i0*n+j0;return a[k]*(1-fi)*(1-fj)+a[k+1]*(1-fi)*fj+a[k+n]*fi*(1-fj)+a[k+n+1]*fi*fj}
-function E(x,z){return Math.max(Math.abs(x),Math.abs(z))<1240?sg(CITY,x,z):sg(REG,x,z)} // metres above sea level
+const CE=DEM.city.x0+(DEM.city.nx-1)*DEM.city.s-10;   // şehir ızgarasının (8 m) kenarı; kenar bölgeyle zaten harmanlanmış
+function E(x,z){return Math.max(Math.abs(x),Math.abs(z))<CE?sg(CITY,x,z):sg(REG,x,z)} // metres above sea level
 const Y0=Math.round(E(0,0));
 /* rock weight: how much a spot belongs to the granite hills (slope + height above the local valley floor), on grids */
 function rockRaw(x,z,d){const e0=E(x,z),sl=Math.hypot(E(x+d,z)-E(x-d,z),E(x,z+d)-E(x,z-d))/(2*d);let mn=e0;for(let a=0;a<8;a++)mn=Math.min(mn,E(x+Math.cos(a*0.785)*420,z+Math.sin(a*0.785)*420));return Math.max(sstep(0.09,0.3,sl),sstep(5,40,e0-mn)*0.95)}
 function rockGrid(G,d){const h=new Float32Array(G.nx*G.nz);for(let i=0;i<G.nz;i++)for(let j=0;j<G.nx;j++)h[i*G.nx+j]=rockRaw(G.x0+j*G.s,G.z0+i*G.s,d);return{x0:G.x0,z0:G.z0,s:G.s,nx:G.nx,nz:G.nz,h}}
-const RKR=rockGrid(REG,30),RKC=rockGrid(CITY,8);
-function rockW(x,z){return Math.max(Math.abs(x),Math.abs(z))<1240?sg(RKC,x,z):sg(RKR,x,z)}
+// kaya ağırlığı arazi betiğinde pişirilir (DEM.*.rk); eski veri dosyasında yoksa burada hesaplanır
+async function decode8(G,g){const bin=atob(g);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const b=new Uint8Array(buf),h=new Float32Array(b.length);for(let i=0;i<b.length;i++)h[i]=b[i]/255;
+  return{x0:G.x0,z0:G.z0,s:G.s,nx:G.nx,nz:G.nz,h}}
+const RKR=DEM.reg.rk?await decode8(REG,DEM.reg.rk):rockGrid(REG,30),RKC=DEM.city.rk?await decode8(CITY,DEM.city.rk):rockGrid(CITY,8);
+function rockW(x,z){return Math.max(Math.abs(x),Math.abs(z))<CE?sg(RKC,x,z):sg(RKR,x,z)}
 /* sub-measurement crags: SRTM only resolves 30–90 m, so the granite gets ridged detail of a few metres (within the data's own error) */
 function hsh(x,z){let h=Math.imul(x|0,374761393)^Math.imul(z|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf),a=hsh(xi,zi),b=hsh(xi+1,zi),c=hsh(xi,zi+1),d=hsh(xi+1,zi+1);return(a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)*2-1}
@@ -38,7 +43,8 @@ function crag(x,z){const n1=1-Math.abs(vn(x/150,z/150)),n2=1-Math.abs(vn(x/60+17
 // Hira ve Sevr zirveleri ölçümden yükseltildiği için düzgün koni gibi durmasın: zirvede kırıklı granit sırtları
 const PEAKS=[[3480,-3900],[2460,5040]];
 function peak(x,z){let v=0;for(const [px,pz] of PEAKS){const d=Math.hypot(x-px,z-pz);if(d<750){const w=sstep(750,120,d),r1=1-Math.abs(vn(x/95+11.3,z/95-4.1)),r2=1-Math.abs(vn(x/34-2.2,z/34+7.7));v+=w*((r1*r1-0.4)*26+(r2*r2-0.4)*8)}}return v}
-function H(x,z){return E(x,z)-Y0+crag(x,z)*rockW(x,z)+peak(x,z)}
+// şehir ızgarasında (8 m) dere ve sırt ayrıntısı veride var; kırık granit dokusu orada yarı güçte eklenir
+function H(x,z){return E(x,z)-Y0+crag(x,z)*rockW(x,z)*(Math.max(Math.abs(x),Math.abs(z))<CE?0.5:1)+peak(x,z)}
 const slope=(x,z)=>Math.hypot(E(x+4,z)-E(x-4,z),E(x,z+4)-E(x,z-4))/8;
 const XMIN=DEM.reg.x0,XMAX=DEM.reg.x0+(DEM.reg.nx-1)*DEM.reg.s,ZMIN=DEM.reg.z0,ZMAX=DEM.reg.z0+(DEM.reg.nz-1)*DEM.reg.s;
 const BX0=XMIN+1500,BX1=XMAX-1500,BZ0=ZMIN+1500,BZ1=ZMAX-1500; // walkable / flyable area
@@ -124,6 +130,9 @@ function boxUV(w,h,d,tile){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.
   for(let f=0;f<6;f++)for(let k=0;k<4;k++){const i=f*4+k;uv.setXY(i,uv.getX(i)*dims[f][0]/tile,uv.getY(i)*dims[f][1]/tile)}return g}
 
 texMacro.colorSpace=THREE.NoColorSpace;
+// arazi ayrıntı dokusu (tools/terrain/04_tarihi_arazi.py üretir); yüklenene kadar kapalı
+const AYR_ON={value:0};const texAyr=new THREE.Texture();
+if(THREE.TextureLoader&&typeof document!=='undefined'&&document.createElement){new THREE.TextureLoader().load('assets/harita/sehir_ayrinti.png',t=>{t.flipY=false;t.colorSpace=THREE.NoColorSpace;t.anisotropy=4;t.needsUpdate=true;texAyr.image=t.image;texAyr.flipY=false;texAyr.colorSpace=THREE.NoColorSpace;texAyr.anisotropy=4;texAyr.needsUpdate=true;AYR_ON.value=1})}
 /* ev duvarı: yerel taştan örülmüş, çamur harçlı ve yer yer sıvalı duvar (512 px ≈ 2,4 m) */
 const texWall=tex(512,211,(g,S,r)=>{g.fillStyle='#6f655a';g.fillRect(0,0,S,S);
   let y=0;while(y<S){const h=26+r()*22;let x=-r()*40;while(x<S){const w=34+r()*62,v=128+Math.floor(r()*55),t=r()*12;
@@ -204,7 +213,7 @@ stars.visible=false;stars.frustumCulled=false;scene.add(stars);
 /* ---------- terrain: tensor grid, fine near the Kâbe, coarse far away, with a fog skirt ---------- */
 // mağaraların çevresi (Hira, Sevr) ayrıca sık örülür, yamaç ayrıntısı görünsün diye
 function gridLines(min,max,ref){
-  const st=d=>(LOW?1.8:1)*(d<1500?clamp(6+d*0.035,6,60):d<5000?60+(d-1500)*0.02:Math.min(200,130+(d-5000)*0.012));
+  const st=d=>(LOW?1.8:1)*(d<1500?6+d*0.024:d<3200?42+(d-1500)*0.012:d<5000?62+(d-3200)*0.038:Math.min(200,130+(d-5000)*0.012));
   const pos=[0],neg=[];let x=0;
   while(x<max){x+=st(x);pos.push(Math.min(x,max))}
   x=0;while(x>min){x-=st(-x);neg.unshift(Math.max(x,min))}
@@ -253,11 +262,11 @@ const gx=gridLines(XMIN,XMAX,LOW?[]:[[3457,70],[2382,70]]),gz=gridLines(ZMIN,ZMA
   g.setAttribute('wt',new THREE.BufferAttribute(wts,4));
   const tmat=MAT({vertexColors:true,roughness:0.92});
   tmat.onBeforeCompile=sh=>{
-    Object.assign(sh.uniforms,{tRenk:{value:TARR.renk},tNorm:{value:TARR.normal},tVeri:{value:TARR.veri},tMacro:{value:texMacro},uMean:{value:TMEAN},uScale:{value:TSCALE},uReady:TREADY});
+    Object.assign(sh.uniforms,{tRenk:{value:TARR.renk},tNorm:{value:TARR.normal},tVeri:{value:TARR.veri},tMacro:{value:texMacro},tAyr:{value:texAyr},uAyr:AYR_ON,uMean:{value:TMEAN},uScale:{value:TSCALE},uReady:TREADY});
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 wt;varying vec4 vWt;varying vec3 vWP;varying vec3 vWN;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWP=(modelMatrix*vec4(transformed,1.0)).xyz;vWN=normalize(mat3(modelMatrix)*objectNormal);');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
-uniform highp sampler2DArray tRenk;uniform highp sampler2DArray tNorm;uniform highp sampler2DArray tVeri;uniform sampler2D tMacro;
+uniform highp sampler2DArray tRenk;uniform highp sampler2DArray tNorm;uniform highp sampler2DArray tVeri;uniform sampler2D tMacro;uniform sampler2D tAyr;uniform float uAyr;
 uniform vec3 uMean[5];uniform float uScale[5];uniform float uReady;varying vec4 vWt;varying vec3 vWP;varying vec3 vWN;
 // one ground layer, projected from the three axes and blended by the surface direction (no stretching on cliffs)
 void layer(float L,float sc,vec3 bw,vec3 N,out vec3 c,out vec3 n,out vec3 d){
@@ -272,6 +281,9 @@ void layer(float L,float sc,vec3 bw,vec3 N,out vec3 c,out vec3 n,out vec3 d){
 vec3 tNW;float tRough;float tAO;`)
       .replace('#include <map_fragment>',`
 vec3 N=normalize(vWN);
+// Kâbe çevresi ±3 km: 8 m'lik yükseklik verisinden pişirilmiş yüzey yönü ve girinti; seyrek örgüde de dere ve sırtlar ışıkla okunur
+float ain=uAyr*(1.0-smoothstep(2650.0,2950.0,max(abs(vWP.x),abs(vWP.z))));vec3 ayr=vec3(0.5);
+if(ain>0.0){ayr=texture2D(tAyr,(vWP.xz+3004.0)/6008.0).rgb;vec2 q=ayr.rg*2.0-1.0;vec3 Nd=vec3(q.x,sqrt(max(0.0,1.0-dot(q,q))),q.y);N=normalize(mix(N,Nd,ain));}
 vec3 bw=pow(abs(N),vec3(6.0));bw/=(bw.x+bw.y+bw.z);bw*=step(0.04,bw);bw/=(bw.x+bw.y+bw.z);
 float W[5];W[0]=vWt.x;W[1]=vWt.y;W[2]=vWt.z;W[3]=vWt.w;W[4]=max(0.0,1.0-vWt.x-vWt.y-vWt.z-vWt.w);
 float dist=length(vWP-cameraPosition);
@@ -294,7 +306,7 @@ if(nearF>0.0){
   terC=mix(farC,cS,nearF);tNW=normalize(mix(N,nS,nearF));tRough=mix(0.92,clamp(dS.g,0.45,1.0),nearF);tAO=mix(1.0,dS.r,nearF);
 }
 terC*=(0.84+0.32*m1)*(0.93+0.14*m2);
-diffuseColor.rgb*=terC*mix(1.0,tAO,0.55);`)
+diffuseColor.rgb*=terC*mix(1.0,tAO,0.55)*(1.0+(ayr.b-0.5)*0.6*ain);`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=tRough;')
       .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(tNW,0.0)).xyz);')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=tAO;reflectedLight.indirectSpecular*=tAO;');
@@ -1862,8 +1874,13 @@ function drawVec(b,detail){const g=b.g,k=b.k,X=x=>(x-b.x0)*k,Z=z=>(z-b.z0)*k,lw=
   g.fillStyle='#4f8a3f';for(const w of WELLS){g.beginPath();g.arc(X(w.x),Z(w.z),Math.max(1.5,1.3*k),0,7);g.fill()}}
 function blit(ctx,b,vx0,vz0,vw,vh,W,Hh){const k=b.k,sx0=Math.max(0,(vx0-b.x0)*k),sz0=Math.max(0,(vz0-b.z0)*k),sx1=Math.min(b.px,(vx0+vw-b.x0)*k),sz1=Math.min(b.pz,(vz0+vh-b.z0)*k);
   if(sx1-sx0<0.5||sz1-sz0<0.5)return;const fx=W/vw,fz=Hh/vh,dx=(b.x0+sx0/k-vx0)*fx,dz=(b.z0+sz0/k-vz0)*fz;ctx.drawImage(b.c,sx0,sz0,sx1-sx0,sz1-sz0,dx,dz,(sx1-sx0)/k*fx,(sz1-sz0)/k*fz)}
-function mapBases(){if(!MAPB.city){const cp=LOW?1024:1600,rp=LOW?768:1280;
-    MAPB.city=shadeBase(-1600,-1600,3200,cp);drawVec(MAPB.city,true);MAPB.reg=shadeBase(XMIN,ZMIN,XMAX-XMIN,rp,ZMAX-ZMIN);drawVec(MAPB.reg,false)}return MAPB}
+// zemin: arazi betiğinde pişirilmiş kabartma görüntüleri (assets/harita); yüklenene kadar burada gölgelenmiş geçici zemin
+const MAPIMG={};
+if(typeof Image!=='undefined')for(const k of ['sehir','bolge']){const im=new Image();im.onload=()=>{MAPIMG[k]=im;MAPB.city=null;MAPB.reg=null};im.src='assets/harita/'+k+'.jpg'}
+function imgBase(im,e,px){const pz=Math.round(px*e.h/e.w),c=document.createElement('canvas');c.width=px;c.height=pz;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,px,pz);return{x0:e.x0,z0:e.z0,w:e.w,hz:e.h,px,pz,c,g,k:px/e.w}}
+function mapBases(){if(!MAPB.city){const cp=LOW?1024:1600,rp=LOW?768:1280,HM=DEM.harita;
+    MAPB.city=MAPIMG.sehir&&HM?imgBase(MAPIMG.sehir,HM.sehir,cp):shadeBase(-1600,-1600,3200,cp);drawVec(MAPB.city,true);
+    MAPB.reg=MAPIMG.bolge&&HM?imgBase(MAPIMG.bolge,HM.bolge,rp):shadeBase(XMIN,ZMIN,XMAX-XMIN,rp,ZMAX-ZMIN);drawVec(MAPB.reg,false)}return MAPB}
 // katmanlar (her biri ayrı açılır/kapanır; tarayıcıda hatırlanır)
 const LAY={kab:true,yer:true,yol:true,pat:true};try{Object.assign(LAY,JSON.parse(localStorage.getItem('mekke600-katman')||'{}'))}catch(e){}
 let atlasOn=LAY.yer;

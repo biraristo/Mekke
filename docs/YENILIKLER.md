@@ -119,3 +119,13 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
   - oyun durakları (`OYUN=1`),
   - patikalar, şehirdeki avlu ve ev sayısı.
 - Yayın: Cloudflare Workers + Durable Object (`worker/index.js`, `wrangler.jsonc`).
+
+## Arazi yenilendi (16 Ekim 2026, gündüz)
+126. Yükseklik verisi SRTM'den (2000) **Copernicus GLO-30**'a geçti: bölge 30 m, Kâbe çevresi 6 × 6 km ise 8 m aralıkla.
+127. Bugünkü binalar, yol yarmaları ve yamaç evleri araziden ayıklandı.
+128. Dağlar akarsu evrimiyle yeniden oyuldu: dallanan dere yatakları, keskin sırtlar, temiz kum vadiler (ayrıntı temsilî; dağların yeri ve yüksekliği ölçüm).
+129. Ebû Kubeys, doğudaki dağ kütlesine bağlanan ~420 m'lik doğal sırt olarak yeniden kuruldu.
+130. 3B arazide Kâbe çevresi 6 km için pişirilmiş ayrıntı dokusu: dereler ve sırtlar uzaktan da ışıkla okunuyor.
+131. Kâbe çevresinde arazi örgüsü sıklaştırıldı.
+132. Haritalar artık pişirilmiş kabartma görüntüleri kullanıyor: şehir 2 m, bölge 30 m çözünürlükte.
+133. Kervan yolları ve hac yolu yeni arazi üzerinde 30 m'lik ızgarada yeniden hesaplandı.
