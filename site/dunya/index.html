@@ -139,7 +139,7 @@
   <div id="intro">
     <div class="box glass">
       <h1>Mekke <span>·</span> 600+</h1>
-      <p class="lead">Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerinde dolaşın. Dağlar, vadiler ve yükseklikler NASA uydu ölçümlerinden; Kâbe'den Arafat'a 20 km'yi yürüyebilir ya da uçabilirsiniz.</p>
+      <p class="lead">Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerinde dolaşın. Dağlar, vadiler ve yükseklikler uydu ölçümlerinden; Kâbe'den Arafat'a 20 km'yi yürüyebilir ya da uçabilirsiniz.</p>
       <ul>
         <li><b>Gitmek</b>Gitmek istediğiniz yere bir kez dokunun ya da tıklayın; oraya yürürsünüz. Uzak yerlere uçarak gidersiniz.</li>
         <li><b>Bakmak</b>Ekranı parmakla ya da fareyle sürükleyin.</li>
@@ -149,9 +149,15 @@
         <li><b>Bilgi</b>Bir yerin adına ya da üstte çıkan (i) işaretine dokunun. Bilgi kartları yalnızca siz isteyince açılır.</li>
         <li><b>Menü</b>Saat, hız, erkek ya da kadın beden, kalite ve diğer ayarlar.</li>
       </ul>
-      <p class="note">Arazi, Şubat 2000'de uzay mekiğiyle yapılan SRTM ölçümüne dayanır. Bugünkü yapıların etkisi ayıklanmış, sonradan tıraşlanan Ebû Kubeys Dağı kaynaklardaki 420 metrelik yüksekliğine getirilmiştir. Evlerin yerleri temsilîdir. Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir.</p>
+      <p class="note">Arazi, Avrupa Uzay Ajansı'nın Copernicus uydu ölçümüne dayanır. Bugünkü yapıların etkisi ayıklanmış, sonradan tıraşlanan Ebû Kubeys Dağı kaynaklardaki 420 metrelik yüksekliğine getirilmiştir. Evlerin yerleri temsilîdir. Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir.</p>
       <button class="pbtn" id="startBtn" disabled>Arazi yükleniyor…</button>
     </div>
+  </div>
+  <!-- başlangıç yeri: açılışta kuşbakışı; oyuncu ilk nereye ineceğini seçer -->
+  <div id="startPick" class="glass" hidden role="dialog" aria-labelledby="spT">
+    <div class="spHead"><h2 id="spT">Nereden başlamak istersin?</h2><p>Mekke'ye yukarıdan bakıyorsun. Bir yer seç, oraya inelim.</p></div>
+    <div id="spList"></div>
+    <button id="spStay" class="spStay">Havada kal, kendim gezeyim</button>
   </div>
 </div>
 

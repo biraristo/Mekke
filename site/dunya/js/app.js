@@ -351,18 +351,66 @@ const CELL=16,grid=new Map();
 function addBox(b){for(let ix=Math.floor((b.x0-1)/CELL);ix<=Math.floor((b.x1+1)/CELL);ix++)for(let iz=Math.floor((b.z0-1)/CELL);iz<=Math.floor((b.z1+1)/CELL);iz++){const k=ix+','+iz;let a=grid.get(k);if(!a){a=[];grid.set(k,a)}a.push(b)}}
 function boxHit(x,z,r){const a=grid.get(Math.floor(x/CELL)+','+Math.floor(z/CELL));if(!a)return false;for(const b of a)if(x>b.x0-r&&x<b.x1+r&&z>b.z0-r&&z<b.z1+r)return true;return false}
 
+/* ---------- şehir vadiyi izler ----------
+   Kâbe'den başlayarak vadi tabanında "yürüme zahmeti" hesaplanır (8 m ızgara; dik yamaç ve kaya pahalı, düz kum ucuz).
+   Sokaklar bu zahmetin en az olduğu yollardır: ana sokaklar Kâbe'den vadiler boyunca uzanır, ara sokaklar onlara dal gibi bağlanır.
+   Evler de vadi boyunca, sokakların kenarında yoğunlaşır; dağ eteğinde şehir biter. Sokakların ve evlerin tek tek yerleri temsilîdir. */
+// zahmete eklenen hafif dalgalanma eski mülk sınırlarını temsil eder: sokaklar dümdüz değil, dolanarak ilerler
+const VG={s:8,x0:-1520,z0:-1720,nx:381,nz:411};
+{const {s,x0,z0,nx,nz}=VG,N=nx*nz,c=new Float32Array(N),c0a=new Float32Array(N),low=new Float32Array(N);
+  for(let i=0;i<nz;i++)for(let j=0;j<nx;j++){const x=x0+j*s,z=z0+i*s,e=E(x,z),sl=slope(x,z);const c0=1+Math.max(0,sl-0.06)**2*400+rockW(x,z)*3+Math.max(0,e-316)*0.3;c0a[i*nx+j]=c0;c[i*nx+j]=c0*(1+0.9*Math.max(0,vn(x/75+3.3,z/75-1.7))+0.35*(vn(x/23-5.1,z/23+2.9)*0.5+0.5));low[i*nx+j]=1+Math.max(0,e-280)*0.5+(sl/0.1)**2}
+  VG.cost=c;VG.cost0=c0a;VG.low=low}
+const vgI=(x,z)=>{const j=Math.round((x-VG.x0)/VG.s),i=Math.round((z-VG.z0)/VG.s);return(i<0||j<0||i>=VG.nz||j>=VG.nx)?-1:i*VG.nx+j};
+const vgXZ=k=>[VG.x0+(k%VG.nx)*VG.s,VG.z0+Math.floor(k/VG.nx)*VG.s];
+function vgDijkstra(cost,srcs,stop){const {nx,nz}=VG,N=nx*nz,D=new Float64Array(N).fill(1e18),prev=new Int32Array(N).fill(-1);
+  const hk=[],hd=[];const push=(k,d)=>{let i=hk.length;hk.push(k);hd.push(d);while(i>0){const p=(i-1)>>1;if(hd[p]<=d)break;hk[i]=hk[p];hd[i]=hd[p];i=p}hk[i]=k;hd[i]=d};
+  const pop=()=>{const k=hk[0],d=hd[0],lk=hk.pop(),ld=hd.pop();if(hk.length){let i=0;const n=hk.length;for(;;){let m=i*2+1;if(m>=n)break;if(m+1<n&&hd[m+1]<hd[m])m++;if(hd[m]>=ld)break;hk[i]=hk[m];hd[i]=hd[m];i=m}hk[i]=lk;hd[i]=ld}return[k,d]};
+  for(const k of srcs)if(k>=0){D[k]=0;push(k,0)}
+  const nb=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.4142],[1,-1,1.4142],[-1,1,1.4142],[-1,-1,1.4142]];
+  while(hk.length){const [k,d]=pop();if(d>D[k])continue;if(k===stop)break;const i=Math.floor(k/nx),j=k-i*nx;
+    for(const [dj,di,l] of nb){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=nz||nj>=nx)continue;const q=ni*nx+nj,nd=d+l*VG.s*(cost[k]+cost[q])/2;if(nd<D[q]){D[q]=nd;prev[q]=k;push(q,nd)}}}
+  return{D,prev}}
+function chaikinP(p,n){for(let r=0;r<n;r++){const q=[p[0]];for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];q.push([a[0]*0.75+b[0]*0.25,a[1]*0.75+b[1]*0.25],[a[0]*0.25+b[0]*0.75,a[1]*0.25+b[1]*0.75])}q.push(p[p.length-1]);p=q}return p}
+function rdpP(p,eps){if(p.length<3)return p;const [ax,az]=p[0],[bx,bz]=p[p.length-1];let m=-1,k=0;for(let i=1;i<p.length-1;i++){const d=segDist(p[i][0],p[i][1],ax,az,bx,bz);if(d>m){m=d;k=i}}
+  return m>eps?[...rdpP(p.slice(0,k+1),eps).slice(0,-1),...rdpP(p.slice(k),eps)]:[p[0],p[p.length-1]]}
+// Kâbe çevresinden (mataf kenarı) başlayan zahmet alanı
+const VKAB=(()=>{const src=[];for(let a=0;a<24;a++)src.push(vgI(Math.cos(a/24*6.2832)*40,Math.sin(a/24*6.2832)*40));return vgDijkstra(VG.cost,src)})();
+// yoğunluk için dalgalanmasız zahmet: vadi boyunca gerçek uzaklığa yakın, yamaç aşmak uzak sayılır
+const VKAB0=(()=>{const src=[];for(let a=0;a<24;a++)src.push(vgI(Math.cos(a/24*6.2832)*40,Math.sin(a/24*6.2832)*40));return vgDijkstra(VG.cost0,src)})();
+const vgeo=(x,z)=>{const k=vgI(x,z);return k<0?1e9:VKAB0.D[k]+40};
+{ // sokakları zahmet ağacından çıkar: hedeften Kâbe'ye doğru geri yürü; daha önce açılmış bir sokağa değince dur (orada birleşir)
+  const used=new Int32Array(VG.nx*VG.nz).fill(-1);
+  const mark=(x,z,id,r)=>{for(let dz=-r;dz<=r;dz+=VG.s)for(let dx=-r;dx<=r;dx+=VG.s){const k=vgI(x+dx,z+dz);if(k>=0&&used[k]<0)used[k]=id}};
+  const markLine=(pts,id,r)=>{for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],L=Math.hypot(bx-ax,bz-az);for(let t=0;t<=L;t+=4)mark(ax+(bx-ax)*t/L,az+(bz-az)*t/L,id,r)}};
+  markLine(streets[1].pts,1,8);markLine(streets[2].pts,2,8);Object.values(ROUTES).forEach((r,i)=>markLine(r.filter(p=>Math.hypot(p[0],p[1])<1600),50+i,8));
+  VG.trace=(x,z,id)=>{let k=vgI(x,z);const pts=[];let guard=0;
+    while(k>=0&&guard++<2000){const [px,pz]=vgXZ(k);pts.push([px,pz]);if(used[k]>=0&&used[k]!==id)break;if(Math.hypot(px,pz)<42)break;k=VKAB.prev[k]}
+    if(pts.length<3)return null;let q=chaikinP(rdpP(pts.reverse(),2),3);q=rdpP(q,0.8);q[q.length-1]=[x,z];
+    for(const p of q)mark(p[0],p[1],id,28);return q};
+  // ana sokaklar (Muallâ, Şi'b, batı, kuzeybatı, Safâ'nın arkası) vadiyi izlesin; Safâ–Merve ve çarşı caddesi düz kalır
+  for(const i of[0,3,4,5,6]){const S=streets[i],e=S.pts[S.pts.length-1],q=VG.trace(e[0],e[1],10+i);if(q&&q.length>1)S.pts=q}
+}
 /* houses: lined up along the town's streets and lanes, as in an old Hejazi town. Their number and exact places are a reconstruction. */
-const lanes=[...streets.filter(s=>s.w<20).map(s=>s),...Object.values(ROUTES).map(r=>({w:7,pts:r.filter(p=>Math.hypot(p[0],p[1])<1500)})).filter(l=>l.pts.length>1),
-  {w:4,pts:[[-30,-30],[-150,-160],[-190,-430]]},{w:4,pts:[[-30,30],[-190,130],[-300,360]]},{w:4,pts:[[144,88],[240,300],[260,520]]},
-  {w:4,pts:[[20,-40],[90,-200],[120,-420],[230,-700]]},{w:4,pts:[[-40,200],[-200,240],[-330,300]]},{w:4,pts:[[341,-199],[300,-380],[250,-620]]},
-  {w:4,pts:[[-90,-90],[-260,-60],[-420,-120]]},{w:4,pts:[[60,330],[180,420],[250,700]]}];
+const lanes=[...streets.filter(s=>s.w<20).map(s=>s),...Object.values(ROUTES).map(r=>({w:7,pts:r.filter(p=>Math.hypot(p[0],p[1])<1500)})).filter(l=>l.pts.length>1)];
+{ // ara sokaklar: vadi tabanında seyrek seçilmiş uçlardan, en uzaktakinden başlayarak; her biri en yakın sokağa bağlanır
+  const ends=[];for(let z=-1400;z<=1300;z+=70)for(let x=-1200;x<=1200;x+=70){const px=x+(hsh(x,z)-0.5)*50,pz=z+(hsh(z+7,x-3)-0.5)*50,g=vgeo(px,pz);
+    if(g>150&&g<1150&&E(px,pz)<315&&slope(px,pz)<0.1)ends.push([px,pz,g])}
+  ends.sort((a,b)=>b[2]-a[2]);let n=0;
+  for(const [x,z] of ends){if(n>=40)break;if(lanes.some(L=>polyDist(x,z,L.pts)<70))continue;const q=VG.trace(x,z,100+n);if(!q||q.length<2)continue;
+    let len=0;for(let i=1;i<q.length;i++)len+=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);if(len<40)continue;lanes.push({w:4,pts:q,ara:true});n++}
+}
+// sokak yakınlığı için hızlı ızgara
+const LG=new Map();lanes.forEach((L,li)=>{for(let i=0;i<L.pts.length-1;i++){const [ax,az]=L.pts[i],[bx,bz]=L.pts[i+1],r=L.w/2+3;
+  for(let ix=Math.floor((Math.min(ax,bx)-r)/32);ix<=Math.floor((Math.max(ax,bx)+r)/32);ix++)for(let iz=Math.floor((Math.min(az,bz)-r)/32);iz<=Math.floor((Math.max(az,bz)+r)/32);iz++){const k=ix+','+iz;let a=LG.get(k);if(!a){a=[];LG.set(k,a)}a.push([ax,az,bx,bz,L.w/2])}}});
+function laneHit(x,z,pad){const a=LG.get(Math.floor(x/32)+','+Math.floor(z/32));if(!a)return false;for(const s of a)if(segDist(x,z,s[0],s[1],s[2],s[3])<s[4]+pad)return true;return false}
+function laneDist(x,z){let m=1e9;for(let ix=Math.floor(x/32)-2;ix<=Math.floor(x/32)+2;ix++)for(let iz=Math.floor(z/32)-2;iz<=Math.floor(z/32)+2;iz++){const a=LG.get(ix+','+iz);if(a)for(const s of a)m=Math.min(m,segDist(x,z,s[0],s[1],s[2],s[3])-s[4])}return m}
 const houses=[];
 function houseFits(x,z,w,d,ry){
   const ex=(w*Math.abs(Math.cos(ry))+d*Math.abs(Math.sin(ry)))/2,ez=(w*Math.abs(Math.sin(ry))+d*Math.abs(Math.cos(ry)))/2;
   if(Math.hypot(x,z)<36+Math.max(ex,ez))return null;
   if(Math.abs(x-NEDVE.x)<NEDVE.w/2+4+ex&&Math.abs(z-NEDVE.z)<NEDVE.d/2+4+ez)return null;
   const c=Math.cos(ry),s=Math.sin(ry),pts=[[0,0]];for(const a of[-1,1])for(const b of[-1,1])pts.push([a*w/2,b*d/2]);
-  for(const [lx,lz] of pts){const px=x+lx*c+lz*s,pz=z-lx*s+lz*c;for(const L of lanes)if(polyDist(px,pz,L.pts)<L.w/2+0.4)return null;if(E(px,pz)>318)return null}
+  for(const [lx,lz] of pts){const px=x+lx*c+lz*s,pz=z-lx*s+lz*c;if(laneHit(px,pz,0.4))return null;if(E(px,pz)>318)return null}
   const hs=pts.map(([lx,lz])=>H(x+lx*c+lz*s,z-lx*s+lz*c)),mn=Math.min(...hs),mx=Math.max(...hs);if(mx-mn>2.6)return null;
   const b={x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez};
   for(let ix=Math.floor((b.x0-2)/CELL);ix<=Math.floor((b.x1+2)/CELL);ix++)for(let iz=Math.floor((b.z0-2)/CELL);iz<=Math.floor((b.z1+2)/CELL);iz++){const ar=grid.get(ix+','+iz);if(ar)for(const o of ar)if(b.x0<o.x1+0.3&&b.x1>o.x0-0.3&&b.z0<o.z1+0.3&&b.z1>o.z0-0.3)return null}
@@ -378,7 +426,7 @@ function compFits(x,z,W,D,ry){
   if(Math.hypot(x,z)<38+Math.max(ex,ez))return null;
   if(Math.abs(x-NEDVE.x)<NEDVE.w/2+5+ex&&Math.abs(z-NEDVE.z)<NEDVE.d/2+5+ez)return null;
   const hs=[];for(const a of[-1,-0.5,0,0.5,1])for(const b of[-1,0,1]){const px=x+a*W/2*c+b*D/2*s,pz=z-a*W/2*s+b*D/2*c;
-    for(const L of lanes)if(polyDist(px,pz,L.pts)<L.w/2+0.7)return null;if(E(px,pz)>318)return null;hs.push(H(px,pz))}
+    if(laneHit(px,pz,0.7))return null;if(E(px,pz)>318)return null;hs.push(H(px,pz))}
   const mn=Math.min(...hs),mx=Math.max(...hs);if(mx-mn>4.2)return null;
   const b={x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez};if(!yardFree(b))return null;
   for(let ix=Math.floor((b.x0-2)/CELL);ix<=Math.floor((b.x1+2)/CELL);ix++)for(let iz=Math.floor((b.z0-2)/CELL);iz<=Math.floor((b.z1+2)/CELL);iz++){const ar=grid.get(ix+','+iz);if(ar)for(const o of ar)if(b.x0<o.x1+0.3&&b.x1>o.x0-0.3&&b.z0<o.z1+0.3&&b.z1>o.z0-0.3)return null}
@@ -387,23 +435,24 @@ function addHouse(x,z,w,d,ry,face,two){
   const c=Math.cos(ry),s=Math.sin(ry),ex=(w*Math.abs(c)+d*Math.abs(s))/2,ez=(w*Math.abs(s)+d*Math.abs(c))/2;
   const hs=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>H(x+a*w/2*c+b*d/2*s,z-a*w/2*s+b*d/2*c)),mn=Math.min(...hs),mx=Math.max(...hs);
   if(mx-mn>2.8)return null;
-  for(const a of[-1,0,1])for(const bb of[-1,0,1]){const px=x+a*w/2*c+bb*d/2*s,pz=z-a*w/2*s+bb*d/2*c;for(const L of lanes)if(polyDist(px,pz,L.pts)<L.w/2+0.5)return null}
+  for(const a of[-1,0,1])for(const bb of[-1,0,1]){const px=x+a*w/2*c+bb*d/2*s,pz=z-a*w/2*s+bb*d/2*c;if(laneHit(px,pz,0.5))return null}
   const b={x0:x-ex,x1:x+ex,z0:z-ez,z1:z+ez};addBox(b);
   const hh={x,z,w,d,ry,base:mn-0.6,h:(two?5.8+rnd()*1.2:3.1+rnd()*0.8)+(mx-mn)+0.6,roof:two?rnd()<0.5:rnd()<0.12,face,tone:rnd(),thatch:rnd()<0.8};houses.push(hh);
   b.o={x,z,c,s,hw:w/2,hd:d/2,top:hh.base+hh.h+0.6};return hh}
 function addWall(ax,az,bx_,bz){const L=Math.hypot(bx_-ax,bz-az);if(L<0.4)return;const n=Math.max(1,Math.ceil(L/4.5));
   for(let k=0;k<n;k++){const x0=ax+(bx_-ax)*k/n,z0=az+(bz-az)*k/n,x1=ax+(bx_-ax)*(k+1)/n,z1=az+(bz-az)*(k+1)/n,l=L/n,ux=(x1-x0)/l,uz=(z1-z0)/l;
     const h0=H(x0,z0),h1=H(x1,z1),mx=(x0+x1)/2,mz=(z0+z1)/2,ry=Math.atan2(-uz,ux),wh=1.25+hsh(mx*3,mz*3)*0.4;
-    if(lanes.some(L=>polyDist(mx,mz,L.pts)<L.w/2+0.6||polyDist(x0,z0,L.pts)<L.w/2+0.5||polyDist(x1,z1,L.pts)<L.w/2+0.5))continue;
+    if(laneHit(mx,mz,0.6)||laneHit(x0,z0,0.5)||laneHit(x1,z1,0.5))continue;
     walls.push({x:mx,z:mz,l:l+0.3,ry,base:Math.min(h0,h1)-0.35,h:wh+Math.abs(h1-h0)+0.35});
     const c=Math.cos(ry),s=Math.sin(ry),ex=(l*Math.abs(c)+0.5*Math.abs(s))/2+0.2,ez=(l*Math.abs(s)+0.5*Math.abs(c))/2+0.2;
     addBox({x0:mx-ex,x1:mx+ex,z0:mz-ez,z1:mz+ez,o:{x:mx,z:mz,c,s,hw:l/2+0.1,hd:0.25,top:Math.max(h0,h1)+wh}})}}
 {
-  const segs=[];for(const L of lanes)for(let k=0;k<L.pts.length-1;k++){const [ax,az]=L.pts[k],[bx_,bz]=L.pts[k+1],len=Math.hypot(bx_-ax,bz-az);segs.push([ax,az,bx_,bz,Math.atan2(-(bz-az)/len,(bx_-ax)/len)])}
+  const segs=[];for(const L of lanes)for(let k=0;k<L.pts.length-1;k++){const [ax,az]=L.pts[k],[bx_,bz]=L.pts[k+1],len=Math.hypot(bx_-ax,bz-az);if(len>0.01)segs.push([ax,az,bx_,bz,Math.atan2(-(bz-az)/len,(bx_-ax)/len)])}
   const SP=21;
-  for(let gz=-1150;gz<=1150;gz+=SP)for(let gx2=-950;gx2<=950;gx2+=SP){
-    const x=gx2+(rnd()-.5)*6,z=gz+(rnd()-.5)*6,dist=Math.hypot(x*1.25,z*0.85);
-    const p=dist<260?0.97:dist<820?0.97*Math.exp(-(dist-260)/185):0;if(rnd()>p)continue;
+  for(let gz=-1450;gz<=1300;gz+=SP)for(let gx2=-1250;gx2<=1250;gx2+=SP){
+    const x=gx2+(rnd()-.5)*6,z=gz+(rnd()-.5)*6,dist=vgeo(x,z);if(dist>1150)continue;
+    // vadi boyunca uzaklık (yamaç aşmak uzak sayılır); merkezden uzakta evler sokak kenarına dizilir
+    const ld=dist>280?laneDist(x,z):0;let p=dist<300?0.97:0.97*Math.exp(-(dist-300)/260);if(ld>16)p*=Math.exp(-(ld-16)/(dist<600?70:28));if(rnd()>p)continue;
     if(E(x,z)>316)continue;
     if(dist>320&&(vn(x/90+4.1,z/90-2.7)<-0.4||slope(x,z)>0.12))continue;   // kenarlarda boş açıklıklar, yamaçlar boş
     if(dist>430&&rnd()<0.45){if(!boxHit(x,z,5)&&!onLane(x,z,4)&&slope(x,z)<0.07&&yardFree({x0:x-4,x1:x+4,z0:z-4,z1:z+4})){const r=2+rnd()*1.1;huts.push([x,z,r]);addBox({x0:x-r-0.3,x1:x+r+0.3,z0:z-r-0.3,z1:z+r+0.3,o:{x,z,c:1,s:0,hw:r*0.9,hd:r*0.9,top:H(x,z)+3}})}continue}
@@ -861,7 +910,7 @@ function atXZ(k){const s=k.xz;if(!s)return null;if(Array.isArray(s))return s.sli
   if(s.rotaSonu){let L=r.cum[r.cum.length-1];for(;L>0;L-=50){const q=polyAt(r.pts,r.cum,L);if(q[0]>BX0+300&&q[0]<BX1-300&&q[1]>BZ0+300&&q[1]<BZ1-300)break}
     const [x,z,a]=polyAt(r.pts,r.cum,L);return[x+Math.cos(a)*16,z-Math.sin(a)*16]}
   const [x,z,a]=polyAt(r.pts,r.cum,nearestS(r.pts,r.cum,s.yakin[0],s.yakin[1]));return[x+Math.cos(a)*(s.yan||0),z-Math.sin(a)*(s.yan||0)]}
-function onLane(x,z,pad){for(const L of lanes)if(polyDist(x,z,L.pts)<L.w/2+pad)return true;return false}
+function onLane(x,z,pad){return laneHit(x,z,pad)}
 function clearSpot(x,z,r){if(!boxHit(x,z,r)&&!onLane(x,z,r))return[x,z];for(let d=3;d<60;d+=3)for(let a=0;a<16;a++){const nx=x+Math.cos(a*0.3927)*d,nz=z+Math.sin(a*0.3927)*d;if(!boxHit(nx,nz,r)&&!onLane(nx,nz,r)&&slope(nx,nz)<0.15)return[nx,nz]}return[x,z]}
 function doorOf(h){const a=h.ry+h.face*Math.PI/2,ext=(h.face%2?h.w:h.d)/2+0.06;return[h.x+Math.sin(a)*ext,h.z+Math.cos(a)*ext,a]}
 const ATLAS_P=[],WELLS=[],FAIRS=[];
@@ -1413,6 +1462,9 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
    Walking   – drag: look around · press and hold: walk forward (keep holding and drag to steer) · double-click/tap: go there · wheel/pinch: step forward/back
    Bird's-eye – drag: slide the map · right-drag or two-finger twist: turn and tilt · wheel/pinch: height · double-click/tap: zoom to that spot */
 const ptrs=new Map();let gesture=null,holdTimer=0,holdMove=0,holdStart=0,lastTap={t:0,x:0,y:0},zoomImp=0,airAlt=1.65,airAltT=1.65;
+/* açılış: Mekke vadisine batıdan, yüksekten bakış (Kâbe, Hira, Sevr, Mina, Arafat bir arada görünür); yer seçilince oraya inilir */
+const OPENING={x:-4300,z:1500,alt:2600,yaw:Math.atan2(-4300,1500),pitch:-0.52};   // Kâbe ekranın tam ortasında
+{player.x=OPENING.x;player.z=OPENING.z;airAlt=airAltT=OPENING.alt;yaw=OPENING.yaw;pitch=OPENING.pitch;player.y=H(player.x,player.z)+airAlt}
 const v3b=new THREE.Vector3();
 function groundAt(cx,cy){
   const r=canvas.getBoundingClientRect();v3b.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1,0.5).unproject(camera).sub(camera.position).normalize();
@@ -1442,6 +1494,7 @@ function goToPoint(cx,cy){
 }
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
+  pickOrbit=false;
   canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now(),btn:e.button,moved:false,type:e.pointerType});fly=null;
   clearTimeout(holdTimer);holdMove=0;
   if(ptrs.size===1&&e.button===0)holdTimer=setTimeout(()=>{const p=ptrs.get(e.pointerId);if(p&&!p.moved&&ptrs.size===1){holdMove=1;holdStart=performance.now();canvas.style.cursor='progress'}},380);
@@ -1472,7 +1525,7 @@ function endPtr(e){
   gesture=ptrs.size===2?twoInfo():null;
 }
 ['pointerup','pointercancel'].forEach(t=>canvas.addEventListener(t,endPtr));
-canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;const n=clamp(-e.deltaY/100,-3,3);zoomBy(Math.pow(1.18,n))},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();fly=null;pickOrbit=false;const n=clamp(-e.deltaY/100,-3,3);zoomBy(Math.pow(1.18,n))},{passive:false});
 function holdBtn(id,fn){const b=$(id);let iv=0;const stop=()=>{clearInterval(iv);iv=0};
   b.addEventListener('pointerdown',e=>{e.preventDefault();fly=null;fn();stop();iv=setInterval(fn,130)});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,stop))}
 const fwdBtn=0;
@@ -1516,7 +1569,7 @@ function openCard(p){
   if(p.etiket)f.appendChild(fact('Konum: '+((ATLAS.etiketAd||{})[p.etiket]||p.etiket)));
   const t=Array.isArray(p.text)?p.text:p.text[era];
   $('cBody').innerHTML='';t.forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
-  $('cSrc').textContent='Kaynak: '+p.src+' Rakım: SRTM uydu ölçümü.';
+  $('cSrc').textContent='Kaynak: '+p.src+' Rakım: Copernicus GLO-30 uydu ölçümü.';
   $('cGo').hidden=false;$('cGo').onclick=()=>goTo(p);$('card').hidden=false;
   cardD0=Math.hypot(p.x-player.x,p.z-player.z);   // kart, buradan 150 m uzaklaşınca kendiliğinden kapanır
 }
@@ -1525,15 +1578,15 @@ function closeCard(){$('card').hidden=true;current=null}
 $('cClose').onclick=closeCard;
 $('aboutBtn').onclick=()=>{
   current=null;$('cKind').textContent='Hakkında';$('cTitle').textContent='Arazi verisi ve ölçüler';$('cFacts').innerHTML='';$('cGo').hidden=true;
-  $('cFacts').appendChild(fact('Bölge 36 × 25 km'));$('cFacts').appendChild(fact('Şehir çözünürlüğü 10 m'));$('cFacts').appendChild(fact('Bölge çözünürlüğü 60 m'));
+  $('cFacts').appendChild(fact('Bölge 36 × 25 km'));$('cFacts').appendChild(fact('Şehir çözünürlüğü 8 m'));$('cFacts').appendChild(fact('Bölge çözünürlüğü 30 m'));
   $('cBody').innerHTML='';[
-   "Arazi, NASA'nın Şubat 2000'de uzay mekiği Endeavour ile yaptığı SRTM radar ölçümüne dayanır (AWS Terrain Tiles üzerinden). Dağlar, vadiler, Mina, Müzdelife ve Arafat gerçek konum ve yüksekliklerindedir. Yerler gerçek enlem ve boylamlarından metreye çevrilerek yerleştirildi.",
-   "Uydu ölçümü binaları da zemin sanar. Şehir merkezinde bu yüzden her 250 metrelik çevredeki en alçak ölçümler esas alınarak bina yükseklikleri ayıklandı. Kâbe zemini bu veride "+Y0+" m çıkar; bazı kaynaklar 277 m verir. Vadi tabanı birkaç metre farklı olabilir.",
-   "SRTM sivri zirveleri olduğundan alçak gösterir. Hira (642 m), Sevr (759 m) ve Cebel-i Rahme (ovadan 70 m) bilinen yüksekliklerine getirildi. 20. yüzyılda tıraşlanan Ebû Kubeys, kaynaklardaki 420 metrelik hâline getirildi. Safâ ve Merve'nin eski tepe biçimleri yaklaşık olarak gösterildi.",
+   "Arazi, Avrupa Uzay Ajansı'nın Copernicus GLO-30 yükseklik modeline dayanır (TanDEM-X uydu ölçümü, 2011–2015). Dağlar, vadiler, Mina, Müzdelife ve Arafat gerçek konum ve yüksekliklerindedir. Yerler gerçek enlem ve boylamlarından metreye çevrilerek yerleştirildi.",
+   "Uydu ölçümü binaları da zemin sanar. Vadi tabanlarında binalar, yamaçlarda bugünkü evler ve yol yarmaları ayıklandı. Dağlardaki dere yatakları ve sırtlar, suyun aşındırması taklit edilerek yeniden oyuldu; bu ayrıntılar temsilîdir, dağların yeri ve yüksekliği ölçümdür. Kâbe zemini bu veride "+Y0+" m çıkar; bazı kaynaklar 277 m verir. Vadi tabanı birkaç metre farklı olabilir.",
+   "Uydu ölçümü sivri zirveleri olduğundan alçak gösterir. Hira (642 m), Sevr (759 m) ve Cebel-i Rahme (ovadan 70 m) bilinen yüksekliklerine getirildi. 20. yüzyılda tıraşlanan Ebû Kubeys, kaynaklardaki 420 metrelik hâline getirildi. Safâ ve Merve'nin eski tepe biçimleri yaklaşık olarak gösterildi.",
    "Kâbe'nin ölçüleri rivayetlerdeki zira değerlerinden (1 zira ≈ 50 cm) hesaplandı. Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler, kaynaklarda geçen sokak ve mahalle düzenine göre sokak kenarlarına dizilerek temsilî olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir. Develerin, çadırların ve Harem sınır taşlarının yerleri de temsilîdir. Hira ve Sevr mağaralarının yerleri koordinatlardan alındı; kayaların biçimi temsilîdir. Arazi dokuları ambientCG'nin serbest kullanımlı (CC0) fotoğraf dokularıdır; diğer dokular ve rüzgâr sesi tarayıcıda üretilir.",
    "Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir."
   ].forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
-  $('cSrc').textContent='Kaynaklar: NASA SRTM (2000); Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi; Vikipedi (Jabal al-Nour, Mount Arafat, Safa and Marwa).';$('card').hidden=false;
+  $('cSrc').textContent='Kaynaklar: Copernicus GLO-30 (ESA/Airbus); Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi; Vikipedi (Jabal al-Nour, Mount Arafat, Safa and Marwa).';$('card').hidden=false;
 };
 
 function startFly(tx,tz,ty,tyaw,tpitch,dist){
@@ -1807,10 +1860,11 @@ const ROOM=(()=>{const kod=(new URLSearchParams(location.search).get('oda')||'')
   return{tick,others,kod};
 })();
 if(window.__MEKKE_TEST__)window.__MEKKE_TEST__={GAME:()=>GAME,HERDS,TRAILS,slope,WELLS,FAIRS,P,RITE,obsAt:(x,z,r)=>{const L=[];nearObs(x,z,o=>{if(pushOut(o,x,z,r))L.push(o);return false});return L},actionsHere,renderActs,showRite,riteTick,player,CEM,CAVES,MAKAM,SAFA,MERVE,ZEM,
-  setPlayer:(x,z)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=1.65;air=false},flyDone:()=>{fly=null},
+  setPlayer:(x,z)=>{closeStartPick();fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=1.65;air=false},flyDone:()=>{fly=null},
   walkTest:(tx,tz)=>{const pts=navPath(player.x,player.z,tx,tz);walkTo={pts:pts||[[tx,tz]],i:0,run:true,stuck:0};return !!pts},walking:()=>!!walkTo,hitsAt,houses,freeSpot,lanes,boxHit,
   // fixed camera for before/after screenshots: position, height above ground, heading, tilt, time of day
-  setView:(x,z,alt,yw,pt,ti)=>{fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=alt;air=alt>25;yaw=yw;pitch=pt;player.y=H(x,z)+alt;if(ti!=null){HOUR=null;timeIdx=ti;applyTime()}},
+  openPick:()=>openStartPick(),vgeo,laneDist,
+  setView:(x,z,alt,yw,pt,ti)=>{closeStartPick();fly=null;walkTo=null;player.x=x;player.z=z;airAlt=airAltT=alt;air=alt>25;yaw=yw;pitch=pt;player.y=H(x,z)+alt;if(ti!=null){HOUR=null;timeIdx=ti;applyTime()}},
   act:(n,d)=>AV.body.act(n,d),setVIEW:v=>{VIEW=v;if(v<2)buildAvatar(v===1)},setCam:d=>{camDist=d},iztiba:o=>AV.body.setIztiba(o),mapCard:id=>showMapCard(P.find(p=>p.id===id)),layer:(k,v)=>setLayer(k,v),where:()=>whereAmI(),mapOpen:(x,z,mpp)=>{openBig();bigM.cx=x;bigM.cz=z;bigM.mpp=mpp;bigM.follow=false;drawMap(bigM);setTimeout(()=>{sizeBig();drawMap(bigM)},800)}};
 
 const hintSeen={};function showHint(){const k=air?'a':'g';if(hintSeen[k])return;hintSeen[k]=1;toast(air?'Havadasınız · Sürükle: haritayı kaydır · Sağ tık ya da iki parmak: döndür · Tekerlek ya da +: alçal · Dokun: oraya yaklaş':'Dokun: oraya yürü · Sürükle: etrafa bak · Tekerlek ya da −: yüksel',5000)}
@@ -2036,6 +2090,7 @@ const v3=new THREE.Vector3(),ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;let last=
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(0.05,(now-last)/1000);last=now;frame++;
+  if(pickOrbit&&!fly){const r=Math.hypot(player.x,player.z),th=Math.atan2(player.x,player.z)+dt*0.03;player.x=Math.sin(th)*r;player.z=Math.cos(th)*r;yaw=th}
   if(fly){fly.t+=dt/fly.dur;const e=ease(Math.min(1,fly.t)),f=fly.from,t=fly.to;
     player.x=f.x+(t.x-f.x)*e;player.z=f.z+(t.z-f.z)*e;
     const groundMid=H(player.x,player.z);player.y=Math.max(f.y+(t.y-f.y)*e+Math.sin(e*Math.PI)*fly.arc,groundMid+(fly.arc>0?Math.sin(e*Math.PI)*60:0)+1.6);
@@ -2111,7 +2166,7 @@ function tick(now){
     camera.updateMatrixWorld();const sv=V_SUN.copy(sunDir).transformDirection(camera.matrixWorldInverse);FOG_SUNV.x=sv.x;FOG_SUNV.y=sv.y;FOG_SUNV.z=sv.z }
   const bob=Math.sin(now/600);
   // yer işaretleri: yakındayken gizlenir (ekranı kaplamasın)
-  for(const p of P){const d=Math.hypot(p.x-player.x,p.z-player.z,p.gy-player.y);const s=clamp(d/70,1,90)*p.ms;p.mesh.scale.setScalar(s);p.mesh.position.y=p.gy+s*0.9+bob*0.35*s;p.mesh.rotation.y=now/1400;
+  for(const p of P){const d=Math.hypot(p.x-player.x,p.z-player.z,p.gy-player.y);const s=clamp(d/70,1,90)*p.ms*(p===pickHL?2.2:1);p.mesh.scale.setScalar(s);p.mesh.position.y=p.gy+s*0.9+bob*0.35*s;p.mesh.rotation.y=now/1400;
     p.mesh.visible=p.atlas&&p.t!=='panayir'?(d>14&&d<(air?900:350)&&atlasOn):(air||d>45)}
   renderer.render(scene,camera);
 
@@ -2119,7 +2174,7 @@ function tick(now){
   for(const p of P){p._d=Math.hypot(p.x-player.x,p.z-player.z);const r=p.atlas?(p.t==='panayir'?140:p.t==='konak'?60:9):p.summit?60:(p.city?24:150);if(!air&&p._d<r&&p._d<nd){nd=p._d;nearP=p}}
   // yer adları: yakından uzağa yerleşir, üst üste binen uzaktaki ad gizlenir; bulunduğunuz yerin adı üstte zaten yazılı
   const placed=[],topSafe=W<821?250:190,botSafe=Hh-(W<821?230:150);
-  for(const p of [...P].sort((a,b)=>a._d-b._d)){
+  for(const p of [...P].sort((a,b)=>a===pickHL?-1:b===pickHL?1:a._d-b._d)){
     const dist=p._d,max=p.atlas&&p.t!=='panayir'?(atlasOn&&!air?160:0):air?1e9:(p.summit||!p.city?30000:2200);
     v3.set(p.x,p.mesh.position.y+p.mesh.scale.x*1.2,p.z).project(camera);
     const sx=(v3.x+1)/2*W,sy=(1-v3.y)/2*Hh,far=dist>250,w=(p.name.length+(far?6:0))*7.6+34,h=30;
@@ -2146,5 +2201,21 @@ scene.traverse(o=>{if(o.isInstancedMesh){o.frustumCulled=false;const m=o.instanc
 applyQuality();
 requestAnimationFrame(tick);
 $('startBtn').disabled=false;$('startBtn').textContent=GAME?'Oyuna başla':'Gezintiye başla';
-$('startBtn').onclick=()=>{$('intro').hidden=true;started=true;showHint();if(LOW&&innerHeight>innerWidth)setTimeout(()=>toast('Daha rahat gezmek için telefonu yatay çevirin.',4500),6600)};
+/* başlangıç yeri seçimi */
+const START_CHOICES=[['kabe','Kâbe ve Harem','Tavaf, Zemzem, Hicr'],['safa','Safâ ve Merve',"Sa'y yolu, iki tepe"],['carsi','Çarşı','Tezgâhlar, kervanlar, develer'],
+  ['at-tuva','Zî Tuvâ','Kervanın şehre girmeden konakladığı vadi'],['kubeys','Ebû Kubeys Dağı','Şehre yukarıdan bakış'],['hiramagara','Hira Mağarası','Nur Dağı, 642 m'],
+  ['sevrmagara','Sevr Mağarası','Sevr Dağı, 759 m'],['mina','Mina','Hac yolunda vadi'],['rahme','Arafat','Cebel-i Rahme ve ova']];
+// liste açıkken kamera Kâbe'yi ortada tutarak şehrin çevresinde yavaşça döner; kullanıcı dokununca durur
+let pickOrbit=false,pickHL=null;
+function pickHi(p){if(pickHL&&pickHL.el)pickHL.el.classList.remove('hl');pickHL=p;if(p&&p.el)p.el.classList.add('hl')}
+function closeStartPick(){$('startPick').hidden=true;pickOrbit=false;pickHi(null)}
+function openStartPick(){const L=$('spList');L.innerHTML='';
+  const add=(cls,b,sp,f,p)=>{const el=document.createElement('button');if(cls)el.className=cls;if(p){el.addEventListener('pointerenter',()=>pickHi(p));el.addEventListener('focus',()=>pickHi(p));el.addEventListener('pointerleave',()=>pickHi(null))}const bb=document.createElement('b');bb.textContent=b;const ss=document.createElement('span');ss.textContent=sp;el.append(bb,ss);el.onclick=()=>{closeStartPick();f()};L.appendChild(el)};
+  // oyunda duraklar başlangıç seçeneği olmaz (varış puanı kendiliğinden gelmesin); kervan şehre kuzeyden, Muallâ'dan girer
+  const stops=new Set(GAME&&globalThis.MEKKE_OYUN?MEKKE_OYUN.duraklar.map(d=>d.yer):[]);
+  if(GAME){const p=P.find(q=>q.id==='mualla');if(p&&p.view)add('spGame','Kervanla şehre gir',"Muallâ'dan başla, ilk ipucunu izle",()=>goTo(p),p)}
+  for(const [id,b,sp] of START_CHOICES){if(stops.has(id))continue;const p=P.find(q=>q.id===id);if(p&&p.view&&p.look)add('',b,sp,()=>goTo(p),p)}
+  $('startPick').hidden=false;pickOrbit=airAlt>300;const f=L.querySelector&&L.querySelector('button');if(f&&f.focus)f.focus()}
+$('spStay').onclick=()=>{closeStartPick();toast('Sürükleyerek bak, bir yere dokunarak oraya uç. Aşağı inmek için − düğmesi.',4500)};
+$('startBtn').onclick=()=>{$('intro').hidden=true;started=true;showHint();if(!window.__MEKKE_TEST__||!window.__MEKKE_TEST__.noPick)openStartPick();if(LOW&&innerHeight>innerWidth)setTimeout(()=>toast('Daha rahat gezmek için telefonu yatay çevirin.',4500),6600)};
 })();

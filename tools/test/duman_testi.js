@@ -72,6 +72,10 @@ Promise.resolve(app).then(() => {
   const E = elements;
   try {
     E.startBtn.onclick(); run(5);
+    if (E.startPick.hidden !== false) fail('başlangıç yeri seçimi açılmadı');
+    if (!/yerden/.test(E.altV.textContent)) fail('açılış kuşbakışı değil: ' + E.altV.textContent);
+    console.log('açılış kuşbakışı · ' + E.altV.textContent + ' · başlangıç seçimi açık');
+    E.spStay.onclick(); run(2); if (!E.startPick.hidden) fail('"Havada kal" seçimi kapatmadı');
     for (const b of ['aboutBtn', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn']) { E[b].onclick(); run(3); }
     console.log('düğmeler tamam · rakım', E.altV.textContent);
     const T = global.__MEKKE_TEST__;
@@ -80,6 +84,7 @@ Promise.resolve(app).then(() => {
     const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
     // her mekânda o yerde yapılan eylem çıkmalı
     need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    if (process.env.DOKUM && T.vgeo) { const o=[]; for (const [x,z] of [[0,200],[0,-300],[200,-800],[-300,0],[-500,500],[100,100]]) o.push(`${x},${z}: geo ${Math.round(T.vgeo(x,z))} şerit ${Math.round(T.laneDist(x,z))}`); console.log(o.join(' | ')); }
     if (process.env.DOKUM) { fs.writeFileSync(process.env.DOKUM, JSON.stringify({ houses: T.houses.map(h => [h.x, h.z, h.w, h.d, h.ry]), lanes: T.lanes.map(l => l.pts) })); console.log('döküm yazıldı'); process.exit(0); }
     if (process.env.DBG2) { console.log('yakın engeller', JSON.stringify(T.obsAt(6, 42, 8).map(o => o.o ? { x: Math.round(o.o.x*10)/10, z: Math.round(o.o.z*10)/10, hw: o.o.hw, hd: o.o.hd } : o))); process.exit(0); }
     if (process.env.OYUN) { const G = T.GAME(); if (!G) fail('oyun modu açılmadı'); let n = 0;
