@@ -72,7 +72,7 @@ Promise.resolve(app).then(() => {
   const E = elements;
   try {
     E.startBtn.onclick(); run(5);
-    for (const b of ['aboutBtn', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn', 'bKab', 'bKab']) { E[b].onclick(); run(3); }
+    for (const b of ['aboutBtn', 'airBtn', 'airBtn', 'timeBtn', 'qBtn', 'qBtn', 'spdBtn', 'viewBtn', 'viewBtn', 'viewBtn', 'infoBtn', 'infoBtn', 'menuBtn', 'hajjBtn', 'qrBtn']) { E[b].onclick(); run(3); }
     console.log('düğmeler tamam · rakım', E.altV.textContent);
     const T = global.__MEKKE_TEST__;
     const at = (x, z) => { T.setPlayer(x, z); run(3); return T.actionsHere(); };
@@ -84,6 +84,7 @@ Promise.resolve(app).then(() => {
     if (process.env.OYUN) { const G = T.GAME(); if (!G) fail('oyun modu açılmadı'); let n = 0;
       for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }
       T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }
+    T.mapOpen(0, -200, 2); T.mapCard('kabe'); T.layer('kab', false); T.layer('kab', true); run(3); console.log('harita tamam · bulunduğun yer: ' + T.where());
     // belgelenmiş Mekke: her kuyuda su çekilir, belgeli evlerin önünde bilgi düğmesi çıkar, panayır kurulu
     const atl = T.P.filter(p => p.atlas);
     if (atl.length < 25) fail('atlas yerleri az: ' + atl.length);

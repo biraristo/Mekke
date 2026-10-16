@@ -45,6 +45,8 @@ const GORUNUMLER = [
   { ad: 'r-hira-patikasi', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, pre: "const t=T.TRAILS.find(t=>t.name.startsWith('Hira'));const p=t.pts[Math.floor(t.pts.length*0.35)],q=t.pts[Math.floor(t.pts.length*0.6)];T.setView(p[0]-(q[0]-p[0])*0.3,p[1]-(q[1]-p[1])*0.3,14,Math.atan2(-(q[0]-p[0]),-(q[1]-p[1])),0.05,1)" },
   { ad: 's-sokakta-halk', x: 40, z: 120, alt: 1.65, yaw: 0, pitch: 0, saat: 1, cam: 3.4, pre: "T.setView(-6,95,2.2,Math.PI,-0.05,1)" },
   { ad: 'a-suru-ve-coban', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, pre: "const h=T.HERDS[0];T.setView(h.x+14,h.z+10,4,Math.atan2(14,10),-0.18,1)" },
+  { ad: 'n-mini-sokak', x: 60, z: 160, alt: 1.65, yaw: 0.6, pitch: 0.02, saat: 1, cam: 3, ui: true },
+  { ad: 'q-harita-kart', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: "T.mapOpen(40,-180,1.2);setTimeout(()=>T.mapCard('at-hatice'),900)" },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 

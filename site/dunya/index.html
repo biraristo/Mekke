@@ -34,13 +34,16 @@
 
   <div id="mapbox">
     <canvas id="minimap" width="360" height="360" aria-label="Harita: dokununca büyük harita açılır; iki parmak ya da tekerlekle yakınlaşır"></canvas>
-    <span class="mk" id="mNorth">K</span>
+    <span class="mk" id="mNorth" hidden>K</span>
+    <span id="mWhere"></span>
   </div>
 
   <div id="bigmap" hidden>
     <div class="bm glass">
-      <header><h2>Harita</h2><span>Sürükle: kaydır · Tekerlek ya da iki parmak: yakınlaş · Dokun: oraya git · Turuncu noktaya dokun: bilgi</span><button id="bKab" class="kabBtn" aria-pressed="true">Belgelenmiş Mekke</button><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button></header>
+      <header><h2>Harita</h2><div class="msearch"><input id="mSearch" type="search" placeholder="Haritada ara…" aria-label="Haritada ara" autocomplete="off"><div id="mResults" hidden></div></div><button class="xbtn" id="bmClose" aria-label="Haritayı kapat">×</button>
+        <div id="mLayers" role="group" aria-label="Katmanlar"></div></header>
       <div class="bmc"><canvas id="bigcv" aria-label="Büyük harita"></canvas>
+        <div id="mapCard" class="glass" hidden><p id="mcK"></p><h3 id="mcT"></h3><p id="mcS"></p><p id="mcD"></p><div class="row"><button id="mcGo" class="p">Oraya git</button><button id="mcInfo">Bilgi</button></div></div>
         <div class="mtools big"><button id="bZin" aria-label="Yakınlaştır">+</button><button id="bZout" aria-label="Uzaklaştır">−</button><button id="bMe" aria-label="Konumuma dön">◎</button></div>
       </div>
     </div>
