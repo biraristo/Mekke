@@ -226,3 +226,8 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
    - Mekke ve Medine çevresi: Hira, Sevr, Arafat, Müzdelife, Mina, Akabe, Kıbleteyn, Bakî, Rûme kuyusu…
 181. Yeni yollar: Hayber yolu, Şam yolu (Medine–Vâdi'l-kurâ–Hicr–Tebük–Eyle).
 182. "3B" rozeti kaldırıldı. 3B bölgeler koyu etiketle, öbür yerler açık etiketle gösterilir.
+183. Hicaz haritası iPhone'da çöküyordu, düzeltildi. Harita artık ekran boyutunda tek bir tuvale çiziliyor; dev bir katman tutulmuyor.
+184. Haritada bütün işaretli yerler her zaman görünür.
+   - Yazı boyutları: 3B bölgeler büyük, öbür şehirler orta, kalan yerler küçük ve sade yazılır. Yazılar kutusuz, açık hâleli.
+   - Renkler türe göre ayrılır: savaşlar kızıl, mîkatlar yeşil, su ve limanlar mavi, antik kentler eğik yazıyla.
+   - Yazılar birbirinin üstüne binmez. Yer kalmayınca yalnız nokta görünür; yaklaşınca adı da çıkar.

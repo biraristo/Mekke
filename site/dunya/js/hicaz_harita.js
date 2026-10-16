@@ -100,18 +100,24 @@ let pins=[],adlar=[];
 function place(){const w=W(),h=Hh(),rects=[];
   for(const a of adlar){const [x,z]=U(a.lat,a.lon);a.el.style.transform='translate('+(tx+x*s).toFixed(1)+'px,'+(ty+z*s).toFixed(1)+'px) translate(-50%,-50%)'}
   const gor=[],r=s/fitS,duz=r<1.3?1:r<2.6?2:r<5?3:4;$('hicaz').dataset.duz=duz;
-  for(const a of adlar)a.el.style.display=(a.onem||2)<=duz?'':'none';
+  for(const a of adlar)a.el.style.display=(a.onem||2)<=duz+1?'':'none';
   for(const p of pins){const [x,z]=U(p.y.lat,p.y.lon),sx=tx+x*s,sy=ty+z*s,secili=p.el.classList.contains('sec'),
-      vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&(p.onem<=duz||secili)&&!(gizli.has(p.y.tur)&&p.onem>1);
+      vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&!(gizli.has(p.y.tur)&&p.onem>1);   // bütün işaretler hep görünür; adlar yer buldukça yazılır
     p.el.style.display=vis?'':'none';if(!vis)continue;p.el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px)';const kucuk=false;
-    gor.push([p,sx,sy,kucuk]);rects.push([sx-7,sy-7,sx+7,sy+7])}
-  for(const [p,sx,sy,kucuk] of gor){
-    if(!p.w){const ow=(p.el.querySelector('.t')||{}).offsetWidth;if(ow>0)p.w=ow}const pw=p.w||p.y.ad.length*8+(p.b3?34:14);
+    gor.push([p,sx,sy,p.b3||p.y.tur==='sehir'])}
+  // önce şehirler: yalnız şehir noktalarına bakarak yer bulurlar (3B bölgelerin adı hep yazılır); sonra küçük yerler her şeye bakar
+  const nokta=([p,sx,sy,b])=>{const rr=b?7:5;rects.push([sx-rr,sy-rr,sx+rr,sy+rr])};
+  gor.filter(g=>g[3]).forEach(nokta);
+  const yaz=([p,sx,sy,buyuk])=>{
+    if(!p.w){const ow=(p.el.querySelector('.t')||{}).offsetWidth;if(ow>0)p.w=ow}const pw=p.w||p.y.ad.length*(p.b3?9.5:p.y.tur==='sehir'?8.2:6.4);
     // ad için dört yer denenir: sağ, sol, üst, alt; hiçbiri boş değilse yalnız nokta kalır (üstüne gelince ad görünür)
-    const c4=[['',[sx+9,sy-12,sx+pw+12,sy+12]],['sol',[sx-pw-12,sy-12,sx-9,sy+12]],['ust',[sx-pw/2,sy-38,sx+pw/2,sy-11]],['alt',[sx-pw/2,sy+11,sx+pw/2,sy+38]]];
+    const bh=p.b3?11:p.y.tur==='sehir'?10:8,go=p.b3?11:p.y.tur==='sehir'?10:7;   // yazının yarı yüksekliği ve noktadan uzaklığı
+    const c4=[['',[sx+go,sy-bh,sx+go+pw+2,sy+bh]],['sol',[sx-go-pw-2,sy-bh,sx-go,sy+bh]],['ust',[sx-pw/2,sy-go-2*bh-6,sx+pw/2,sy-go+2]],['alt',[sx-pw/2,sy+go-2,sx+pw/2,sy+go+2*bh+4]]];
     const bos=r=>r[0]>2&&r[2]<w-2&&r[1]>2&&r[3]<h-2&&!rects.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
-    let sec=kucuk?null:c4.find(c=>bos(c[1]));if(!sec&&p.on>=1000)sec=c4[sx+pw+14>w-8?1:0];
-    p.el.classList.remove('sol','ust','alt');if(sec&&sec[0])p.el.classList.add(sec[0]);p.el.classList.toggle('nl',!sec);if(sec)rects.push(sec[1])}
+    let sec=c4.find(c=>bos(c[1]));if(!sec&&(p.b3||p.on>=1000))sec=c4.find(c=>c[1][0]>2&&c[1][2]<w-2)||c4[0];
+    p.el.classList.remove('sol','ust','alt');if(sec&&sec[0])p.el.classList.add(sec[0]);p.el.classList.toggle('nl',!sec);if(sec)rects.push(sec[1])};
+  gor.filter(g=>g[3]).forEach(yaz);
+  gor.filter(g=>!g[3]).forEach(nokta);gor.filter(g=>!g[3]).forEach(yaz);
   // ölçek çubuğu
   const km=[10,20,50,100,200,300].find(k=>k/KMPX*s>=70)||300,px=km/KMPX*s,sc=$('hzScale');if(sc){sc.firstElementChild.style.width=px.toFixed(0)+'px';sc.lastElementChild.textContent=km+' km'}}
 
