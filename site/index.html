@@ -80,6 +80,9 @@ footer p{margin:0 0 10px;max-width:70ch}
 #iosHint button{border:0;background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
 
 @media (max-width:860px){.grid{grid-template-columns:1fr}.fact-row{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols{grid-template-columns:1fr}}
+/* telefonda giren kişi Keşfet kapısını ilk ekranda görsün */
+@media (max-width:640px){header{padding-top:calc(10px + env(safe-area-inset-top,0px))}.hero{padding-top:18px}.hero h1{font-size:40px}.hero .lead{font-size:17.5px;margin:10px 0 0}
+  .hero .scene{margin-top:14px;height:64px}.doors{padding:16px 0 10px}.doors h2{font-size:22px;margin-bottom:12px}.door{padding:18px;gap:10px}.door ul{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
