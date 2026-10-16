@@ -1,4 +1,4 @@
-# Mekke 600+
+# Rıhle++ (eski adı: Mekke 600+)
 
 Milâdî 600 yıllarında Mekke'yi ve hac mekânlarını gerçek arazisi üzerinde, üç boyutlu ve yaşayan bir dünya olarak canlandıran eğitim projesi.
 

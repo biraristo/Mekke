@@ -1,7 +1,7 @@
 {
-  "name": "Mekke 600+",
-  "short_name": "Mekke 600+",
-  "description": "Milâdî 600 yıllarında Mekke ve hac mekânlarının gerçek arazi verisiyle kurulmuş üç boyutlu canlandırması.",
+  "name": "Rıhle++",
+  "short_name": "Rıhle++",
+  "description": "Asr-ı saadet Hicaz'ını (Mekke, Medine, Bedir, Hudeybiye, Ci'râne, Tâif) gerçek arazi verisiyle üç boyutlu gezin.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

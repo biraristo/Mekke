@@ -1,4 +1,4 @@
-/* Mekke 600+ — Hicaz haritası (bölgeler arası geçiş ekranı).
+/* Rıhle++ — Hicaz haritası (bölgeler arası geçiş ekranı).
    3B dünyadan bağımsızdır: sayfa açılır açılmaz gösterilebilir, arazi verisi arkada yüklenirken.
    Her bölge ayrı bir dünyadır; yolculuk sayfayı o bölgenin verisiyle yeniden açar (?bolge=…&yer=…&gel=1).
    Uygulama (app.js) yüklenince HICAZ_EKRAN.bagla({...}) ile gezi noktalarını, goTo'yu ve ihram durumunu verir.
@@ -46,7 +46,8 @@ function clampV(){const w=W(),h=Hh(),mw=hm.px*s,mh=hm.pz*s;
 const BNDS=(()=>{const q=Object.keys(BG).map(k=>byId[k]).filter(Boolean).map(y=>U(y.lat,y.lon));const xs=q.map(v=>v[0]),zs=q.map(v=>v[1]);
   return[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]})();
 function fit(){const w=W(),h=Hh(),bw=BNDS[2]-BNDS[0],bh=BNDS[3]-BNDS[1];fullS=Math.min(w/hm.px,h/hm.pz);
-  fitS=Math.max(fullS,Math.min((w-Math.min(200,w*0.36))/bw,(h-Math.min(110,h*0.14))/bh));s=fitS;tx=w/2-(BNDS[0]+BNDS[2])/2*s;ty=h/2-(BNDS[1]+BNDS[3])/2*s;apply()}
+  fitS=Math.max(fullS,Math.min((w-Math.min(200,w*0.36))/bw,(h-Math.min(110,h*0.14))/bh));fitS=Math.max(fitS,h/hm.pz);   // üstte/altta boş şerit kalmasın (yanlar deniz ve çöl rengiyle dolar)
+  s=fitS;tx=w/2-(BNDS[0]+BNDS[2])/2*s;ty=h/2-(BNDS[1]+BNDS[3])/2*s;apply()}
 function zoomAt(k,cx,cy){const ns=Math.min(Math.max(s*k,fullS),fitS*9);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
 function flyTo(lat,lon,ns,ms){const [x,z]=U(lat,lon),w=W(),h=Hh(),s0=s,x0=tx,y0=ty;ns=Math.min(Math.max(ns||s,fullS),fitS*9);
   const kart=!$('hzCard').hidden&&innerWidth<760?110:0;   // telefonda kart alttan örter; hedefi biraz yukarı al
@@ -60,7 +61,7 @@ let pins=[],adlar=[];
 function place(){const w=W(),h=Hh(),rects=[];
   for(const a of adlar){const [x,z]=U(a.lat,a.lon);a.el.style.transform='translate('+(tx+x*s).toFixed(1)+'px,'+(ty+z*s).toFixed(1)+'px) translate(-50%,-50%)'}
   const gor=[];
-  for(const p of pins){const [x,z]=U(p.y.lat,p.y.lon),sx=tx+x*s,sy=ty+z*s,vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&!(gizli.has(p.y.tur)&&!p.b3);
+  for(const p of pins){const [x,z]=U(p.y.lat,p.y.lon),sx=tx+x*s,sy=ty+z*s,vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&!(gizli.has(p.y.tur)&&!p.b3)&&!(intro&&!p.b3);   // açılışta yalnız 3B bölgeler
     p.el.style.display=vis?'':'none';if(!vis)continue;p.el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px)';const kucuk=p.on<500&&!['sehir','mikat','savas'].includes(p.y.tur)&&s<fitS*1.45&&!p.el.classList.contains('sec');   // uzaktan bakınca küçük yerlerin adı yazılmaz
     p.el.classList.toggle('kucuk',kucuk);gor.push([p,sx,sy,kucuk]);if(!kucuk)rects.push([sx-7,sy-7,sx+7,sy+7])}
   for(const [p,sx,sy,kucuk] of gor){
@@ -125,7 +126,7 @@ function card(y,uc){cur=y;const yil=y.yil?' · '+y.yil:'';$('hzK').textContent=(
 
 function open(o){o=o||{};intro=!!o.intro;onKapat=o.onKapat||null;build();
   $('hzT').textContent=intro?'Nereden başlamak istersin?':'Hicaz';
-  $('hzUst').textContent=intro?'Mekke 600+ · Hicaz haritası':'Bölgeler arası harita';
+  $('hzUst').textContent=intro?'Rıhle++ · Hicaz haritası':'Bölgeler arası harita';
   $('hzP').textContent=intro?'Altı bölge 3B gezilebilir. Soldaki listeden ya da haritada bir şehre dokunarak seç.':'Bir yere dokun: bilgisini oku ya da oraya git. Uzak yerlere kervanla gidilir; yolda yürümezsin.';
   $('hzClose').setAttribute('aria-label',intro?BG[here].ad+"'den başla":'Kapat');$('hzClose').title=intro?BG[here].ad+"'den başla":'Kapat';
   $('hicaz').classList.toggle('intro',intro);liste();

@@ -366,8 +366,18 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 .lg.kapali{opacity:.45;text-decoration:line-through}
 .lg.sehir,.pin.sehir{--c:#f0b048}.lg.mikat,.pin.mikat{--c:#5fbf86}.lg.harem,.pin.harem{--c:#5fb3a6}.lg.durak,.pin.durak{--c:#efe1c2}.lg.savas,.pin.savas{--c:#e0703f}.lg.olay,.pin.olay{--c:#b98ae0}.pin.mescit{--c:#f2e8d6}
 .hzNot{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
-#hzWrap{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#1b1622;box-shadow:0 10px 40px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#hzWrap{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:linear-gradient(90deg,#4e7489 0 50%,#cdb287 50% 100%);box-shadow:0 10px 40px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #hzWrap:active{cursor:grabbing}
+#hzImg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.2%,#000 98.8%,transparent);mask-image:linear-gradient(90deg,transparent,#000 1.2%,#000 98.8%,transparent)}
+/* açılış: yalnız harita, tam ekran; başlık, liste, bölge adları ve mîkat/Harem çizgileri yok */
+#hicaz.intro{padding:0;gap:0}
+#hicaz.intro .hzHead,#hicaz.intro #hzSide,#hicaz.intro #hzAdlar,#hicaz.intro #hzSvg .mikat,#hicaz.intro #hzSvg .harem,#hicaz.intro #hzSvg .tem{display:none}
+#hicaz.intro .hzBody{gap:0}
+#hicaz.intro #hzWrap{border:0;border-radius:0;box-shadow:none}
+#hicaz.intro .hzZoom{top:calc(12px + var(--sat));right:calc(12px + var(--sar))}
+#hicaz.intro #hzNorth{top:calc(16px + var(--sat));right:calc(66px + var(--sar))}
+#hicaz.intro #hzScale{bottom:calc(12px + var(--sab));right:calc(14px + var(--sar))}
+#hicaz.intro #hzCard{bottom:calc(14px + var(--sab));left:calc(14px + var(--sal))}
 #hzMap{position:absolute;left:0;top:0;transform-origin:0 0}
 #hzImg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #hzSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -437,3 +447,4 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 @media (max-width:640px){#bolgeBtn{margin-top:0;min-height:30px;padding:3px 10px 3px 8px;font-size:13px}#brand{gap:8px}#bolgeBtn small{display:none}}
 @media (max-height:500px){#bolgeBtn small{display:none}#bolgeBtn{min-height:30px;padding:3px 10px 3px 8px;font-size:13px}}
 #spList .spBolge{border-style:dashed;border-color:rgba(230,165,58,.55)}
+@media (max-height:500px) and (min-width:761px){#hicaz.intro #hzCard{left:auto;right:calc(62px + var(--sar))}}

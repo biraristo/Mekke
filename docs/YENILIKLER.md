@@ -192,3 +192,12 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
    - Kabartma resmi daha net (2091×2700) ve yükseklik renkli; deniz kıyıdan açığa koyulaşır.
 172. Ci'râne başlangıç noktası tepeden, Seref vadisinin düz tabanına alındı (yaklaşık 1,3 km batı).
 173. Küçük bölgelerin açılış kamerası alçaltıldı; yerler artık kuşbakışında seçilebiliyor.
+
+## Yeni ad ve tam ekran açılış (16 Ekim 2026)
+174. Uygulamanın adı **Rıhle++** oldu. Rıhle Arapçada "yolculuk" demek; İslâm geleneğindeki seyahatnâmelerin de adıdır. Ad sayfa başlıklarında, uygulama bilgisinde (manifest) ve logoda değişti.
+175. Uygulama simgesi Hicaz'ın kabartma haritasından yapıldı: Kızıldeniz kıyısı, Hicaz dağları ve Mekke'de altın bir nokta.
+176. Açılış ekranı yalnız tam ekran harita:
+   - Başlık, bölge listesi, bölge adları ve mîkat/Harem çizgileri gösterilmez.
+   - Haritada yalnız altı 3B bölge görünür.
+   - Bir bölgeye dokununca kısa kart ve "Git" düğmesi açılır.
+   - Oyun içinden açılan Hicaz haritası bütün ayrıntılarıyla kalır.
