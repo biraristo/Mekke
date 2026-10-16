@@ -3,7 +3,7 @@
   "short_name": "Rıhle++",
   "description": "Asr-ı saadet Hicaz'ını (Mekke, Medine, Bedir, Hudeybiye, Ci'râne, Tâif) gerçek arazi verisiyle üç boyutlu gezin.",
   "lang": "tr",
-  "start_url": "./",
+  "start_url": "./dunya/",
   "scope": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

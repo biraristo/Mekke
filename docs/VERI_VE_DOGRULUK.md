@@ -108,3 +108,31 @@ Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevre
   - Ci'râne (21.5617, 40.0255; vadinin düz tabanı, yaklaşık)
   - Tâif (21.2703, 40.4158)
 - **Yeri yaklaşık ya da temsilî olanlar:** Bedir'deki iki yamaç, Arîş ve kuyular; Rıdvân ağacı; Huneyn vadisi (yeri tartışmalı); Tâif suru, bağlar ve ordugâh. İçerik dosyalarında (`icerik/<bölge>.js`) her yerin etiketi ve kaynağı yazılıdır.
+
+## Hicaz haritası (karolu, net)
+
+**Veri**
+- Copernicus GLO-90 (3 yay saniyesi ≈ 90 m), tam çözünürlükte: enlem 19–30 K, boylam 34–43 D.
+- Tarayıcıda `tools/terrain/08_hicaz_tarayicida_indir.js` ile indirilir. Çıkan `raw/hicaz_glo90_tam.bin` dosyası ~108 MB olduğu için depoya konmaz.
+
+**Pişirme** (`06_hicaz.py`)
+- Yükseklik kübik ara değerle ≈ 46 m'ye inceltilir; gölge bu ince ızgarada hesaplanır.
+- Karo piramidi: 512 piksellik webp karolar, 7 düzey (z0–z6), toplam ~31 MB.
+- Harita kapsamı: enlem 19,8–30, boylam 34,6–42,3 (Tebük, Akabe körfezi, Dûmetü'l-Cendel'den Tâif'in güneyine).
+
+**Yollar**
+- Yollar arazi üzerinden en az zahmetli hat olarak hesaplanır.
+- Hicret yolu ve Şam yolunun tarihî güzergâhı temsilîdir.
+
+**Yerler**
+- `icerik/bolgeler.js` dosyasında 70 yer var:
+  - şehirler ve antik kentler;
+  - mîkatlar ve Harem sınırı;
+  - gazve ve seriyyeler;
+  - yol durakları, dağlar, vadiler, kuyular, panayırlar ve limanlar.
+- Ayrıca 31 bölge ve kabile adı var.
+- Her yerin bir etiketi var: "yeri ölçülmüş", "kaynakta geçen" ya da "yeri yaklaşık".
+- Yeri tartışmalı olanlar (Bi'r-i Maûne, Zâtü's-Selâsil, Hubâşe, Evtâs, Buvât, Uşeyre vb.) "yaklaşık" diye işaretlidir ve kartlarında da öyle yazar.
+- Kabile yurtları yalnız yön bulmak içindir; sınırları kesin değildir.
+
+**Kaynaklar:** İbn Hişam, *es-Sîre*; Vâkıdî, *el-Megâzî*; İbn Sa'd, *et-Tabakât*; Yâkût, *Mu'cemü'l-büldân*; TDV İslâm Ansiklopedisi ilgili maddeler.

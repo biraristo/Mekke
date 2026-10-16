@@ -364,6 +364,7 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 .lg{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:13px var(--f-body);cursor:pointer}
 .lg::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .lg.kapali{opacity:.45;text-decoration:line-through}
+.lg.antik,.pin.antik{--c:#c9a27a}.lg.dag,.pin.dag{--c:#8f7a66}.lg.vadi,.pin.vadi{--c:#7fa7b8}.lg.kuyu,.pin.kuyu{--c:#4fa3d1}.lg.panayir,.pin.panayir{--c:#e08fb0}.lg.liman,.pin.liman{--c:#5f8fbf}.lg.mescit{--c:#f2e8d6}
 .lg.sehir,.pin.sehir{--c:#f0b048}.lg.mikat,.pin.mikat{--c:#5fbf86}.lg.harem,.pin.harem{--c:#5fb3a6}.lg.durak,.pin.durak{--c:#efe1c2}.lg.savas,.pin.savas{--c:#e0703f}.lg.olay,.pin.olay{--c:#b98ae0}.pin.mescit{--c:#f2e8d6}
 .hzNot{margin:8px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
 #hzWrap{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:linear-gradient(90deg,#4e7489 0 50%,#cdb287 50% 100%);box-shadow:0 10px 40px rgba(0,0,0,.45);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -371,7 +372,10 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 #hzImg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.2%,#000 98.8%,transparent);mask-image:linear-gradient(90deg,transparent,#000 1.2%,#000 98.8%,transparent)}
 /* açılış: yalnız harita, tam ekran; başlık, liste, bölge adları ve mîkat/Harem çizgileri yok */
 #hicaz.intro{padding:0;gap:0}
-#hicaz.intro .hzHead,#hicaz.intro #hzSide,#hicaz.intro #hzAdlar,#hicaz.intro #hzSvg .mikat,#hicaz.intro #hzSvg .harem,#hicaz.intro #hzSvg .tem{display:none}
+#hicaz.intro .hzHead,#hicaz.intro #hzSide{display:none}
+/* uzaktan bakınca yalnız şehirler ve ana yollar; yaklaştıkça mîkat halkası, Harem ve Hicret yolu */
+#hicaz[data-duz="1"] #hzSvg .mikat,#hicaz[data-duz="1"] #hzSvg .harem,#hicaz[data-duz="1"] #hzSvg .tem{display:none}
+#hzTiles{pointer-events:none}.karo{position:absolute;opacity:0;transition:opacity .25s;user-select:none;-webkit-user-drag:none;pointer-events:none}.karo.ok{opacity:1}
 #hicaz.intro .hzBody{gap:0}
 #hicaz.intro #hzWrap{border:0;border-radius:0;box-shadow:none}
 #hicaz.intro .hzZoom{top:calc(12px + var(--sat));right:calc(12px + var(--sar))}
@@ -380,17 +384,17 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 #hicaz.intro #hzCard{bottom:calc(14px + var(--sab));left:calc(14px + var(--sal))}
 #hzMap{position:absolute;left:0;top:0;transform-origin:0 0}
 #hzImg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#hzSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-#hzSvg .yol{fill:none;stroke:#fff6df;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#hzSvg .yol.alt{stroke:rgba(52,34,20,.55);stroke-width:5}
-#hzSvg .yol.tem{stroke:#a879b4;stroke-dasharray:6 5;stroke-width:2}
+#hzSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:20}
+#hzSvg .yol{fill:none;stroke:#7a4e2a;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#hzSvg .yol.alt{stroke:rgba(255,246,224,.8);stroke-width:5}
+#hzSvg .yol.tem{stroke:#8a4f9e;stroke-dasharray:6 5;stroke-width:2.2}
 #hzSvg .rota{fill:none;stroke:#ffb938;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.95;filter:drop-shadow(0 0 3px rgba(0,0,0,.5))}
 #hzSvg .harem{fill:rgba(95,179,166,.18);stroke:#3d8f83;stroke-width:1.6;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 #hzSvg .mikat{fill:none;stroke:#3f9a63;stroke-width:1.8;stroke-dasharray:2 5;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.9}
 #hzAdlar,#hzPins{position:absolute;inset:0;pointer-events:none}
 .ad{position:absolute;left:0;top:0;white-space:nowrap;font:italic 600 15px var(--f-title);letter-spacing:.32em;text-transform:uppercase;color:rgba(70,52,34,.62);text-shadow:0 0 6px rgba(240,225,195,.6)}
 .ad.deniz{color:rgba(232,244,248,.78);text-shadow:0 1px 4px rgba(20,40,60,.5);font-size:17px;letter-spacing:.45em}
-.ad.dag{color:rgba(66,46,30,.6)}.ad.yon{font-size:13px;letter-spacing:.2em;color:rgba(70,52,34,.55)}
+.ad.dag{color:rgba(66,46,30,.6)}.ad.kabile{font-size:12.5px;letter-spacing:.18em;color:rgba(110,46,24,.85);text-shadow:0 0 5px rgba(245,232,205,.85)}.ad.harra{color:rgba(40,30,24,.62)}.ad.col{font-size:16px;letter-spacing:.4em;color:rgba(120,84,40,.6)}.ad.yon{font-size:13px;letter-spacing:.2em;color:rgba(70,52,34,.55)}
 .pin{position:absolute;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;color:#1f160e;font:600 13px var(--f-body)}
 .pin i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--c);border:2px solid #2a1d12;box-shadow:0 1px 3px rgba(0,0,0,.45);box-sizing:border-box}
 .pin .t{position:absolute;left:10px;top:-11px;height:22px;display:flex;align-items:center;gap:5px;white-space:nowrap;padding:0 7px;border-radius:7px;background:rgba(255,249,236,.9);box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -398,6 +402,7 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 .pin.nl .t{display:none}
 .pin.nl:hover .t,.pin.nl:focus-visible .t{display:flex;z-index:3}
 .pin.mikat i{background:#fff;border:3px solid var(--c)}
+.pin.antik i{border-radius:3px}.pin.dag i{border-radius:2px;transform:rotate(45deg) scale(.85)}.pin.kuyu i{width:11px;height:11px;left:-5.5px;top:-5.5px}
 .pin.durak i{width:11px;height:11px;left:-5.5px;top:-5.5px}
 .pin.kucuk i{width:9px;height:9px;left:-4.5px;top:-4.5px;border-width:1.5px;opacity:.85}
 .pin.sehir i{width:18px;height:18px;left:-9px;top:-9px;border-width:3px}
@@ -448,3 +453,5 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 @media (max-height:500px){#bolgeBtn small{display:none}#bolgeBtn{min-height:30px;padding:3px 10px 3px 8px;font-size:13px}}
 #spList .spBolge{border-style:dashed;border-color:rgba(230,165,58,.55)}
 @media (max-height:500px) and (min-width:761px){#hicaz.intro #hzCard{left:auto;right:calc(62px + var(--sar))}}
+#hzInfo{position:absolute;left:calc(12px + var(--sal,0px));top:calc(12px + var(--sat,0px));width:40px;height:40px;border-radius:50%;background:rgba(30,22,36,.85);border:1px solid var(--line);color:var(--ink);font:italic 700 19px var(--f-title);display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:2}
+#hicaz:not(.intro) #hzInfo{top:12px;left:12px}

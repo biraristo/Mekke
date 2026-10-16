@@ -201,3 +201,28 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
    - Haritada yalnız altı 3B bölge görünür.
    - Bir bölgeye dokununca kısa kart ve "Git" düğmesi açılır.
    - Oyun içinden açılan Hicaz haritası bütün ayrıntılarıyla kalır.
+
+## Net Hicaz haritası ve yeni açılış (16 Ekim 2026, akşam)
+
+177. Uygulama doğrudan tam ekran Hicaz haritasıyla açılır.
+   - Eski giriş sayfası artık **Hakkında** sayfası (`hakkinda.html`). Haritadaki (i) düğmesi bu sayfayı açar.
+   - Hakkında sayfasında üstteki başlık ve tanıtım kalktı.
+   - Keşif oyunu kartı şimdilik gizli; kodu duruyor.
+   - "Ne kadar gerçek?" bölümü güncellendi: 6 bölge, 1.100 km harita, 445 km yol, 5 mîkat.
+178. **Karolu harita:**
+   - Hicaz'ın tamamı 90 m'lik uydu ölçümünden ≈ 46 m'lik kabartma karolar olarak pişirildi.
+   - Yaklaştıkça daha ince karolar yüklenir; görüntü bozulmaz.
+   - Harita Tebük, Akabe ve Dûmetü'l-Cendel'e kadar genişledi.
+179. **Yaklaştıkça açılan katmanlar:**
+   - Açılışta yalnız 6 bölge görünür.
+   - Biraz yaklaşınca büyük şehirler, antik kentler, mîkatlar, savaşlar, bölge adları, mîkat halkası, Harem ve Hicret yolu görünür.
+   - Daha yaklaşınca yol durakları, panayırlar, dağlar, vadiler ve kabile yurtları gelir.
+   - En yakında kuyular, mescitler, Mekke ve Medine'deki yerler görünür.
+180. 70 yer eklendi ya da güncellendi. Örnekler:
+   - Şehirler ve antik kentler: Hayber, Fedek, Vâdi'l-kurâ, Hicr (Medâin-i Sâlih), Dedân, Teymâ, Tebük, Medyen, Eyle, Makna, Dûmetü'l-Cendel.
+   - Savaş ve seferler: Buvât, Uşeyre, Veddân, Bi'r-i Maûne, Zâtü'r-Rikā', Müreysî, Zâtü's-Selâsil, Evtâs.
+   - Limanlar: Cidde, Şuayba, el-Cârr.
+   - Panayırlar: Mecenne, Zülmecâz, Hubâşe.
+   - Mekke ve Medine çevresi: Hira, Sevr, Arafat, Müzdelife, Mina, Akabe, Kıbleteyn, Bakî, Rûme kuyusu…
+181. Yeni yollar: Hayber yolu, Şam yolu (Medine–Vâdi'l-kurâ–Hicr–Tebük–Eyle).
+182. "3B" rozeti kaldırıldı. 3B bölgeler koyu etiketle, öbür yerler açık etiketle gösterilir.

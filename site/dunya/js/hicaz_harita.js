@@ -11,9 +11,13 @@ if(!B||!HC||!$('hicaz')){globalThis.HICAZ_EKRAN=null;return}
 const QS=new URLSearchParams(location.search||'');
 let here=String(globalThis.__MEKKE_BOLGE__||QS.get('bolge')||'mekke').toLowerCase();if(!B.bolgeler[here])here='mekke';
 const hm=HC.harita,Y=B.yerler,byId=Object.fromEntries(Y.map(y=>[y.id,y])),BG=B.bolgeler;
-const TUR={sehir:'Şehir',mikat:'Mîkat',harem:'Harem sınırı',durak:'Yol durağı',savas:'Savaş yeri',olay:'Olay yeri',mescit:'Mescit'};
+const TUR={sehir:'Şehir',antik:'Antik kent',mikat:'Mîkat',harem:'Harem sınırı',durak:'Yol durağı',savas:'Savaş ve seriyye',olay:'Olay yeri',mescit:'Mescit',dag:'Dağ',vadi:'Vadi',kuyu:'Kuyu ve su başı',panayir:'Panayır',liman:'Liman'};
 const ETK={olculmus:'yeri ölçülmüş',kaynakta:'kaynakta geçen yer',yaklasik:'yeri yaklaşık'};
-const ONC={sehir:80,mikat:60,savas:50,olay:45,harem:40,mescit:35,durak:30};
+const ONC={sehir:80,antik:70,mikat:60,savas:50,olay:45,panayir:42,harem:40,liman:38,dag:36,mescit:35,durak:30,vadi:28,kuyu:25};
+// önem: 1 açılışta görünür (3B bölgeler), 2-3-4 yaklaştıkça açılır
+const ONEM={sehir:2,antik:2,mikat:2,savas:2,liman:3,panayir:3,harem:3,olay:3,durak:3,dag:3,vadi:3,mescit:4,kuyu:4};
+const onemOf=y=>y.bolge&&y.id===y.bolge?1:(y.onem||ONEM[y.tur]||3);
+const KR=hm.karo||null;
 const U=(lat,lon)=>[(lon-hm.lon0)/(hm.lon1-hm.lon0)*hm.px,(hm.lat1-lat)/(hm.lat1-hm.lat0)*hm.pz];
 const pp=pts=>pts.map(([a,o])=>U(a,o).map(v=>v.toFixed(1)).join(',')).join(' ');
 const KMPX=(hm.lat1-hm.lat0)*110.6/hm.pz;   // resim pikseli başına km
@@ -37,7 +41,7 @@ const gunYazi=g=>g<=1?'bir günden az':(g-1)+'–'+(g+1)+' gün';
 function uzaklik(to){if(to===here)return'Buradasın';const R=rota(here,to);return(R.yol?'≈ ':'kuş uçuşu ≈ ')+(Math.round(R.L/5)*5)+' km · kervanla '+gunYazi(R.gun)}
 
 /* ---- görünüm: kaydırma ve yakınlaştırma (resim pikseli → ekran: tx + x·s) ---- */
-let s=1,tx=0,ty=0,fitS=1,fullS=1,anim=null;
+let s=1,tx=0,ty=0,fitS=1,fullS=1,anim=null,maxS=2.5;
 const W=()=>$('hzWrap').clientWidth||800,Hh=()=>$('hzWrap').clientHeight||600;
 // harita resmi ekranı kaplıyorsa kenarı dışarı taşmaz (boşluk görünmez); küçükse ortalanır
 function clampV(){const w=W(),h=Hh(),mw=hm.px*s,mh=hm.pz*s;
@@ -48,22 +52,41 @@ const BNDS=(()=>{const q=Object.keys(BG).map(k=>byId[k]).filter(Boolean).map(y=>
 function fit(){const w=W(),h=Hh(),bw=BNDS[2]-BNDS[0],bh=BNDS[3]-BNDS[1];fullS=Math.min(w/hm.px,h/hm.pz);
   fitS=Math.max(fullS,Math.min((w-Math.min(200,w*0.36))/bw,(h-Math.min(110,h*0.14))/bh));fitS=Math.max(fitS,h/hm.pz);   // üstte/altta boş şerit kalmasın (yanlar deniz ve çöl rengiyle dolar)
   s=fitS;tx=w/2-(BNDS[0]+BNDS[2])/2*s;ty=h/2-(BNDS[1]+BNDS[3])/2*s;apply()}
-function zoomAt(k,cx,cy){const ns=Math.min(Math.max(s*k,fullS),fitS*9);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
-function flyTo(lat,lon,ns,ms){const [x,z]=U(lat,lon),w=W(),h=Hh(),s0=s,x0=tx,y0=ty;ns=Math.min(Math.max(ns||s,fullS),fitS*9);
+function zoomAt(k,cx,cy){const ns=Math.min(Math.max(s*k,fullS),maxS);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
+function flyTo(lat,lon,ns,ms){const [x,z]=U(lat,lon),w=W(),h=Hh(),s0=s,x0=tx,y0=ty;ns=Math.min(Math.max(ns||s,fullS),maxS);
   const kart=!$('hzCard').hidden&&innerWidth<760?110:0;   // telefonda kart alttan örter; hedefi biraz yukarı al
   const yan=!$('hzCard').hidden&&innerHeight<500?-Math.min(170,w*0.25):0;   // yatay telefonda kart sağdadır; hedef sola kayar
   const x1=w/2+yan-x*ns,y1=(h-kart)/2-z*ns;const t0=performance.now(),D=ms||550;cancelAnimationFrame(anim);
   const st=now=>{let u=Math.min(1,(now-t0)/D);u=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;s=s0+(ns-s0)*u;tx=x0+(x1-x0)*u;ty=y0+(y1-y0)*u;apply(u<1);if(u<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)}
-function apply(serbest){if(!serbest)clampV();const m=$('hzMap');m.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s.toFixed(4)+')';place()}
+function apply(serbest){if(!serbest)clampV();const m=$('hzMap');m.style.transform='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+s.toFixed(6)+')';place();karoIste()}
+/* ---- karolar: ekranda görünen parçalar, ekran çözünürlüğüne uygun düzeyden yüklenir; ince düzey gelene kadar kaba düzey altta kalır ---- */
+const karolar=new Map();let karoZ=-1,karoT=0;
+function karoIste(){if(!KR||karoT)return;karoT=requestAnimationFrame(()=>{karoT=0;karoGuncelle()})}
+function karoGuncelle(){const kap=$('hzTiles');if(!kap||!kap.appendChild||$('hicaz').hidden)return;const w=W(),h=Hh(),dpr=Math.min(globalThis.devicePixelRatio||1,2);
+  let z=KR.z-Math.max(0,Math.floor(Math.log2(1/(s*dpr))));z=Math.max(0,Math.min(KR.z,z));karoZ=z;
+  const f=2**(KR.z-z),TS=KR.t*f,gx0=(-tx)/s,gy0=(-ty)/s,gx1=(w-tx)/s,gy1=(h-ty)/s;
+  const x0=Math.max(0,Math.floor(gx0/TS)),x1=Math.min(Math.ceil(hm.px/TS)-1,Math.floor(gx1/TS)),y0=Math.max(0,Math.floor(gy0/TS)),y1=Math.min(Math.ceil(hm.pz/TS)-1,Math.floor(gy1/TS));
+  const gerek=new Set();
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=z+'/'+x+'_'+y;gerek.add(k);if(karolar.has(k))continue;
+    const im=document.createElement('img');im.className='karo';im.alt='';im.decoding='async';im.draggable=false;
+    const st=im.style;st.left=(x*TS)+'px';st.top=(y*TS)+'px';st.width=TS+'px';st.height=TS+'px';st.zIndex=String(z+1);
+    const o={im,z,x,y,ok:false};im.onload=()=>{o.ok=true;im.classList.add('ok');karoTemizle(gerek)};im.onerror=()=>{o.ok=true};im.src=KR.yol+z+'/'+x+'_'+y+'.webp';karolar.set(k,o);kap.appendChild(im)}
+  karoTemizle(gerek)}
+function karoTemizle(gerek){const w=W(),h=Hh(),gx0=(-tx)/s,gy0=(-ty)/s,gx1=(w-tx)/s,gy1=(h-ty)/s;
+  const hepsi=[...gerek].every(k=>{const o=karolar.get(k);return o&&o.ok});
+  for(const [k,o] of karolar){if(gerek.has(k))continue;const TS=KR.t*2**(KR.z-o.z),gor=o.x*TS<gx1&&(o.x+1)*TS>gx0&&o.y*TS<gy1&&(o.y+1)*TS>gy0;
+    if(!gor||o.z>karoZ||(hepsi&&o.z<karoZ)){o.im.remove();karolar.delete(k)}}}
 
 /* ---- iğneler: ekranda sabit boyutlu; çakışan adlar gizlenir (önemliler önce) ---- */
 let pins=[],adlar=[];
 function place(){const w=W(),h=Hh(),rects=[];
   for(const a of adlar){const [x,z]=U(a.lat,a.lon);a.el.style.transform='translate('+(tx+x*s).toFixed(1)+'px,'+(ty+z*s).toFixed(1)+'px) translate(-50%,-50%)'}
-  const gor=[];
-  for(const p of pins){const [x,z]=U(p.y.lat,p.y.lon),sx=tx+x*s,sy=ty+z*s,vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&!(gizli.has(p.y.tur)&&!p.b3)&&!(intro&&!p.b3);   // açılışta yalnız 3B bölgeler
-    p.el.style.display=vis?'':'none';if(!vis)continue;p.el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px)';const kucuk=p.on<500&&!['sehir','mikat','savas'].includes(p.y.tur)&&s<fitS*1.45&&!p.el.classList.contains('sec');   // uzaktan bakınca küçük yerlerin adı yazılmaz
-    p.el.classList.toggle('kucuk',kucuk);gor.push([p,sx,sy,kucuk]);if(!kucuk)rects.push([sx-7,sy-7,sx+7,sy+7])}
+  const gor=[],r=s/fitS,duz=r<1.3?1:r<2.6?2:r<5?3:4;$('hicaz').dataset.duz=duz;
+  for(const a of adlar)a.el.style.display=(a.onem||2)<=duz?'':'none';
+  for(const p of pins){const [x,z]=U(p.y.lat,p.y.lon),sx=tx+x*s,sy=ty+z*s,secili=p.el.classList.contains('sec'),
+      vis=sx>-40&&sx<w+40&&sy>-30&&sy<h+30&&(p.onem<=duz||secili)&&!(gizli.has(p.y.tur)&&p.onem>1);
+    p.el.style.display=vis?'':'none';if(!vis)continue;p.el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px)';const kucuk=false;
+    gor.push([p,sx,sy,kucuk]);rects.push([sx-7,sy-7,sx+7,sy+7])}
   for(const [p,sx,sy,kucuk] of gor){
     if(!p.w){const ow=(p.el.querySelector('.t')||{}).offsetWidth;if(ow>0)p.w=ow}const pw=p.w||p.y.ad.length*8+(p.b3?34:14);
     // ad için dört yer denenir: sağ, sol, üst, alt; hiçbiri boş değilse yalnız nokta kalır (üstüne gelince ad görünür)
@@ -75,7 +98,7 @@ function place(){const w=W(),h=Hh(),rects=[];
   const km=[10,20,50,100,200,300].find(k=>k/KMPX*s>=70)||300,px=km/KMPX*s,sc=$('hzScale');if(sc){sc.firstElementChild.style.width=px.toFixed(0)+'px';sc.lastElementChild.textContent=km+' km'}}
 
 function build(){if(built)return;built=true;
-  $('hzImg').src='assets/harita/hicaz.jpg';const m=$('hzMap');m.style.width=hm.px+'px';m.style.height=hm.pz+'px';
+  $('hzImg').src='assets/harita/hicaz.jpg';if($('hzTiles')&&$('hzTiles').style)$('hzTiles').style.cssText='position:absolute;left:0;top:0;width:'+hm.px+'px;height:'+hm.pz+'px';const m=$('hzMap');m.style.width=hm.px+'px';m.style.height=hm.pz+'px';
   const svg=$('hzSvg');svg.setAttribute('viewBox','0 0 '+hm.px+' '+hm.pz);
   let h='';
   // mîkat halkası: beş mîkatı birleştiren kesik çizgi; Harem: Mekke çevresindeki sınır
@@ -90,11 +113,11 @@ function build(){if(built)return;built=true;
   for(const a of (B.adlar||[])){const e=document.createElement('div');e.className='ad '+(a.tur||'');e.textContent=a.ad;ad.appendChild(e);adlar.push({...a,el:e})}
   // iğneler
   const pe=$('hzPins');pe.innerHTML='';pins=[];
-  for(const y of Y){if(y.gizli)continue;   // şehir içindeki yerler o şehrin kendi listesinde
+  for(const y of Y){
     const b3=!!(y.bolge&&y.id===y.bolge),e=document.createElement('button');e.className='pin '+y.tur+(b3?' b3':'')+(y.bolge?' git':'');
-    e.innerHTML='<i></i><span class="t"></span>';e.querySelector('.t').textContent=y.ad;if(b3){const q=document.createElement('em');q.textContent='3B';e.querySelector('.t').appendChild(q)}
+    e.innerHTML='<i></i><span class="t"></span>';e.querySelector('.t').textContent=y.ad;
     e.setAttribute('aria-label',y.ad+' · '+(TUR[y.tur]||''));e.onclick=ev=>{ev.stopPropagation();if(surukle)return;card(y,true)};pe.appendChild(e);
-    pins.push({y,el:e,b3,on:(y.bolge===here&&b3?1000:b3?500:0)+(ONC[y.tur]||20)})}
+    pins.push({y,el:e,b3,onem:onemOf(y),on:(y.bolge===here&&b3?1000:b3?500:0)+(ONC[y.tur]||20)+(5-onemOf(y))*3})}
   pins.sort((a,b)=>b.on-a.on);
   // bölge listesi ve lejant
   liste();lejant();fit()}
@@ -104,7 +127,7 @@ function liste(){const L=$('hzList');if(!L)return;L.innerHTML='';
     e.innerHTML='<b></b><span></span><em></em>';e.querySelector('b').textContent=R.ad;e.querySelector('span').textContent=R.alt||'';e.querySelector('em').textContent=intro?(k===here?'Açılış bölgesi':'3B gezilebilir'):uzaklik(k);
     e.onclick=()=>{const y=byId[k];if(y)card(y,true)};L.appendChild(e)}}
 function lejant(){const L=$('hzLeg');if(!L)return;L.innerHTML='';
-  for(const [t,ad] of [['sehir','Şehir'],['mikat','Mîkat'],['harem','Harem sınırı'],['durak','Yol durağı'],['savas','Savaş yeri'],['olay','Olay yeri']]){
+  for(const [t,ad] of [['sehir','Şehir'],['antik','Antik kent'],['mikat','Mîkat'],['harem','Harem sınırı'],['savas','Savaş ve seriyye'],['olay','Olay yeri'],['durak','Yol durağı'],['panayir','Panayır'],['dag','Dağ'],['vadi','Vadi'],['kuyu','Kuyu'],['liman','Liman'],['mescit','Mescit']]){
     const e=document.createElement('button');e.className='lg '+t+(gizli.has(t)?' kapali':'');e.textContent=ad;e.setAttribute('aria-pressed',gizli.has(t)?'false':'true');
     e.title=ad+' iğnelerini göster/gizle';e.onclick=()=>{if(gizli.has(t))gizli.delete(t);else gizli.add(t);lejant();place()};L.appendChild(e)}}
 
@@ -122,7 +145,7 @@ function card(y,uc){cur=y;const yil=y.yil?' · '+y.yil:'';$('hzK').textContent=(
   $('hzCard').hidden=false;
   [...($('hzList')||{children:[]}).children].forEach(e=>e.classList.toggle('sec',e.dataset&&e.dataset.id===y.bolge&&y.id===y.bolge));
   pins.forEach(p=>p.el.classList.toggle('sec',p.y===y));
-  if(uc){const zs=Math.max(s,fitS*(y.tur==='sehir'?2.2:2.8));setTimeout(()=>flyTo(y.lat,y.lon,zs),0)}}
+  if(uc){const zs=Math.max(s,fitS*(onemOf(y)<=2?2.7:onemOf(y)===3?5.2:7));setTimeout(()=>flyTo(y.lat,y.lon,zs),0)}}
 
 function open(o){o=o||{};intro=!!o.intro;onKapat=o.onKapat||null;build();
   $('hzT').textContent=intro?'Nereden başlamak istersin?':'Hicaz';
@@ -159,7 +182,7 @@ function sec(){const y=cur;if(!y||!y.bolge){$('hzCard').hidden=true;return}
 /* ---- dokunma, sürükleme, iki parmakla yakınlaştırma, tekerlek ---- */
 let surukle=false;
 (function(){const w=$('hzWrap');if(!w||!w.addEventListener)return;const P=new Map();let d0=0,s0=0,m0=null,bas=null;
-  w.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#hzCard,.hzZoom'))return;P.set(e.pointerId,[e.clientX,e.clientY]);bas=[e.clientX,e.clientY];surukle=false;cancelAnimationFrame(anim);
+  w.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#hzCard,.hzZoom,#hzInfo'))return;P.set(e.pointerId,[e.clientX,e.clientY]);bas=[e.clientX,e.clientY];surukle=false;cancelAnimationFrame(anim);
     if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);s0=s;m0=[(a[0]+b[0])/2,(a[1]+b[1])/2]}});
   w.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),r=w.getBoundingClientRect();
     if(P.size===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if(Math.hypot(e.clientX-bas[0],e.clientY-bas[1])>6){surukle=true;if(w.setPointerCapture)try{w.setPointerCapture(e.pointerId)}catch(_){}}if(surukle){tx+=dx;ty+=dy;apply()}}

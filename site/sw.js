@@ -7,9 +7,9 @@
  *
  * Yeni bir sürümde önbelleği tamamen yenilemek gerekirse SURUM'ü artırın.
  */
-const SURUM = 'mekke600-v23';
+const SURUM = 'mekke600-v24';
 const KABUK = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './hakkinda.html', './manifest.webmanifest',
   './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/apple-touch-icon.png', './ikon/favicon-64.png',
   './dunya/', './dunya/index.html', './dunya/css/style.css', './dunya/icerik/atlas.js', './dunya/icerik/oyun.js', './dunya/icerik/bolgeler.js', './dunya/icerik/medine.js', './dunya/icerik/bedir.js', './dunya/icerik/hudeybiye.js', './dunya/icerik/cirane.js', './dunya/icerik/taif.js', './dunya/data/hicaz.js', './dunya/assets/harita/hicaz.jpg', './dunya/js/hicaz_harita.js', './dunya/js/insan.js', './dunya/js/app.js',
   './dunya/vendor/three.r170.min.js', './dunya/data/dem.js', './dunya/data/routes.js',

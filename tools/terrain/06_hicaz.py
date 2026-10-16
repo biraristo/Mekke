@@ -1,16 +1,18 @@
 """
-6. adım — Hicaz haritası (bölgeler arası geçiş ekranı).
+6. adım — Hicaz haritası (açılış ve bölgeler arası geçiş ekranı).
 
-Girdi : raw/hicaz_genel.bin                  (Copernicus GLO-90 DSM, enlem 20–25, boylam 38–42; tarayıcıda indirildi)
+Girdi : raw/hicaz_glo90_tam.bin             (Copernicus GLO-90 DSM tam çözünürlük, enlem 19–30, boylam 34–43;
+                                             08_hicaz_tarayicida_indir.js ile tarayıcıda indirilir, depoya konmaz)
         ../../site/dunya/icerik/bolgeler.js  (yerler ve yolların ara noktaları; elle yazılır)
-Çıktı : ../../site/dunya/assets/harita/hicaz.jpg   (pişirilmiş kabartma; kuzey yukarı)
-        ../../site/dunya/data/hicaz.js             (const HICAZ = {harita: kapsam, yollar: {ad, temsili, pts:[[lat,lon],…]}})
+Çıktı : ../../site/dunya/assets/harita/hicaz/{z}/{x}_{y}.webp  (karo piramidi; en ince düzey ≈ 46 m/piksel)
+        ../../site/dunya/assets/harita/hicaz.jpg                (genel görünüm; karolar yüklenene kadar)
+        ../../site/dunya/data/hicaz.js                          (const HICAZ = {harita: kapsam ve karo bilgisi, yollar})
 
 Yollar ara noktalar arasında arazi üzerinden en az zahmetli hat olarak bulunur (dik yokuş pahalı, deniz geçilmez).
 Bu, tarihî yolun santim santim izi değildir; Hicret yolu ayrıca "temsilî" diye işaretlidir.
-Çalıştırma: python3 06_hicaz.py  (node gerekir: bolgeler.js okunur)
+Çalıştırma: python3 06_hicaz.py   (node gerekir: bolgeler.js okunur; birkaç dakika sürer)
 """
-import json, math, os, subprocess
+import json, math, os, subprocess, gzip, shutil
 import numpy as np
 from scipy import ndimage as nd
 from PIL import Image
@@ -18,17 +20,23 @@ from skimage.graph import MCP_Geometric
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.join(HERE, '..', '..', 'site', 'dunya')
-b = open(os.path.join(HERE, 'raw', 'hicaz_genel.bin'), 'rb').read()
-HD = json.loads(b[:512].decode().strip()); A = np.frombuffer(b[512:], '<i2').reshape(HD['nr'], HD['nc']).astype(float)
-st = HD['adim_derece']; LATN, LONW = HD['lat_kuzey'], HD['lon_bati']
+b = open(os.path.join(HERE, 'raw', 'hicaz_glo90_tam.bin'), 'rb').read()
+HD = json.loads(b[:2048].decode().strip())
+RAW = np.frombuffer(gzip.decompress(b[2048:]), '<i2').reshape(HD['nr'], HD['nc']); del b
+RST = HD['adim_derece']; RLATN, RLONW = HD['lat_kuzey'], HD['lon_bati']
+# yol bulmak için 3 kat seyreltilmiş ızgara (≈ 270 m)
+A = RAW.reshape(HD['nr'] // 3, 3, HD['nc'] // 3, 3).mean(axis=(1, 3))
+st = RST * 3; LATN, LONW = RLATN, RLONW
 B = json.loads(subprocess.check_output(['node', '-e', "require(process.argv[1]);console.log(JSON.stringify(MEKKE_BOLGELER))",
                                          os.path.join(SITE, 'icerik', 'bolgeler.js')]))
 Y = {y['id']: y for y in B['yerler']}
 
-# harita kapsamı (kuzey yukarı, boylam enlemin kosinüsüyle ölçeklenir)
-LAT0, LAT1, LON0, LON1 = 20.25, 24.97, 38.02, 41.98
+# harita kapsamı (kuzey yukarı, boylam orta enlemin kosinüsüyle ölçeklenir): Tebük ve Akabe'den Tâif'in güneyine
+LAT0, LAT1, LON0, LON1 = 19.8, 30.0, 34.6, 42.3
 KX = math.cos(math.radians((LAT0 + LAT1) / 2))
-HPX = 2700; WPX = int(round(HPX * (LON1 - LON0) * KX / (LAT1 - LAT0)))
+RES = 2400                                   # en ince düzeyde derece başına piksel (≈ 46 m)
+HPX = int(round((LAT1 - LAT0) * RES)); WPX = int(round((LON1 - LON0) * RES * KX))
+T = 512; ZMAX = int(math.ceil(math.log2(max(WPX, HPX) / T)))
 def rc(lat, lon): return (LATN - lat) / st - 0.5, (lon - LONW) / st - 0.5
 
 # --- yollar: zahmet = 1 + eğim cezası; deniz geçilmez
@@ -62,36 +70,100 @@ for k, y in B['yollar'].items():
     yollar[k] = {'ad': y['ad'], 'temsili': bool(y.get('temsili')), 'km': round(L), 'pts': [[round(a, 4), round(c, 4)] for a, c in sm]}
     print(f"{y['ad']}: {round(L)} km, {len(sm)} nokta")
 
-# --- pişirme: yumuşak kabartma + yükseklik renkleri (eski harita tonları); deniz kıyıdan açığa koyulaşır
-la = LAT1 - (np.arange(HPX) + 0.5) * (LAT1 - LAT0) / HPX; lo = LON0 + (np.arange(WPX) + 0.5) * (LON1 - LON0) / WPX
-LO, LA = np.meshgrid(lo, la); R, C = rc(LA, LO)
-Hm = nd.map_coordinates(nd.gaussian_filter(A, 0.7), [R, C], order=3)
-pc = (LAT1 - LAT0) / HPX * 110600
-gz, gxx = np.gradient(Hm, pc)
-def shade(az, alt, ex):
-    L = np.array([math.cos(alt) * math.sin(az), math.sin(alt), -math.cos(alt) * math.cos(az)])
-    nx, nz = -gxx * ex, -gz * ex; nl = np.sqrt(nx * nx + 1 + nz * nz)
-    return (nx * L[0] + L[1] + nz * L[2]) / nl
-sh = 0.62 * shade(math.radians(315), math.radians(42), 3.2) + 0.25 * shade(math.radians(260), math.radians(55), 3.2) + 0.13 * shade(math.radians(0), math.radians(70), 3.2)
-sh = sh / max(np.percentile(sh, 50), 1e-3)
-slp = nd.gaussian_filter(np.hypot(gxx, gz), 1.2)
-rock = np.clip((slp - 0.05) / 0.16, 0, 1)
-stops = [(0, (233, 214, 172)), (250, (228, 205, 160)), (700, (214, 188, 142)), (1200, (196, 170, 128)), (1800, (176, 152, 118)), (2600, (160, 140, 112))]
+def hicaz_js():
+    out = {'harita': {'lat0': LAT0, 'lat1': LAT1, 'lon0': LON0, 'lon1': LON1, 'kx': round(KX, 5), 'px': WPX, 'pz': HPX,
+                      'karo': {'t': T, 'z': ZMAX, 'yol': 'assets/harita/hicaz/'}}, 'yollar': yollar}
+    with open(os.path.join(SITE, 'data', 'hicaz.js'), 'w') as f_:
+        f_.write('/* Üretildi: tools/terrain/06_hicaz.py — elle düzenlemeyin */\nconst HICAZ=' + json.dumps(out, ensure_ascii=False) + ';\n')
+if os.environ.get('SADECE_YOL'):   # yalnız yollar değiştiyse karolar yeniden pişirilmez
+    hicaz_js(); raise SystemExit('yalnız yollar yazıldı')
+
+# --- pişirme: en ince düzey şeritler hâlinde; yükseklik kübik ara değerle inceltilir, gölge bu ince ızgarada hesaplanır
+OUT = os.path.join(SITE, 'assets', 'harita', 'hicaz')
+shutil.rmtree(OUT, ignore_errors=True)
+pc = 1 / RES * 110600                                   # piksel boyu (m)
+stops = [(0, (234, 216, 175)), (250, (229, 207, 162)), (700, (216, 190, 144)), (1200, (198, 172, 130)), (1800, (178, 154, 120)), (2600, (160, 140, 112))]
 hs = np.array([q[0] for q in stops], float); cs = np.array([q[1] for q in stops], float)
-col = np.stack([np.interp(Hm, hs, cs[:, i]) for i in range(3)], -1)
-rk = np.array([138, 116, 96.])
-col = col * (1 - rock[..., None] * 0.55) + rk * rock[..., None] * 0.55
-lit = np.clip(1 + (sh - 1) * 0.62, 0.45, 1.35)
-img = col * lit[..., None]
-sea = Hm <= 1.5
-dsea = nd.distance_transform_edt(sea) * pc / 1000          # kıyıdan km
-t = np.clip(dsea / 40, 0, 1)[..., None]
-seac = np.array([138, 176, 186.]) * (1 - t) + np.array([78, 116, 138.]) * t
-img = np.where(sea[..., None], seac, img)
-coast = nd.binary_dilation(sea, iterations=1) & ~sea
-img[coast] = img[coast] * 0.55 + np.array([70, 58, 46.]) * 0.45
-Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(SITE, 'assets', 'harita', 'hicaz.jpg'), quality=84)
-out = {'harita': {'lat0': LAT0, 'lat1': LAT1, 'lon0': LON0, 'lon1': LON1, 'kx': round(KX, 5), 'px': WPX, 'pz': HPX}, 'yollar': yollar}
-with open(os.path.join(SITE, 'data', 'hicaz.js'), 'w') as f:
-    f.write('/* Üretildi: tools/terrain/06_hicaz.py — elle düzenlemeyin */\nconst HICAZ=' + json.dumps(out, ensure_ascii=False) + ';\n')
-print('yazıldı: hicaz.jpg', WPX, 'x', HPX, '· data/hicaz.js')
+rk = np.array([136, 114, 94.])
+# denizde kıyıdan uzaklık (km), kaba ızgarada
+seaC = A <= 0.5
+# küçük adacıklar uzaklık hesabına katılmaz (yoksa açık denizde açık renkli halkalar çıkar)
+lab, n_ = nd.label(~seaC); sz = nd.sum(np.ones_like(lab), lab, index=np.arange(1, n_ + 1))
+ana = np.isin(lab, np.arange(1, n_ + 1)[sz > 4000])
+dkm = nd.distance_transform_edt(~ana) * st * 110.6
+def sea_km(lat, lon):
+    r, c = rc(lat, lon); return nd.map_coordinates(dkm, [r, c], order=1, mode='nearest')
+def shade(gx, gz, az, alt, ex):
+    L = np.array([math.cos(alt) * math.sin(az), math.sin(alt), -math.cos(alt) * math.cos(az)])
+    nx, nz = -gx * ex, -gz * ex; nl = np.sqrt(nx * nx + 1 + nz * nz)
+    return (nx * L[0] + L[1] + nz * L[2]) / nl
+M = 6
+lo_all = LON0 + (np.arange(-M, WPX + M) + 0.5) / (RES * KX)
+ntx, nty = (WPX + T - 1) // T, (HPX + T - 1) // T
+def kaydet(img, z, x, y):
+    d = os.path.join(OUT, str(z)); os.makedirs(d, exist_ok=True)
+    img.save(os.path.join(d, f'{x}_{y}.webp'), quality=74, method=4)
+ref = None
+DENE = [int(v) for v in os.environ.get('DENE', '').split(',') if v]   # yalnız bu şeritler (deneme için)
+for ty in (DENE or range(nty)):
+    y0 = ty * T; rows = np.arange(y0 - M, y0 + T + M)
+    la = LAT1 - (rows + 0.5) / RES
+    rr = (RLATN - la) / RST - 0.5; cc = (lo_all - RLONW) / RST - 0.5
+    r0, r1 = int(rr.min()) - 4, int(rr.max()) + 5; c0, c1 = int(cc.min()) - 4, int(cc.max()) + 5
+    win = RAW[max(r0, 0):r1, max(c0, 0):c1].astype(np.float32)
+    R2, C2 = np.meshgrid(rr - max(r0, 0), cc - max(c0, 0), indexing='ij')
+    Hm = nd.map_coordinates(win, [R2, C2], order=3, mode='nearest'); del R2, C2
+    gz_, gx_ = np.gradient(Hm, pc)
+    sh = 0.6 * shade(gx_, gz_, math.radians(315), math.radians(40), 1.7) + 0.27 * shade(gx_, gz_, math.radians(250), math.radians(55), 1.7) + 0.13 * shade(gx_, gz_, 0, math.radians(72), 1.7)
+    if ref is None: ref = 0.93   # düz zeminin gölge değeri (ölçek)
+    sh = sh / ref
+    slp = nd.gaussian_filter(np.hypot(gx_, gz_), 1.5)
+    rock = np.clip((slp - 0.08) / 0.22, 0, 1)
+    col = np.stack([np.interp(Hm, hs, cs[:, i]) for i in range(3)], -1)
+    col = col * (1 - rock[..., None] * 0.5) + rk * rock[..., None] * 0.5
+    lit = np.clip(1 + (sh - 1) * 0.75, 0.42, 1.32)
+    img = col * lit[..., None]
+    sea = Hm <= 0.6
+    if sea.any():
+        LO2, LA2 = np.meshgrid(lo_all, la)
+        t = np.clip(sea_km(LA2, LO2) / 30, 0, 1)[..., None] ** 0.8
+        seac = np.array([140, 178, 188.]) * (1 - t) + np.array([74, 110, 133.]) * t
+        img = np.where(sea[..., None], seac, img)
+        coast = nd.binary_dilation(sea, iterations=1) & ~sea
+        img[coast] = img[coast] * 0.5 + np.array([66, 54, 42.]) * 0.5
+    img = np.clip(img[M:M + T, M:M + WPX], 0, 255).astype(np.uint8)
+    for tx in range(ntx):
+        part = img[:, tx * T:(tx + 1) * T]
+        h_ = min(T, HPX - y0)
+        w_ = part.shape[1]; h_ = min(T, HPX - y0)
+        if w_ == T and h_ == T: kaydet(Image.fromarray(part), ZMAX, tx, ty)
+        else:   # kenar karosu: haritanın dışı saydam
+            tile = np.zeros((T, T, 4), np.uint8); tile[:h_, :w_, :3] = part[:h_]; tile[:h_, :w_, 3] = 255
+            kaydet(Image.fromarray(tile, 'RGBA'), ZMAX, tx, ty)
+    print(f'şerit {ty + 1}/{nty}', flush=True)
+if DENE: raise SystemExit('deneme bitti')
+# üst düzeyler: dört alt karo birleşip yarıya iner
+for z in range(ZMAX - 1, -1, -1):
+    f = 2 ** (ZMAX - z); nx_, ny_ = (WPX + T * f - 1) // (T * f), (HPX + T * f - 1) // (T * f)
+    for y in range(ny_):
+        for x in range(nx_):
+            big = Image.new('RGBA', (2 * T, 2 * T), (0, 0, 0, 0))
+            for dy in (0, 1):
+                for dx in (0, 1):
+                    pth = os.path.join(OUT, str(z + 1), f'{2 * x + dx}_{2 * y + dy}.webp')
+                    if os.path.exists(pth): big.paste(Image.open(pth).convert('RGBA'), (dx * T, dy * T))
+            sm = big.resize((T, T), Image.LANCZOS)
+            full = sm.getextrema()[3][0] == 255
+            kaydet(sm.convert('RGB') if full else sm, z, x, y)
+    print('düzey', z, nx_, 'x', ny_, flush=True)
+# genel görünüm (düzey 2 birleşik)
+z = 2; f = 2 ** (ZMAX - z); ov = Image.new('RGB', ((WPX + f - 1) // f, (HPX + f - 1) // f), (205, 178, 135))
+for y in range((HPX + T * f - 1) // (T * f)):
+    for x in range((WPX + T * f - 1) // (T * f)):
+        t_ = Image.open(os.path.join(OUT, str(z), f'{x}_{y}.webp')).convert('RGBA'); ov.paste(t_, (x * T, y * T), t_)
+ov.save(os.path.join(SITE, 'assets', 'harita', 'hicaz.jpg'), quality=82)
+out = {'harita': {'lat0': LAT0, 'lat1': LAT1, 'lon0': LON0, 'lon1': LON1, 'kx': round(KX, 5), 'px': WPX, 'pz': HPX,
+                  'karo': {'t': T, 'z': ZMAX, 'yol': 'assets/harita/hicaz/'}}, 'yollar': yollar}
+with open(os.path.join(SITE, 'data', 'hicaz.js'), 'w') as f_:
+    f_.write('/* Üretildi: tools/terrain/06_hicaz.py — elle düzenlemeyin */\nconst HICAZ=' + json.dumps(out, ensure_ascii=False) + ';\n')
+print('yazıldı: karolar', WPX, 'x', HPX, 'z0..', ZMAX, '· hicaz.jpg · data/hicaz.js')
