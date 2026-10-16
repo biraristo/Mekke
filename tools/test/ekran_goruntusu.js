@@ -67,6 +67,11 @@ const GORUNUMLER_MD = [
   { ad: 'M8-hicaz', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: "T.HZ().open();setTimeout(()=>T.HZ().card(MEKKE_BOLGELER.yerler.find(y=>y.id==='ebva')),300)" },
 ];
 if (BOLGE === 'medine') { GORUNUMLER.length = 0; GORUNUMLER.push(...GORUNUMLER_MD); }
+else if (BOLGE) { GORUNUMLER.length = 0;   // küçük bölgeler: açılış, iki gezi noktası, harita
+  const yer = i => `const p=T.P[${i}]||T.P[0];T.setView(p.view[0]+(p.view[0]-p.look[0])*2,p.view[1]+(p.view[1]-p.look[1])*2,14,Math.atan2(p.view[0]-p.look[0],p.view[1]-p.look[1]),-0.18,1)`;
+  GORUNUMLER.push({ ad: 'X1-acilis', x: -2400, z: 3000, alt: 1800, yaw: Math.atan2(-2400, 3000), pitch: -0.45, saat: 1, ui: true, post: 'T.openPick()' },
+    { ad: 'X2-yer', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, pre: yer(0) }, { ad: 'X3-yer', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 2, pre: yer(1) },
+    { ad: 'X4-harita', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: 'T.mapOpen(0,0,3)' }); }
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ktx2': 'image/ktx2' };
 

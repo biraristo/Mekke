@@ -29,7 +29,7 @@ Temel sahne **600'lü yılların Mekke'si**dir; Kâbe Kureyş'in 605'teki yenide
 | 8 | **Karakterler ve diyaloglar** | Konuşulabilen 8–10 karakter | |
 | 9 | **İkinci dönem** | İslâm'ın doğuşu (610–622) ve dönem geçişi | |
 | B1 | **Bölgeler: Hicaz haritası ve Medine** | Bölge düğmesi, kervanla geçiş, mîkat durağı; Medine 3B dünyası | ✅ İlk sürüm |
-| B2 | **Bölgeler: yeni dünyalar** | Bedir, Tâif ve Huneyn, Hudeybiye–Ten'îm–Ci'râne (geniş Mekke) | Sırada |
+| B2 | **Bölgeler: yeni dünyalar** | Bedir, Hudeybiye, Ci'râne ve Huneyn, Tâif; Mekke'de Ten'îm | ✅ İlk sürüm |
 | K1 | **Katman: Putlar dönemi ve put kırma oyunu** | Fetih öncesi Kâbe ve çevresi temsilî putlarla; Fetih'te putların kırılması oyun olarak (kutsal anda puan yok kuralına uygun kurgu) | Sonraki katman |
 | K2 | **Katman: Mekke'nin Fethi sahnesi** | 630 Fethi; kafilelerin şehre dört yönden girişi (kişiler tasvir edilmeden) | Sonraki katman |
 | K3 | **Katman: NPC'lerle birlikte hac** | Bütün kalabalıkla menâsik: ihram, tavaf, sa'y, Arafat, Müzdelife, Mina | Sonraki katman |

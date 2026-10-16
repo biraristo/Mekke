@@ -96,3 +96,15 @@ Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevre
 - **Okçular Tepesi** bugün aşınmıştır; küçük bir tepe olarak geri konmuştur (temsilî yükseklik).
 - **Hicaz haritasındaki yollar:** Ara noktalardan geçen, arazi üzerinden en az zahmetli hatlar. Mekke–Medine yolu 445 km çıkıyor; kaynaklarda ≈ 450 km. Hicret yolu temsilîdir.
 - **Yerlerin konum etiketleri** `icerik/bolgeler.js` içinde: ölçülmüş / kaynakta geçen / yaklaşık. Yeri tartışmalı olanlar "yaklaşık" etiketlidir: Huneyn, Nahle, Zâtu Irk, Ebvâ, Kudeyd, Gadîr-i Hum, Recî', Ukâz.
+
+## Küçük bölgeler: Bedir, Hudeybiye, Ci'râne ve Huneyn, Tâif
+
+- **Veri:** Copernicus GLO-30. Dört bölge tek dosyada: `tools/terrain/raw/bolgeler_copernicus30.bin` (2048 baytlık JSON başlık ve her bölgenin ofseti).
+- **Üretim:** `python3 07_bolge_arazi.py <bölge>` → `data/<bölge>/dem.js` ve `assets/harita/<bölge>/`.
+- **Yollar:** `BOLGE=<bölge> python3 03_yollari_cikar.py` (yön yolları, temsilî).
+- **Başlangıç noktaları:**
+  - Bedir kuyuları (23.7792, 38.7914)
+  - Hudeybiye / eş-Şümeysî (21.444, 39.611)
+  - Ci'râne (21.5617, 40.0381)
+  - Tâif (21.2703, 40.4158)
+- **Yeri yaklaşık ya da temsilî olanlar:** Bedir'deki iki yamaç, Arîş ve kuyular; Rıdvân ağacı; Huneyn vadisi (yeri tartışmalı); Tâif suru, bağlar ve ordugâh. İçerik dosyalarında (`icerik/<bölge>.js`) her yerin etiketi ve kaynağı yazılıdır.

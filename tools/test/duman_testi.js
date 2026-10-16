@@ -88,7 +88,7 @@ Promise.resolve(app).then(() => {
     const need = (L, word, where) => { const a = L.find(a => a.t.includes(word)); if (!a) fail(where + ': "' + word + '" eylemi çıkmadı (' + L.map(a => a.t).join(', ') + ')'); return a; };
     const settle = n => { for (let i = 0; i < (n || 60); i++) { T.flyDone(); run(1); } };
     // her mekânda o yerde yapılan eylem çıkmalı
-    need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
+    if (!process.env.BOLGE || ['mekke', 'medine'].includes(process.env.BOLGE)) need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
     if (process.env.DOKUM && T.vgeo) { const o=[]; for (const [x,z] of [[0,200],[0,-300],[200,-800],[-300,0],[-500,500],[100,100]]) o.push(`${x},${z}: geo ${Math.round(T.vgeo(x,z))} şerit ${Math.round(T.laneDist(x,z))}`); console.log(o.join(' | ')); }
     if (process.env.DOKUM) { fs.writeFileSync(process.env.DOKUM, JSON.stringify({ houses: T.houses.map(h => [h.x, h.z, h.w, h.d, h.ry]), lanes: T.lanes.map(l => l.pts), wadi: (globalThis.window && window.__wadi) || globalThis.__wadi || [] })); console.log('döküm yazıldı'); process.exit(0); }
     if (process.env.DBG2) { console.log('yakın engeller', JSON.stringify(T.obsAt(6, 42, 8).map(o => o.o ? { x: Math.round(o.o.x*10)/10, z: Math.round(o.o.z*10)/10, hw: o.o.hw, hd: o.o.hd } : o))); process.exit(0); }
@@ -97,7 +97,12 @@ Promise.resolve(app).then(() => {
       T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }
     T.mapOpen(0, -200, 2); T.mapCard('kabe'); T.layer('kab', false); T.layer('kab', true); run(3); console.log('harita tamam · bulunduğun yer: ' + T.where());
     { const hz = T.HZ && T.HZ(); if (!hz) fail('Hicaz haritası kurulmadı'); hz.open(); for (const y of globalThis.MEKKE_BOLGELER.yerler) hz.card(y); hz.close(); console.log('Hicaz haritası tamam · ' + globalThis.MEKKE_BOLGELER.yerler.length + ' yer, ' + Object.keys(globalThis.HICAZ.yollar).length + ' yol'); }
-    if (process.env.BOLGE === 'medine') {   // Medine: yerler, kuyular, mîkatta ihram, mescitte namaz, hurmalıklar
+    if (process.env.BOLGE && !['mekke', 'medine'].includes(process.env.BOLGE)) {   // küçük bölgeler: yerler, başlangıç listesi, mîkat eylemi
+      const RGx = globalThis.MEKKE_BOLGE_ICERIK[process.env.BOLGE], ids = new Set(T.P.map(p => p.id));
+      for (const [id] of RGx.baslangic) if (!ids.has(id)) fail('başlangıç yeri eksik: ' + id);
+      const mi = RGx.ayar.mikat; if (mi) { need(at(mi.x + 5, mi.z + 5), 'ihrama gir', 'mîkat').f(); if (!T.RITE.ihram) fail('ihrama girilmedi'); T.RITE.busy = false; }
+      console.log(process.env.BOLGE + ' tamam · yer ' + T.P.length + ' · kuyu ' + T.WELLS.length + (globalThis.__bag ? ' · bağ ' + globalThis.__bag : '') + (globalThis.__hurma ? ' · hurma ' + globalThis.__hurma : ''));
+    } else     if (process.env.BOLGE === 'medine') {   // Medine: yerler, kuyular, mîkatta ihram, mescitte namaz, hurmalıklar
       const ids = new Set(T.P.map(p => p.id)); for (const id of ['mescid', 'kuba', 'uhud', 'hendek', 'baki', 'kibleteyn', 'zulhuleyfe']) if (!ids.has(id)) fail('Medine yeri eksik: ' + id);
       if (T.WELLS.length < 4) fail('Medine kuyuları az: ' + T.WELLS.length); for (const w of T.WELLS) need(at(w.x + 2.6, w.z), 'su çek', w.k.ad);
       need(at(-6870, 5940), 'İhrama gir', 'Zülhuleyfe').f(); if (!T.RITE.ihram) fail('ihrama girilmedi'); T.RITE.busy = false;
@@ -105,6 +110,7 @@ Promise.resolve(app).then(() => {
       if (!(globalThis.__hurma > 500)) fail('hurmalık az: ' + globalThis.__hurma);
       console.log('Medine tamam · yer ' + T.P.length + ' · kuyu ' + T.WELLS.length + ' · hurma ' + globalThis.__hurma + ' · ihram ve namaz düğmeleri');
     } else {
+    need(at(-3920, -5870), 'Umre için ihrama gir', "Ten'îm").f(); T.RITE.ihram = false; T.RITE.busy = false;
     // belgelenmiş Mekke: her kuyuda su çekilir, belgeli evlerin önünde bilgi düğmesi çıkar, panayır kurulu
     const atl = T.P.filter(p => p.atlas);
     if (atl.length < 25) fail('atlas yerleri az: ' + atl.length);

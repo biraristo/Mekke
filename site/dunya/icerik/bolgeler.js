@@ -18,8 +18,16 @@ globalThis.MEKKE_BOLGELER = {
       veri: ['data/dem.js', 'data/routes.js'],
       bilgi: "Kâbe'nin bulunduğu vadi şehri. Kureyş'in yurdu, hac ve ticaret merkezi." },
     medine: { ad: 'Medine', alt: 'Mescid-i Nebevî, Kubâ, Uhud', lat: 24.46720, lon: 39.61110,
-      veri: ['data/medine/dem.js', 'data/medine/routes.js'],
+      veri: ['data/medine/dem.js', 'data/medine/routes.js', 'icerik/medine.js'],
       bilgi: "Hicret'ten önceki adı Yesrib. Harralar (kara lav taşı düzlükleri) arasında, hurmalıkları ve kuyularıyla bir vaha şehri." },
+    bedir: { ad: 'Bedir', alt: 'Kuyular, iki yamaç, Arîş', lat: 23.7792, lon: 38.7914,
+      veri: ['data/bedir/dem.js', 'data/bedir/routes.js', 'icerik/bedir.js'], bilgi: "Kuyuları olan panayır yeri; 624'te Bedir Savaşı." },
+    hudeybiye: { ad: 'Hudeybiye', alt: 'Rıdvân ağacı, antlaşma', lat: 21.4440, lon: 39.6110,
+      veri: ['data/hudeybiye/dem.js', 'data/hudeybiye/routes.js', 'icerik/hudeybiye.js'], bilgi: "Harem sınırındaki su başı; 628'de Rıdvân Biatı ve Hudeybiye Antlaşması." },
+    cirane: { ad: "Ci'râne", alt: 'Umre ihramı, Huneyn vadisi', lat: 21.5617, lon: 40.0255,
+      veri: ['data/cirane/dem.js', 'data/cirane/routes.js', 'icerik/cirane.js'], bilgi: "Harem dışındaki su başı; 630'da Huneyn'den sonra umre buradan yapıldı." },
+    taif: { ad: 'Tâif', alt: 'Sur, bağlar, Sakîf yurdu', lat: 21.2703, lon: 40.4158,
+      veri: ['data/taif/dem.js', 'data/taif/routes.js', 'icerik/taif.js'], bilgi: "Serât dağlarında, bağları ve bahçeleriyle serin şehir; Sakîf'in yurdu." },
   },
   // haritada yolculuk süresi hesabı: kervan günde yaklaşık 40 km
   kervanKmGun: 40,
@@ -27,7 +35,7 @@ globalThis.MEKKE_BOLGELER = {
   yerler: [
     { id: 'mekke', ad: 'Mekke', tur: 'sehir', lat: 21.42250, lon: 39.82621, etiket: 'olculmus', bolge: 'mekke' },
     { id: 'medine', ad: 'Medine', tur: 'sehir', lat: 24.46720, lon: 39.61110, etiket: 'olculmus', bolge: 'medine' },
-    { id: 'taif', ad: 'Tâif', tur: 'sehir', lat: 21.2703, lon: 40.4158, etiket: 'olculmus',
+    { id: 'taif', ad: 'Tâif', tur: 'sehir', lat: 21.2703, lon: 40.4158, etiket: 'olculmus', bolge: 'taif',
       bilgi: "Sakîf kabilesinin serin dağ şehri; bağları ve bahçeleriyle bilinir. 619'da Tâif yolculuğu, 630'da Tâif kuşatması.", kaynak: 'TDV İslâm Ansiklopedisi, "Tâif"' },
 
     // mîkatlar: hacı ve umreci buradan ihramsız geçemez
@@ -43,17 +51,17 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Irak yönünden gelenlerin mîkatı; Mekke'nin yaklaşık 90 km kuzeydoğusunda (bugün ed-Darîbe yakını).", kaynak: 'Ebû Dâvûd, Menâsik 9; Saudipedia, "Miqat Dhat Irq"' },
 
     // Harem sınırı noktaları (Mekke)
-    { id: 'tenim', ad: "Ten'îm", tur: 'harem', lat: 21.4757, lon: 39.7883, etiket: 'olculmus',
+    { id: 'tenim', ad: "Ten'îm", tur: 'harem', lat: 21.4757, lon: 39.7883, etiket: 'olculmus', bolge: 'mekke', yer: 'tenim',
       bilgi: "Harem'in Mekke'ye en yakın sınırı (Medine yolu üzerinde). Mekke'de bulunanlar umre için ihrama burada, Harem'in dışında girer. Bugün Mescid-i Âişe buradadır.", kaynak: 'TDV İslâm Ansiklopedisi, "Harem"' },
-    { id: 'hudeybiye', ad: 'Hudeybiye', tur: 'olay', yil: 628, lat: 21.444, lon: 39.611, etiket: 'kaynakta',
+    { id: 'hudeybiye', ad: 'Hudeybiye', tur: 'olay', yil: 628, lat: 21.444, lon: 39.611, etiket: 'kaynakta', bolge: 'hudeybiye',
       bilgi: "Harem sınırında, Cidde yolunda. 628'de umre için gelen Müslümanlar burada durduruldu; Rıdvân Biatı ve Hudeybiye Antlaşması burada oldu. Bugün eş-Şümeysî.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Hudeybiye Antlaşması"' },
-    { id: 'cirane', ad: "Ci'râne", tur: 'harem', yil: 630, lat: 21.5617, lon: 40.0381, etiket: 'kaynakta',
+    { id: 'cirane', ad: "Ci'râne", tur: 'harem', yil: 630, lat: 21.5617, lon: 40.0255, etiket: 'kaynakta', bolge: 'cirane',
       bilgi: "Harem sınırında. 630'da Huneyn'den sonra ganimetler burada paylaştırıldı; buradan umre için ihrama girildi.", kaynak: 'TDV İslâm Ansiklopedisi, "Ci\'râne"' },
 
     // Mekke'ye yakın olay yerleri
     { id: 'merruzzahran', ad: 'Merrüzzahrân', tur: 'olay', yil: 630, lat: 21.617, lon: 39.700, etiket: 'kaynakta',
       bilgi: "Bugünkü Vâdî Fâtıma. 630'da Fetih için gelen ordu burada konakladı; geceleyin yakılan binlerce ateş Mekke'den görüldü.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Mekke\'nin Fethi"' },
-    { id: 'huneyn', ad: 'Huneyn', tur: 'savas', yil: 630, lat: 21.48, lon: 40.07, etiket: 'yaklasik',
+    { id: 'huneyn', ad: 'Huneyn', tur: 'savas', yil: 630, lat: 21.48, lon: 40.07, etiket: 'yaklasik', bolge: 'cirane', yer: 'huneyn',
       bilgi: "Mekke ile Tâif arasındaki vadi. 630'da Hevâzin ve Sakîf ile yapılan Huneyn Savaşı (Tevbe 9:25). Tam yeri tartışmalıdır.", kaynak: 'Tevbe 9:25; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Huneyn Gazvesi"' },
     { id: 'nahle', ad: 'Batn-ı Nahle', tur: 'olay', yil: 619, lat: 21.62, lon: 40.25, etiket: 'yaklasik',
       bilgi: "Mekke ile Tâif arasındaki vadi. Tâif dönüşünde burada Kur'an okunurken bir grup cinin dinlediği anlatılır (Ahkâf 46:29; Cin sûresi).", kaynak: 'Ahkâf 46:29; İbn Hişam, es-Sîre' },
@@ -71,13 +79,13 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Cuhfe yakınında bir su birikintisi. Veda Haccı dönüşünde burada konaklanıp hutbe okundu.", kaynak: 'TDV İslâm Ansiklopedisi, "Gadîr-i Hum"' },
     { id: 'ebva', ad: 'Ebvâ', tur: 'durak', yil: 577, lat: 23.07, lon: 39.10, etiket: 'yaklasik',
       bilgi: "Râbiğ bölgesinde, Mekke–Medine yolu üzerinde bir köy. Hz. Âmine burada vefat etti ve defnedildi. 623'te ilk gazve (Ebvâ) buraya yapıldı.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Âmine"' },
-    { id: 'bedir', ad: 'Bedir', tur: 'savas', yil: 624, lat: 23.780, lon: 38.791, etiket: 'olculmus',
+    { id: 'bedir', ad: 'Bedir', tur: 'savas', yil: 624, lat: 23.780, lon: 38.791, etiket: 'olculmus', bolge: 'bedir',
       bilgi: "Medine'nin yaklaşık 150 km güneybatısında, kuyuları olan bir panayır yeri. 624'te Bedir Savaşı burada oldu (Âl-i İmrân 3:123; Enfâl sûresi).", kaynak: 'Âl-i İmrân 3:123; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Bedir Gazvesi"' },
 
     // Medine'deki yerler (haritada; 3D dünyada da gezi noktası)
-    { id: 'kuba', ad: 'Kubâ', tur: 'mescit', yil: 622, lat: 24.4393, lon: 39.6172, etiket: 'olculmus', bolge: 'medine', yer: 'kuba' },
-    { id: 'uhud', ad: 'Uhud', tur: 'savas', yil: 625, lat: 24.5017, lon: 39.6136, etiket: 'olculmus', bolge: 'medine', yer: 'uhud' },
-    { id: 'hendek', ad: 'Hendek', tur: 'savas', yil: 627, lat: 24.4780, lon: 39.5990, etiket: 'kaynakta', bolge: 'medine', yer: 'hendek' },
+    { id: 'kuba', gizli: true, ad: 'Kubâ', tur: 'mescit', yil: 622, lat: 24.4393, lon: 39.6172, etiket: 'olculmus', bolge: 'medine', yer: 'kuba' },
+    { id: 'uhud', gizli: true, ad: 'Uhud', tur: 'savas', yil: 625, lat: 24.5017, lon: 39.6136, etiket: 'olculmus', bolge: 'medine', yer: 'uhud' },
+    { id: 'hendek', gizli: true, ad: 'Hendek', tur: 'savas', yil: 627, lat: 24.4780, lon: 39.5990, etiket: 'kaynakta', bolge: 'medine', yer: 'hendek' },
   ],
   // ana yol ve Hicret yolu: ara noktalar; çizgiler arazi üzerinden hesaplanır (tools/terrain/06_hicaz.py)
   yollar: {

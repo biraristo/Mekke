@@ -108,3 +108,45 @@ globalThis.MEKKE_MEDINE = {
     ],
   },
 };
+/* Dünya ayarları (yerleşim, açılış, yollar, eylemler). Sayılar metre; yerleri temsilîdir. */
+MEKKE_MEDINE.ayar = {
+  merkez: { ad: 'Mescid', ile: "Mescid-i Nebevî'ye", alan: { x: 5, z: 0, w: 74, d: 62 }, nerede: 'Mescid-i Nebevî' },
+  // sokaklar: 0 kuzey, 1 doğu (Bakî), 2 batı çarşı caddesi (düz), 3–6 vadiyi izler
+  sokaklar: [
+    { w: 7, pts: [[0, -36], [-60, -700], [-100, -1400]] }, { w: 8, pts: [[46, 0], [300, 10], [497, 0]] },
+    { w: 14, pts: [[-40, -10], [-300, -60], [-620, -120]] }, { w: 7, pts: [[0, 36], [150, 800], [300, 1500]] },
+    { w: 7, pts: [[-30, 30], [-600, 700], [-1226, 1400]] }, { w: 6, pts: [[-30, -30], [-600, -600], [-1226, -1194]] },
+    { w: 6, pts: [[40, 36], [300, 300], [600, 600]] }],
+  carsi: true,
+  bos: [[560, 0, 80], [243, -3738, 45], [-314, 133, 45], [142, -3572, 70], [-6890, 5927, 70], [618, 3085, 32], [-3253, -1858, 24], [-470, -90, 60], [-1260, -1120, 120]],
+  koyler: [[618, 3085], [1900, 3900], [-2900, -1700], [1400, -700], [-700, -2400], [-1800, 900]],
+  vg: { s: 12, x0: -4200, z0: -4500, nx: 701, nz: 751 }, rl: 4300,
+  vadi: [[700, 3900], [-1400, -4000]],
+  uclar: { st: 90, xr: 4000, z0: -4300, z1: 4300, g: 800, n: 70 },
+  ev: [-4300, 4300, 4100, 120, 110, 520],
+  vx: [-9000, 9000, -9000, 9000],
+  sik: { x: [[142, 70], [618, 50], [-1260, 90]], z: [[-3572, 70], [3085, 50], [-1120, 90]] },
+  tepeler: [[142, -3572, 14, 38]],
+  develer: [[-700, -150, 8, Math.PI / 2, 'line'], [-400, -900, 6, 0.2, 'herd'], [-6850, 5880, 10, 0, 'herd'], [700, 2950, 5, 0, 'herd'], [-1500, 1700, 7, 2.4, 'line']],
+  suruler: [[-1500, -2600], [800, -2900], [-2600, -900], [-2000, 2400], [1500, 1800], [-900, 3300], [2400, -500], [-4200, 600], [-5600, 4200], [300, -3200]],
+  esek: [-460, -150],
+  toplanma: [[-460, -90, 45, 60], [-250, -50, 25, 25], [640, 3060, 30, 18], [-6860, 5900, 40, 20], [-300, 130, 30, 12]],
+  patikalar: [["Sel' patikası", -1260, -1120], ['Uhud patikası', 1340, -4980]],
+  acilis: { x: -2600, z: 4300, alt: 2600, pitch: -0.5 },
+  hurma: { max: 6500, g0: 60, g1: 1000 },
+  mikat: { x: -6890, z: 5927, r: 90, ad: 'Zülhuleyfe' },
+  mescitler: [[0, 0, 'Mescid-i Nebevî', 25], [618, 3085, 'Kubâ Mescidi', 13], [-3253, -1858, 'Kıbleteyn Mescidi', 9]],
+  yapilar: [
+    { t: 'nebevi' },
+    { t: 'mescit', x: 618, z: 3085, w: 26, d: 26, golge: 7, h: 3.2, kapi: -4 },        // Kubâ
+    { t: 'mescit', x: -3253, z: -1858, w: 18, d: 16, golge: 5, h: 3.0, kapi: -2 },     // Kıbleteyn
+    { t: 'mezar', x: 560, z: 0, r: 62, n: 290, pf: true },                             // Bakî
+    { t: 'mezar', x: 243, z: -3738, r: 22, n: 60 },                                    // Uhud şehitliği
+    { t: 'hendek', pts: [[-2750, -950], [-2150, -1250], [-1500, -1420], [-900, -1520], [-300, -1600], [300, -1640], [900, -1580], [1500, -1420]] },
+    { t: 'agac', pts: [[-6890, 5915], [-6870, 5950], [-6915, 5935]] },                 // Zülhuleyfe'deki ağaç (şecere)
+    { t: 'kamp', x: -6860, z: 5960, o: { tents: 8, camels: 14, fires: 2, r0: 16, r1: 44 } },
+    { t: 'kamp', x: -760, z: -260, o: { tents: 0, camels: 8, fires: 0, r0: 6, r1: 20 } },
+  ],
+  giris: "Medine: harralar arasında, hurmalıkları ve kuyularıyla bir vaha şehri. Mescid-i Nebevî, Kubâ, Uhud, Hendek ve Bakî'yi gerçek arazisi üzerinde dolaşın. Başka bölgeye geçmek için sol üstteki Bölge düğmesine dokunun.",
+};
+(globalThis.MEKKE_BOLGE_ICERIK = globalThis.MEKKE_BOLGE_ICERIK || {}).medine = MEKKE_MEDINE;

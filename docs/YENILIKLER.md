@@ -162,3 +162,21 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 158. Zülhuleyfe'de "İhrama gir" ve telbiye; mescitlerde "İki rekât namaz kıl" (puan yok).
 159. Medine'de pusulada **Kıble** yönü.
 160. Ortak odada herkes kendi bölgesinde görünür; odadakilerin kaçının hangi bölgede olduğu yazar.
+
+## Dört yeni bölge (16 Ekim 2026, akşam)
+161. **Bedir:**
+   - Kuyular ve Arîş (karargâh gölgeliği).
+   - İki yamaç (el-Udvetü'd-dünyâ, el-Udvetü'l-kusvâ) ve iki tarafın konak yerleri.
+   - Bedir şehitliği ve kervanın sahil yolu.
+   - Savaş gösterilmez; yerler kartla anlatılır.
+162. **Hudeybiye:** kuyu, Rıdvân ağacı, kurbanlık develeriyle konak yeri, Harem sınır taşları ve antlaşma kartı. Burada "Umre için ihrama gir" var.
+163. **Ci'râne ve Huneyn:** umre için ihram yeri, ganimetlerin paylaştırıldığı yer (develer ve koyun sürüleri), Huneyn vadisi.
+164. **Tâif:**
+   - Surlu şehir ve Sakîf yurdu.
+   - Üzüm bağları ve Utbe ile Şeybe'nin bağı (Addâs).
+   - Kuşatma ordugâhı ve Vecc vadisi.
+165. **Mekke'de Ten'îm:** Harem sınır taşları ve "Umre için ihrama gir".
+166. Hicaz haritasından bütün bölgelere kervanla gidilir. Aynı yol üzerindeki yerler arasında yol izlenir, ötekiler arasında kuş uçuşu uzaklık gösterilir.
+167. Tâif'ten Mekke'ye giderken **Karnü'l-Menâzil**, Medine'den giderken **Zülhuleyfe** mîkat durağı.
+168. **Günlük kıyafetli beden:** Mekke dışındaki bölgelerde erkek oyuncu entari ve sarıkla gezer; ihrama girince ihramlı bedene geçer.
+169. Pusulada kıble yönü bütün bölgelerde (Mekke dışında) görünür.

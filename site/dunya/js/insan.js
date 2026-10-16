@@ -33,6 +33,8 @@ window.MEKKE_INSAN = function (THREE) {
   const M = {
     ihram: new THREE.MeshStandardMaterial({ color: 0xf3f0e8, map: bez, roughness: 0.96, side: THREE.DoubleSide }),
     elbise: new THREE.MeshStandardMaterial({ color: 0xeee8dc, map: bez, roughness: 0.95, side: THREE.DoubleSide }),
+    kaftan: new THREE.MeshStandardMaterial({ color: 0xc9b38c, map: bez, roughness: 0.96, side: THREE.DoubleSide }),   // günlük entari
+    sarik: new THREE.MeshStandardMaterial({ color: 0xe9e2d2, map: bez, roughness: 0.95, side: THREE.DoubleSide }),
     deri: new THREE.MeshStandardMaterial({ color: 0xb4825c, roughness: 0.62 }),
     sac: new THREE.MeshStandardMaterial({ color: 0x1d1612, roughness: 0.85 }),
     nalin: new THREE.MeshStandardMaterial({ color: 0x5e3f27, roughness: 0.8 }),
@@ -96,9 +98,10 @@ window.MEKKE_INSAN = function (THREE) {
   }
 
   /* ---------- oyuncu bedeni ---------- */
-  function oyuncu(woman) {
+  // gunluk: ihramsız, günlük kıyafet (erkekte uzun entari ve sarık; kadında tesettürlü elbise zaten aynı)
+  function oyuncu(woman, gunluk) {
     const g = new THREE.Group(), p = {};
-    const deri = M.deri, bezM = woman ? M.elbise : M.ihram;
+    const deri = M.deri, bezM = woman ? M.elbise : gunluk ? M.kaftan : M.ihram;
     const hips = grup(g, 0, 0.95, 0); p.hips = hips;
     mesh(govde([[0.13, -0.11], [0.158, -0.04], [0.152, 0.06]], 18, 0.72), deri, hips);
     // bacaklar: uyluk → diz → baldır → ayak (nalın)
@@ -117,7 +120,7 @@ window.MEKKE_INSAN = function (THREE) {
     p.L = bacak(1); p.R = bacak(-1);
     // gövde
     const sp = grup(hips, 0, 0.06, 0); p.sp = sp;
-    const tor = mesh(govde(TORSO, 22, TZ), (woman ? bezM : deri), sp); if (woman) tor.scale.set(1.12, 1, 1.15);
+    const tor = mesh(govde(TORSO, 22, TZ), (woman || gunluk ? bezM : deri), sp); if (woman || gunluk) tor.scale.set(1.12, 1, 1.15);
     mesh(new THREE.SphereGeometry(0.062, 10, 8), deri, sp, 0.185, 0.43, 0); // omuz yuvarlakları
     mesh(new THREE.SphereGeometry(0.062, 10, 8), deri, sp, -0.185, 0.43, 0);
     const neck = grup(sp, 0, 0.47, 0.0); p.neck = neck;
@@ -142,7 +145,7 @@ window.MEKKE_INSAN = function (THREE) {
       const tb = uzuv(0.013, 0.011, 0.04, 6); mesh(tb, deri, hd, -sx * 0.02, -0.02, 0.03, 0.5, 0, sx * 0.4);
       return { sh, el, hd };
     };
-    p.AL = kol(1, woman); p.AR = kol(-1, woman);
+    p.AL = kol(1, woman || gunluk); p.AR = kol(-1, woman || gunluk);
 
     p.cloth = [];
     if (!woman) {
@@ -151,6 +154,14 @@ window.MEKKE_INSAN = function (THREE) {
       p.hair = mesh(hair, M.sac, head, 0, 0.006, -0.006);
       const brd = new THREE.SphereGeometry(0.079, 14, 8, Math.PI * 0.15, Math.PI * 0.7, Math.PI * 0.45, Math.PI * 0.42); brd.scale(1.02, 0.95, 1.1);
       mesh(brd, M.sac, head, 0, -0.045, 0.016);
+      if (gunluk) {
+        // uzun entari (belden bileğe) ve kuşak; başta sarık
+        const et = govde([[0.17, 0.08], [0.19, -0.05], [0.215, -0.3], [0.235, -0.6], [0.25, -0.82], [0.255, -0.86]], 28, 0.82, true);
+        kivrim(et, 0.012, 9, -0.05, -0.85); p.izar = mesh(et, bezM, hips); p.cloth.push(p.izar);
+        const ks = new THREE.TorusGeometry(0.172, 0.018, 6, 26); ks.rotateX(Math.PI / 2); ks.scale(1, 1, 0.8); mesh(ks, M.nalin, hips, 0, 0.08, 0);
+        const sr = new THREE.TorusGeometry(0.098, 0.03, 8, 22); sr.rotateX(Math.PI / 2 - 0.12); mesh(sr, M.sarik, head, 0, 0.055, -0.004);
+        const kp = new THREE.SphereGeometry(0.1, 16, 8, 0, Math.PI * 2, 0, 1.25); kp.scale(0.95, 0.9, 1.02); mesh(kp, M.sarik, head, 0, 0.03, -0.004);
+      } else {
       // izâr: belden baldıra; üstte kıvrılmış bel
       const iz = govde([[0.168, 0.11], [0.172, 0.06], [0.178, -0.05], [0.196, -0.2], [0.21, -0.42], [0.222, -0.6], [0.228, -0.64]], 28, 0.8, true);
       kivrim(iz, 0.012, 11, 0.0, -0.6);
@@ -161,6 +172,7 @@ window.MEKKE_INSAN = function (THREE) {
       mesh(rida(false), bezM, p.ridaK); mesh(rida(true), bezM, p.ridaI);
       p.ridaI.visible = false;
       p.rides = [p.ridaK.children[0], p.ridaI.children[0]];
+      }
       // sağ kol ıztıbâda açık, değilse ridânın altında: kolları ayrıca örtmeye gerek yok
     } else {
       // başörtüsü: yüzü açık bırakan örtü ve omuzlara inen etek

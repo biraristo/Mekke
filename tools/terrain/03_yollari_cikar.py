@@ -83,6 +83,13 @@ if BOLGE=='mekke':
     R['taif']=route([(16340,7495),(22600,5600)])
     # Hicret yolu (622): Sevr Mağarası'ndan batıya, sahile doğru inen yolun harita içindeki kısmı (temsilî)
     R['hicret']=route([(2382,4998),low((1400,4300)),(-12500,1500)])
+elif BOLGE!='medine':
+    # küçük bölgeler: yön yolları (Mekke, Medine, sahil ve komşu yerlere doğru; hatlar temsilî)
+    W={'bedir':{'medine':[(0,0),(16500,-16500)],'mekke':[(0,0),(5000,16500)],'sahil':[(0,0),(-16500,2500)]},
+       'hudeybiye':{'mekke':[(0,0),(14500,800)],'cidde':[(0,0),(-14800,-3000)]},
+       'cirane':{'mekke':[(0,0),(-12200,1500)],'huneyn':[(0,0),(4600,9090)],'taif':[(4600,9090),(19300,15000)]},
+       'taif':{'mekke':[(0,0),(-14200,-12000)],'ukaz':[(0,0),(16000,-15500)]}}[BOLGE]
+    for k,w in W.items():R[k]=route(w)
 else:
     # Medine (başlangıç Mescid-i Nebevî). Ara noktalar kaynaklardaki yönlere göre; hatlar arazi üzerinden (temsilî)
     R['mekke']=route([(0,0),(-1226,1400),(-6895,5927),(-15500,16500)])          # Zülhuleyfe üzerinden Mekke yolu
