@@ -35,7 +35,7 @@ export class Oda {
     let d; try { d = JSON.parse(msg); } catch (e) { return; }
     const a = ws.deserializeAttachment() || {};
     const num = v => (Number.isFinite(+v) ? Math.round(+v * 10) / 10 : 0);
-    const out = JSON.stringify({ t: 'p', no: a.no, renk: a.renk, x: num(d.x), z: num(d.z), r: num(d.r), k: d.k ? 1 : 0, w: num(d.w) });
+    const out = JSON.stringify({ t: 'p', no: a.no, renk: a.renk, x: num(d.x), z: num(d.z), r: num(d.r), k: d.k ? 1 : 0, w: num(d.w), b: d.b === 'medine' ? 'medine' : 'mekke' });   // b: hangi bölgede
     for (const o of this.state.getWebSockets()) if (o !== ws) { try { o.send(out); } catch (e) {} }
   }
   webSocketClose(ws) { this.bye(ws); }

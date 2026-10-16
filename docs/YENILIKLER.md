@@ -138,3 +138,27 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 138. Haritada ara sokaklar da çiziliyor.
 139. Sel yatağı yeni araziden hesaplandı: Muallâ'dan vadinin en alçak hattını izleyerek Kâbe'nin batısından Mesfele'ye iner; yatağın ortasına ev yapılmaz.
 140. 600/605 dönem ayrımı kaldırıldı: Kâbe tek dönemde, Kureyş'in 605'teki yeniden yapımından sonraki hâliyle. Bilgi kartları birleştirildi.
+
+## Medine ve Hicaz haritası (16 Ekim 2026, öğleden sonra)
+141. **Bölge düğmesi** (sol üstte, başlığın altında): Hicaz haritasını açar.
+142. **Hicaz haritası:** Mekke, Medine ve Tâif arası, kıyı ve dağlar kabartmalı.
+143. Beş mîkat haritada; Harem sınırları da çizili:
+   - Zülhuleyfe, Cuhfe, Karnü'l-Menâzil, Yelemlem, Zâtu Irk;
+   - Ten'îm, Hudeybiye, Ci'râne.
+144. Medine yolu durakları: Merrüzzahrân, Usfân, Kudeyd, Cuhfe, Gadîr-i Hum, Ebvâ (Hz. Âmine'nin kabri), Bedir.
+145. Olay yerleri: Hudeybiye, Huneyn, Batn-ı Nahle, Recî', Ukâz, Bedir. Her birinin kaynaklı kartı var.
+146. Yollar arazi üzerinden çizili: Mekke–Medine (445 km), Bedir yolu, Tâif yolu, Hicret yolu (temsilî).
+147. **Kervanla yolculuk:** Bir bölge seçilince yürümeden geçilir. Geçiş ekranında yol, duraklar, uzaklık ve kaç gün sürdüğü görünür.
+148. Medine'den Mekke'ye giderken **Zülhuleyfe'de mîkat durağı** var: "İhrama gir" ya da devam et.
+149. **Medine dünyası:** Copernicus arazisi; Uhud, Ayr ve Sel' dağları; doğuda ve batıda kara harralar.
+150. **Mescid-i Nebevî:** taş temelli kerpiç duvarlar, hurma gövdesi direkler, hurma dalı gölgelik, Suffe, minber ve doğudaki odalar (hücreler).
+151. **Kubâ** ve **Kıbleteyn** mescitleri.
+152. **Bakî** ve **Uhud şehitliği**: mezar taşları; **Okçular Tepesi**.
+153. **Hendek hattı** (temsilî iz ve toprak set) ve **Sel'** dağına patika.
+154. **Uhud patikası.**
+155. Medine'nin hurmalıkları (2.600 hurma ağacı, bahçeler hâlinde) ve dağınık köyleri: mescidin çevresi, Kubâ, Avâlî ve kabile mahalleleri.
+156. **Medine çarşısı** (tezgâhlar), Musallâ, Seniyyetü'l-Vedâ.
+157. Medine kuyuları (su çekilebilir): Rûme, Erîs, Bîru Hâ, Budâa, Gars.
+158. Zülhuleyfe'de "İhrama gir" ve telbiye; mescitlerde "İki rekât namaz kıl" (puan yok).
+159. Medine'de pusulada **Kıble** yönü.
+160. Ortak odada herkes kendi bölgesinde görünür; odadakilerin kaçının hangi bölgede olduğu yazar.

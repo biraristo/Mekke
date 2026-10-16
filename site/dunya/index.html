@@ -23,11 +23,36 @@
 
   <div id="brand" class="glass">
     <h1><a href="../" title="Ana sayfa" style="color:inherit;text-decoration:none">Mekke <span>·</span> 600+</a></h1>
+    <button id="bolgeBtn" aria-haspopup="dialog" title="Bölge değiştir: Hicaz haritası"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 2.2 6 2v11.6l-6-2V6.2Z" fill="currentColor"/></svg><span id="bolgeAd">Mekke</span><small>Bölge</small></button>
+  </div>
+  <!-- Hicaz haritası: bölgeler arası geçiş, mîkatlar, yol durakları, olay yerleri -->
+  <div id="hicaz" hidden role="dialog" aria-labelledby="hzT">
+    <div class="hzHead">
+      <div><h2 id="hzT">Hicaz</h2><p>Bir yere dokun: bilgisini oku ya da oraya git. Uzak yerlere kervanla gidilir; yolda yürümezsin.</p></div>
+      <button id="hzClose" class="x" aria-label="Kapat">×</button>
+    </div>
+    <div class="hzLeg"><span class="lg sehir">Şehir</span><span class="lg mikat">Mîkat</span><span class="lg harem">Harem sınırı</span><span class="lg durak">Yol durağı</span><span class="lg savas">Savaş yeri</span><span class="lg olay">Olay yeri</span></div>
+    <div id="hzWrap"><div id="hzMap"><img id="hzImg" alt="Hicaz'ın kabartma haritası: Mekke, Medine, Tâif ve aradaki yollar" draggable="false"><svg id="hzSvg" preserveAspectRatio="none"></svg><div id="hzPins"></div></div></div>
+    <div id="hzCard" class="glass" hidden>
+      <button id="hzCardX" class="x" aria-label="Kartı kapat">×</button>
+      <small id="hzK"></small><h3 id="hzN"></h3><p id="hzB"></p><p class="src" id="hzS"></p>
+      <div class="hzAct"><button id="hzGo" class="p"></button></div>
+    </div>
+  </div>
+  <div id="yolculuk" hidden role="dialog" aria-labelledby="yoT">
+    <div class="yoBox glass">
+      <small id="yoK">Kervanla yolculuk</small><h2 id="yoT"></h2><p id="yoS"></p>
+      <div id="yoBar"><i></i></div>
+      <ol id="yoList"></ol>
+      <div id="yoMikat" hidden><b>Zülhuleyfe · Mîkat</b><p>Medine'den Mekke'ye hac ya da umre için gidenler buradan ihramsız geçmez: gusül alınır, ihram örtüleri giyilir, iki rekât namaz kılınır ve niyet edilir.</p>
+        <div class="hzAct"><button id="yoIhram" class="p">İhrama gir, telbiye getir</button><button id="yoGec">İhramsız devam et</button></div></div>
+      <button id="yoAtla">Hemen var</button>
+    </div>
   </div>
 
   <div id="hud">
     <div id="compass" class="glass"><canvas id="cmp" width="600" height="72"></canvas></div>
-    <div id="alt" class="glass">Rakım <b id="altV">–</b> · Kâbe'ye <b id="distV">–</b></div>
+    <div id="alt" class="glass">Rakım <b id="altV">–</b> · <span id="distL">Kâbe'ye</span> <b id="distV">–</b></div>
     <div id="here" class="glass" hidden><span id="hereTxt"></span><button id="hereInfo" aria-label="Bu yer hakkında bilgi">i</button></div>
     <div id="rite" class="glass" hidden><b id="riteT"></b><span id="riteSeg"></span><small id="riteS"></small></div>
   </div>
@@ -162,14 +187,18 @@
 </div>
 
 <!-- veri (araçlarla üretilir: tools/terrain) -->
-<script src="data/dem.js"></script>
-<script src="data/routes.js"></script>
+<script src="icerik/bolgeler.js"></script>
+<!-- bölge verisi: ?bolge=medine → Medine dünyası; yalnız seçilen bölgenin arazisi yüklenir -->
+<script>(function(){var B=window.MEKKE_BOLGELER,b=(new URLSearchParams(location.search).get('bolge')||'mekke').toLowerCase();if(!B.bolgeler[b])b='mekke';window.__MEKKE_BOLGE__=b;
+  B.bolgeler[b].veri.forEach(function(s){document.write('<script src="'+s+'"><\/script>')})})();</script>
+<script src="data/hicaz.js"></script>
 <!-- kütüphaneler -->
 <script src="vendor/three.r170.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- uygulama -->
 <script src="icerik/atlas.js"></script>
 <script src="icerik/oyun.js"></script>
+<script src="icerik/medine.js"></script>
 <script src="js/insan.js"></script>
 <script src="js/app.js"></script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>

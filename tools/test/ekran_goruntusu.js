@@ -54,6 +54,19 @@ const GORUNUMLER = [
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 
+// Medine görünümleri: --bolge=medine
+const BOLGE = (process.argv.find(a => a.startsWith('--bolge=')) || '').slice(8);
+const GORUNUMLER_MD = [
+  { ad: 'M1-medine-havadan', x: -1800, z: 3600, alt: 1500, yaw: Math.atan2(-1800, 3600), pitch: -0.5, saat: 1 },
+  { ad: 'M2-mescid-ici', x: 0, z: 18, alt: 1.65, yaw: 0, pitch: 0.02, saat: 1, cam: 3.2 },
+  { ad: 'M3-mescid-disi', x: -60, z: 70, alt: 22, yaw: Math.atan2(-60, 70), pitch: -0.25, saat: 2 },
+  { ad: 'M4-hurmalik', x: 500, z: 1600, alt: 6, yaw: 0.6, pitch: -0.08, saat: 1 },
+  { ad: 'M5-uhud', x: 260, z: -3300, alt: 30, yaw: 0, pitch: -0.05, saat: 2 },
+  { ad: 'M6-kuba', x: 660, z: 3160, alt: 14, yaw: Math.atan2(42, 75), pitch: -0.2, saat: 1 },
+  { ad: 'M7-harita', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: 'T.mapOpen(0,0,2.5)' },
+  { ad: 'M8-hicaz', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: "T.HZ().open();setTimeout(()=>T.HZ().card(MEKKE_BOLGELER.yerler.find(y=>y.id==='ebva')),300)" },
+];
+if (BOLGE === 'medine') { GORUNUMLER.length = 0; GORUNUMLER.push(...GORUNUMLER_MD); }
 const TUR = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg', '.ktx2': 'image/ktx2' };
 
@@ -91,7 +104,7 @@ function sunucu() {
     return rota.abort(); // yazı tipleri vb. dış kaynaklar bu ortamda yok
   });
   await sayfa.addInitScript(() => { window.__MEKKE_TEST__ = true; });
-  await sayfa.goto(`http://localhost:${port}/dunya/`);
+  await sayfa.goto(`http://localhost:${port}/dunya/` + (BOLGE ? '?bolge=' + BOLGE : ''));
   await sayfa.waitForFunction(() => !document.getElementById('startBtn').disabled, null, { timeout: 180000 });
   await sayfa.evaluate(() => document.getElementById('startBtn').click());
   if (process.argv.includes('--golgesiz')) await sayfa.evaluate(() => document.getElementById('qBtn').click());

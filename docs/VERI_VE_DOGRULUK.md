@@ -82,3 +82,17 @@ Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevre
 ## Şehir atlası ve kabile bölgeleri
 
 `site/dunya/icerik/atlas.js` elle yazılır. Kabile bölgeleri ve tek tek yerler (ev, kuyu, çarşı, geçit) Ezrakî'nin *Ahbâru Mekke* kitabındaki tariflerden ("falanın evinin yanında, filan sokağın ağzında") ve TDV İslâm Ansiklopedisi'nden çıkarıldı. Kesin sınır yoktur; haritada bölgeler kesikli çizgiyle ve "yaklaşıktır" notuyla gösterilir. Başka projelerin (SirahMaps, Bin İmâd) haritalarından konum alınmadı. Her kaydın `kaynak` ve `etiket` alanı vardır.
+
+## Medine ve Hicaz (16 Ekim 2026)
+
+| Veri | Kapsam | Aralık | Dosya |
+|---|---|---|---|
+| Medine bölgesi | enlem 24.30–24.62, boylam 39.42–39.82 (≈ 40 × 35 km) | 30 m (şehir ±5,5 km: 10 m) | `tools/terrain/raw/medine_copernicus30.bin` → `05_medine_arazi.py` → `site/dunya/data/medine/dem.js` |
+| Hicaz genel | enlem 20–25, boylam 38–42 | ≈ 250 m (GLO-90'ın küçültülmüş katmanı) | `tools/terrain/raw/hicaz_genel.bin` → `06_hicaz.py` → `assets/harita/hicaz.jpg`, `data/hicaz.js` |
+
+- Kaynak yine Copernicus DEM (AWS açık veri). Dosyalar tarayıcıda kesilip indirildi.
+- Medine'de başlangıç noktası Mescid-i Nebevî'dir (24.4672 K, 39.6111 D). Zemini veride 607 m çıkıyor; bugün yaklaşık 608 m verilir.
+- **Harralar** (Vâkım ve Vebere): yerleri kaynaklarda bellidir, sınırları elle çizilmiş temsilî çizgilerdir. Haritada koyu, 3B'de kara kaya olarak görünürler.
+- **Okçular Tepesi** bugün aşınmıştır; küçük bir tepe olarak geri konmuştur (temsilî yükseklik).
+- **Hicaz haritasındaki yollar:** Ara noktalardan geçen, arazi üzerinden en az zahmetli hatlar. Mekke–Medine yolu 445 km çıkıyor; kaynaklarda ≈ 450 km. Hicret yolu temsilîdir.
+- **Yerlerin konum etiketleri** `icerik/bolgeler.js` içinde: ölçülmüş / kaynakta geçen / yaklaşık. Yeri tartışmalı olanlar "yaklaşık" etiketlidir: Huneyn, Nahle, Zâtu Irk, Ebvâ, Kudeyd, Gadîr-i Hum, Recî', Ukâz.

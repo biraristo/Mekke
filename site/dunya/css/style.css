@@ -335,3 +335,50 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 .spStay{align-self:center;border:0;background:none;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:6px 10px;min-height:40px}
 @media (max-height:560px){#startPick{top:calc(70px + var(--sat));max-height:calc(100% - 84px - var(--sat) - var(--sab));width:250px;padding:10px;gap:6px}#startPick .spHead p,#spList button span{display:none}#startPick .spHead h2{font-size:16px}#spList button{min-height:40px;padding:6px 10px}}
 @media (max-width:640px){#startPick{left:50%;top:auto;bottom:calc(10px + var(--sab));transform:translateX(-50%);width:calc(100% - 20px);max-height:52%;padding:12px;gap:8px}#startPick .spHead p,#spList button span{display:none}#spList{display:grid;grid-template-columns:1fr 1fr}#spList button{min-height:44px}}
+
+/* ---------- bölge düğmesi ve Hicaz haritası ---------- */
+#bolgeBtn{display:flex;align-items:center;gap:7px;margin-top:6px;background:rgba(230,165,58,.14);border:1px solid rgba(230,165,58,.5);color:var(--ink);border-radius:999px;padding:5px 12px 5px 10px;font:600 14px var(--f-body);cursor:pointer;min-height:34px}
+#bolgeBtn small{color:var(--muted);font-weight:400;font-size:12px;border-left:1px solid var(--line);padding-left:7px}
+#bolgeBtn:hover{background:rgba(230,165,58,.26)}#bolgeBtn svg{color:var(--accent)}
+#hicaz{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 50% 40%,#2a2236 0%,#14101c 100%);display:flex;flex-direction:column;padding:calc(12px + var(--sat)) var(--sar) calc(10px + var(--sab)) var(--sal);gap:8px}
+#hicaz[hidden],#yolculuk[hidden]{display:none}
+.hzHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hzHead h2{margin:0;font-family:var(--f-display);font-size:28px;letter-spacing:.02em;color:var(--accent)}
+.hzHead p{margin:2px 0 0;color:var(--muted);font-size:14px;max-width:46ch}
+#hicaz .x,#hzCard .x{background:none;border:1px solid var(--line);color:var(--ink);width:40px;height:40px;border-radius:12px;font-size:24px;cursor:pointer;flex:none}
+.hzLeg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.lg::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.lg.sehir,.pin.sehir{--c:#e6a53a}.lg.mikat,.pin.mikat{--c:#7fc49a}.lg.harem,.pin.harem{--c:#86bdb3}.lg.durak,.pin.durak{--c:#e9d3a8}.lg.savas,.pin.savas{--c:#d9774f}.lg.olay,.pin.olay{--c:#b48ad8}.pin.mescit{--c:#f2e8d6}
+#hzWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch}
+#hzMap{position:relative;flex:none;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);border:1px solid var(--line)}
+#hzImg{display:block;width:100%;height:100%;user-select:none}
+#hzSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hzSvg .yol{fill:none;stroke:#f3e6c8;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.92}
+#hzSvg .yol.alt{stroke:rgba(40,28,18,.55);stroke-width:4.6}
+#hzSvg .yol.tem{stroke:#c9a0c9;stroke-dasharray:5 4;stroke-width:1.8}
+#hzSvg .harem{fill:rgba(134,189,179,.12);stroke:#86bdb3;stroke-width:1.2;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+#hzSvg .mikat{fill:none;stroke:#7fc49a;stroke-width:1.4;stroke-dasharray:2 4;vector-effect:non-scaling-stroke;opacity:.85}
+#hzSvg .kervan{fill:#ffd27a;stroke:#2a1c0c;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#hzPins{position:absolute;inset:0}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:none;border:0;padding:4px;cursor:pointer;color:var(--ink);font:600 12.5px var(--f-body);white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
+.pin::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c);border:2px solid rgba(20,14,10,.85);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.pin.sehir{font-size:16px;font-family:var(--f-title)}.pin.sehir::before{width:16px;height:16px}
+.pin.mikat::before{background:transparent;border:3px solid var(--c)}
+.pin.sol{flex-direction:row-reverse}
+.pin.here::after{content:"Buradasın";font:600 10.5px var(--f-body);background:var(--accent);color:var(--accent-ink);padding:1px 6px;border-radius:999px;text-shadow:none}
+.pin:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+#hzCard{position:absolute;left:50%;bottom:calc(14px + var(--sab));transform:translateX(-50%);width:min(440px,calc(100% - 32px));padding:14px 16px 14px;z-index:2}
+#hzCard .x{position:absolute;right:10px;top:10px;width:34px;height:34px;font-size:20px}
+#hzCard small{color:var(--accent);font-weight:600;letter-spacing:.03em}#hzCard h3{margin:2px 40px 6px 0;font-family:var(--f-title);font-size:22px}
+#hzCard p{margin:0 0 8px;line-height:1.45;font-size:14.5px}#hzCard .src{color:var(--muted);font-size:12.5px}
+.hzAct{display:flex;gap:8px;flex-wrap:wrap}.hzAct button{min-height:42px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 15px var(--f-body);cursor:pointer}
+.hzAct button.p{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.hzAct button[hidden]{display:none}
+#yolculuk{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(14,10,20,.72);padding:16px}
+.yoBox{width:min(520px,100%);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.yoBox small{color:var(--accent);font-weight:600}.yoBox h2{margin:0;font-family:var(--f-title);font-size:26px}.yoBox p{margin:0;color:var(--muted);line-height:1.45}
+#yoBar{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}#yoBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c88a2a,#ffd27a);border-radius:inherit}
+#yoList{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px 12px;font-size:13.5px;color:var(--muted)}
+#yoList li::before{content:"○ ";color:var(--line)}#yoList li.on{color:var(--ink)}#yoList li.on::before{content:"● ";color:var(--accent)}
+#yoMikat{border:1px solid rgba(127,196,154,.5);background:rgba(127,196,154,.1);border-radius:12px;padding:12px}#yoMikat b{color:#9fdcb6}#yoMikat p{margin:6px 0 10px;color:var(--ink)}
+#yoAtla{align-self:flex-end;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:14px var(--f-body);min-height:36px}
+@media (max-width:640px){.hzHead h2{font-size:22px}.hzHead p{font-size:13px}#bolgeBtn{margin-top:4px;min-height:30px;padding:3px 10px 3px 8px;font-size:13px}#bolgeBtn small{display:none}}

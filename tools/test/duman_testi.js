@@ -55,8 +55,13 @@ const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m
 let app = null;
 for (const src of local) {
   let code = fs.readFileSync(path.join(ROOT, src), 'utf8');
-  code = code.replace('const DEM=', 'globalThis.DEM=').replace('const ROUTES=', 'globalThis.ROUTES=').replace('(async function(){', 'globalThis.__app=(async function(){');
+  code = code.replace('const DEM=', 'globalThis.DEM=').replace('const ROUTES=', 'globalThis.ROUTES=').replace('const HICAZ=', 'globalThis.HICAZ=').replace('(async function(){', 'globalThis.__app=(async function(){');
   try { (0, eval)(code); } catch (e) { fail(src + ' yüklenirken', e); }
+  if (src === 'icerik/bolgeler.js') {   // bölge verisi (sayfada document.write ile eklenir): BOLGE=medine ile Medine sınanır
+    const B = process.env.BOLGE || 'mekke'; globalThis.__MEKKE_BOLGE__ = B;
+    for (const d of globalThis.MEKKE_BOLGELER.bolgeler[B].veri) { const c = fs.readFileSync(path.join(ROOT, d), 'utf8').replace('const DEM=', 'globalThis.DEM=').replace('const ROUTES=', 'globalThis.ROUTES=');
+      try { (0, eval)(c); } catch (e) { fail(d + ' yüklenirken', e); } }
+  }
   if (globalThis.__app) app = globalThis.__app;
 }
 const T0 = performance.now();
@@ -91,6 +96,15 @@ Promise.resolve(app).then(() => {
       for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }
       T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }
     T.mapOpen(0, -200, 2); T.mapCard('kabe'); T.layer('kab', false); T.layer('kab', true); run(3); console.log('harita tamam · bulunduğun yer: ' + T.where());
+    { const hz = T.HZ && T.HZ(); if (!hz) fail('Hicaz haritası kurulmadı'); hz.open(); for (const y of globalThis.MEKKE_BOLGELER.yerler) hz.card(y); hz.close(); console.log('Hicaz haritası tamam · ' + globalThis.MEKKE_BOLGELER.yerler.length + ' yer, ' + Object.keys(globalThis.HICAZ.yollar).length + ' yol'); }
+    if (process.env.BOLGE === 'medine') {   // Medine: yerler, kuyular, mîkatta ihram, mescitte namaz, hurmalıklar
+      const ids = new Set(T.P.map(p => p.id)); for (const id of ['mescid', 'kuba', 'uhud', 'hendek', 'baki', 'kibleteyn', 'zulhuleyfe']) if (!ids.has(id)) fail('Medine yeri eksik: ' + id);
+      if (T.WELLS.length < 4) fail('Medine kuyuları az: ' + T.WELLS.length); for (const w of T.WELLS) need(at(w.x + 2.6, w.z), 'su çek', w.k.ad);
+      need(at(-6870, 5940), 'İhrama gir', 'Zülhuleyfe').f(); if (!T.RITE.ihram) fail('ihrama girilmedi'); T.RITE.busy = false;
+      need(at(5, 10), 'İki rekât', 'Mescid-i Nebevî'); need(at(618, 3090), 'İki rekât', 'Kubâ');
+      if (!(globalThis.__hurma > 500)) fail('hurmalık az: ' + globalThis.__hurma);
+      console.log('Medine tamam · yer ' + T.P.length + ' · kuyu ' + T.WELLS.length + ' · hurma ' + globalThis.__hurma + ' · ihram ve namaz düğmeleri');
+    } else {
     // belgelenmiş Mekke: her kuyuda su çekilir, belgeli evlerin önünde bilgi düğmesi çıkar, panayır kurulu
     const atl = T.P.filter(p => p.atlas);
     if (atl.length < 25) fail('atlas yerleri az: ' + atl.length);
@@ -116,6 +130,7 @@ Promise.resolve(app).then(() => {
     need(at(T.SAFA[0] + 4, T.SAFA[1] + 4), "Sa'ye", 'Safâ').f(); settle(); if (T.RITE.mode !== 'say') fail("sa'y başlamadı");
     T.RITE.auto = true; for (let q = 0; q < 60000 && T.RITE.mode === 'say'; q++) run(1);
     if (T.RITE.mode || !T.RITE.sayDone) fail("otomatik sa'y yedi şavtı tamamlamadı (" + T.RITE.cnt + ')'); console.log("otomatik sa'y yedi şavtı tamamladı");
+    }
     // sokaklarda görünmez duvar kalmamalı: yolların ortası serbest olmalı
     { let n = 0, eski = 0, yeni = 0; let seed = 7; const R = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       for (const L of T.lanes) for (let k = 0; k < L.pts.length - 1; k++) { const [ax, az] = L.pts[k], [bx, bz] = L.pts[k + 1];
