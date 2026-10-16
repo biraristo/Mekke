@@ -47,6 +47,7 @@ const GORUNUMLER = [
   { ad: 'a-suru-ve-coban', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, pre: "const h=T.HERDS[0];T.setView(h.x+14,h.z+10,4,Math.atan2(14,10),-0.18,1)" },
   { ad: 'n-mini-sokak', x: 60, z: 160, alt: 1.65, yaw: 0.6, pitch: 0.02, saat: 1, cam: 3, ui: true },
   { ad: 'q-harita-kart', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: "T.mapOpen(40,-180,1.2);setTimeout(()=>T.mapCard('at-hatice'),900)" },
+  { ad: 'u-harita-uzak', x: 0, z: 0, alt: 1.65, yaw: 0, pitch: 0, saat: 1, ui: true, post: "T.mapOpen(4000,0,60)" },
   { ad: '9-arafat-kalabalik', x: 16180, z: 7420, alt: 14, yaw: -1.2, pitch: -0.18, saat: 1 },
 ];
 

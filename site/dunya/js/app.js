@@ -1829,16 +1829,16 @@ $('qrClose').onclick=()=>{$('qrm').hidden=true};$('qrm').addEventListener('point
    mini harita: yuvarlak, oyuncuyu izler, ölçeği yürürken/uçarken kendiliğinden değişir; dokununca büyük harita açılır.
    büyük harita: kaydır, yakınlaş, bir yere dokun → kart (Oraya git / Bilgi), katmanlar, arama. */
 const MAPB={};
-function shadeBase(x0,z0,w,px){
-  const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),img=g.createImageData(px,px),d=w/px,N=px+2;
-  const h=new Float32Array(N*N);for(let j=0;j<N;j++)for(let i=0;i<N;i++)h[j*N+i]=E(x0+(i-1)*d,z0+(j-1)*d);
+function shadeBase(x0,z0,w,px,hz){
+  hz=hz||w;const pz=Math.round(px*hz/w);const c=document.createElement('canvas');c.width=px;c.height=pz;const g=c.getContext('2d'),img=g.createImageData(px,pz),d=w/px,N=px+2,NZ=pz+2;
+  const h=new Float32Array(N*NZ);for(let j=0;j<NZ;j++)for(let i=0;i<N;i++)h[j*N+i]=E(x0+(i-1)*d,z0+(j-1)*d);
   const ex=Math.max(1,6/d);   // dikliği abart (küçük ölçekte de okunsun)
-  for(let j=0;j<px;j++)for(let i=0;i<px;i++){const k=(j+1)*N+i+1,e=h[k],dx=(h[k+1]-h[k-1])/(2*d),dz=(h[k+N]-h[k-N])/(2*d);
+  for(let j=0;j<pz;j++)for(let i=0;i<px;i++){const k=(j+1)*N+i+1,e=h[k],dx=(h[k+1]-h[k-1])/(2*d),dz=(h[k+N]-h[k-N])/(2*d);
     const nx=-dx*ex*0.6,nz=-dz*ex*0.6,nl=Math.hypot(nx,1,nz),sh=clamp((nx*-0.55+1*0.62+nz*-0.55)/nl,0,1);   // ışık kuzeybatıdan
     const wx=x0+i*d,wz=z0+j*d,r=rockW(wx,wz),hi=sstep(330,700,e);
     let R=226-r*92-hi*30,G=208-r*96-hi*34,B=170-r*84-hi*30;const f=0.55+sh*0.62,o=(j*px+i)*4;
     img.data[o]=clamp(R*f,0,255);img.data[o+1]=clamp(G*f,0,255);img.data[o+2]=clamp(B*f,0,255);img.data[o+3]=255}
-  g.putImageData(img,0,0);return{x0,z0,w,px,c,g,k:px/w}}
+  g.putImageData(img,0,0);return{x0,z0,w,hz,px,pz,c,g,k:px/w}}
 function drawVec(b,detail){const g=b.g,k=b.k,X=x=>(x-b.x0)*k,Z=z=>(z-b.z0)*k,lw=(m,min)=>Math.max(min,m*k);
   const line=(pts,w,col,dash)=>{g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke();g.setLineDash([])};
   g.lineCap='round';g.lineJoin='round';
@@ -1860,8 +1860,10 @@ function drawVec(b,detail){const g=b.g,k=b.k,X=x=>(x-b.x0)*k,Z=z=>(z-b.z0)*k,lw=
   g.fillStyle='rgba(236,224,200,.9)';g.beginPath();g.arc(X(0),Z(0),33*k,0,7);g.fill();
   g.save();g.translate(X(0),Z(0));g.rotate(-KT);g.fillStyle='#17110d';g.fillRect(-KX/2*k,-KZ/2*k,KX*k,KZ*k);g.restore();
   g.fillStyle='#4f8a3f';for(const w of WELLS){g.beginPath();g.arc(X(w.x),Z(w.z),Math.max(1.5,1.3*k),0,7);g.fill()}}
+function blit(ctx,b,vx0,vz0,vw,vh,W,Hh){const k=b.k,sx0=Math.max(0,(vx0-b.x0)*k),sz0=Math.max(0,(vz0-b.z0)*k),sx1=Math.min(b.px,(vx0+vw-b.x0)*k),sz1=Math.min(b.pz,(vz0+vh-b.z0)*k);
+  if(sx1-sx0<0.5||sz1-sz0<0.5)return;const fx=W/vw,fz=Hh/vh,dx=(b.x0+sx0/k-vx0)*fx,dz=(b.z0+sz0/k-vz0)*fz;ctx.drawImage(b.c,sx0,sz0,sx1-sx0,sz1-sz0,dx,dz,(sx1-sx0)/k*fx,(sz1-sz0)/k*fz)}
 function mapBases(){if(!MAPB.city){const cp=LOW?1024:1600,rp=LOW?768:1280;
-    MAPB.city=shadeBase(-1600,-1600,3200,cp);drawVec(MAPB.city,true);MAPB.reg=shadeBase(XMIN,ZMIN,Math.max(XMAX-XMIN,ZMAX-ZMIN),rp);drawVec(MAPB.reg,false)}return MAPB}
+    MAPB.city=shadeBase(-1600,-1600,3200,cp);drawVec(MAPB.city,true);MAPB.reg=shadeBase(XMIN,ZMIN,XMAX-XMIN,rp,ZMAX-ZMIN);drawVec(MAPB.reg,false)}return MAPB}
 // katmanlar (her biri ayrı açılır/kapanır; tarayıcıda hatırlanır)
 const LAY={kab:true,yer:true,yol:true,pat:true};try{Object.assign(LAY,JSON.parse(localStorage.getItem('mekke600-katman')||'{}'))}catch(e){}
 let atlasOn=LAY.yer;
@@ -1932,15 +1934,15 @@ let mapT=performance.now();
 function drawMap(m){
   const ctx=m.ctx,W=m.cv.width,Hh=m.cv.height,dpr=m.big?Math.min(2,devicePixelRatio||1):2,now=performance.now(),dt=Math.min(0.5,(now-mapT)/1000);
   if(!m.big){mapT=now;const tgt=(air?clamp(airAlt/22,2.2,60):AV.spd>3?2.6:1.5)*m.userZ;m.mpp+=(tgt-m.mpp)*Math.min(1,dt*2.5);m.cx=player.x;m.cz=player.z}
+  if(m.big){m.mpp=Math.min(m.mpp,Math.min((XMAX-XMIN)/W,(ZMAX-ZMIN)/Hh));const hw=W/2*m.mpp,hh=Hh/2*m.mpp;m.cx=clamp(m.cx,XMIN+hw,XMAX-hw);m.cz=clamp(m.cz,ZMIN+hh,ZMAX-hh)}
   m.cx=clamp(m.cx,XMIN,XMAX);m.cz=clamp(m.cz,ZMIN,ZMAX);
   const vx0=m.cx-W/2*m.mpp,vz0=m.cz-Hh/2*m.mpp,vw=W*m.mpp,vh=Hh*m.mpp,S=(x,z)=>[(x-vx0)/m.mpp,(z-vz0)/m.mpp];
   ctx.save();ctx.clearRect(0,0,W,Hh);
   if(!m.big){ctx.beginPath();ctx.arc(W/2,Hh/2,W/2,0,7);ctx.clip()}
   ctx.fillStyle='#cdb892';ctx.fillRect(0,0,W,Hh);
   const B=mapBases();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const inCity=vx0>B.city.x0&&vz0>B.city.z0&&vx0+vw<B.city.x0+B.city.w&&vz0+vh<B.city.z0+B.city.w;
-  ctx.drawImage(B.reg.c,(vx0-B.reg.x0)*B.reg.k,(vz0-B.reg.z0)*B.reg.k,vw*B.reg.k,vh*B.reg.k,0,0,W,Hh);
-  if(m.mpp<9){ctx.globalAlpha=inCity?1:clamp((9-m.mpp)/4,0,1);ctx.drawImage(B.city.c,(vx0-B.city.x0)*B.city.k,(vz0-B.city.z0)*B.city.k,vw*B.city.k,vh*B.city.k,0,0,W,Hh);ctx.globalAlpha=1}
+  blit(ctx,B.reg,vx0,vz0,vw,vh,W,Hh);
+  if(m.mpp<9){ctx.globalAlpha=clamp((9-m.mpp)/4,0,1);blit(ctx,B.city,vx0,vz0,vw,vh,W,Hh);ctx.globalAlpha=1}
   // yakından bakınca evler, duvarlar ve kulübeler zeminin üstüne keskin çizilir
   if(m.mpp<2.2){const pad=12,x1=vx0+vw+pad,z1=vz0+vh+pad,X0=vx0-pad,Z0=vz0-pad,k=1/m.mpp;
     ctx.strokeStyle='rgba(112,80,50,.95)';ctx.lineWidth=Math.max(1,0.5*k);ctx.beginPath();
@@ -1958,6 +1960,7 @@ function drawMap(m){
   if(!LAY.yol||!LAY.pat){ctx.lineCap='round';const cover=(pts,w)=>{ctx.beginPath();pts.forEach(([x,z],i)=>{const [X,Z]=S(x,z);i?ctx.lineTo(X,Z):ctx.moveTo(X,Z)});ctx.lineWidth=w;ctx.strokeStyle='rgba(205,184,146,.92)';ctx.stroke()};
     if(!LAY.yol)for(const k in RC)cover(RC[k].pts,Math.max(5*dpr,12/m.mpp));if(!LAY.pat)for(const t of TRAILS)cover(t.pts,Math.max(4*dpr,3/m.mpp))}
   // yerler: önem sırasına göre; ad yalnız sığarsa
+  ctx.lineJoin='round';ctx.miterLimit=2;
   const fs=Math.round((m.big?13:12)*dpr);ctx.font=`600 ${fs}px "Source Sans 3",sans-serif`;ctx.textBaseline='middle';ctx.textAlign='left';const boxes=[];
   const rank=p=>p.id==='kabe'?0:!p.atlas?1:p.t==='panayir'?1:2;
   const list=P.filter(p=>!(p.atlas&&p.t!=='panayir'&&(!LAY.yer||m.mpp>(m.big?8:3.5)))).map(p=>{const [X,Z]=S(p.x,p.z);return{p,X,Z,d:Math.hypot(X-W/2,Z-Hh/2)}})
