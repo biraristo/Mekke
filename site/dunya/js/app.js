@@ -1113,7 +1113,7 @@ const signs=[];
 if(MD){
   const cells=[],C=60;
   for(let z=-4200;z<=4300;z+=C)for(let x=-3900;x<=3900;x+=C){const cx=x+C/2,cz=z+C/2,g=vgeo(cx,cz);
-    if(g<60||g>720||harraW(cx,cz)>0.2||slope(cx,cz)>0.07||nobuild(cx,cz,20))continue;
+    if(g<60||g>1000||harraW(cx,cz)>0.2||slope(cx,cz)>0.07||nobuild(cx,cz,20))continue;
     const v=vn(cx/170+2.3,cz/170-6.1)+0.35*vn(cx/55,cz/55);if(v<0.12-0.25*sstep(500,150,g))continue;cells.push([x,z,rnd()])}
   cells.sort((a,b)=>a[2]-b[2]);
   const pl=[],MAXP=Math.round(6500*PF);
@@ -2221,7 +2221,8 @@ const HZ=(()=>{const B=globalThis.MEKKE_BOLGELER,HC=typeof HICAZ!=='undefined'?H
     for(const [k,y] of Object.entries(HC.yollar)){h+=`<polyline class="yol alt" points="${pp(y.pts)}"/><polyline class="yol${y.temsili?' tem':''}" points="${pp(y.pts)}"/>`}
     h+='<circle id="hzKervan" class="kervan" r="6" cx="-20" cy="-20"/>';svg.innerHTML=h;
     const pins=$('hzPins');pins.innerHTML='';
-    for(const y of Y){const [x,z]=U(y.lat,y.lon),b=document.createElement('button');b.className='pin '+y.tur+(y.id===here?' here':'')+(x>hm.px*0.72?' sol':'');b.textContent=y.ad;
+    for(const y of Y){if(y.yer&&y.id!=='zulhuleyfe')continue;   // şehir içindeki yerler şehrin kendi listesinde
+      const [x,z]=U(y.lat,y.lon),b=document.createElement('button');b.className='pin '+y.tur+(y.id===here?' here':'')+(x>hm.px*0.72?' sol':'');b.textContent=y.ad;
       b.style.left=(x/hm.px*100)+'%';b.style.top=(z/hm.pz*100)+'%';b.onclick=e=>{e.stopPropagation();card(y)};pins.appendChild(b)}
     fit()}
   function fit(){const w=$('hzWrap'),W=w.clientWidth||innerWidth,Hh=w.clientHeight||innerHeight*0.7,k=Math.min(W/hm.px,Hh/hm.pz)*(innerWidth<640?1.35:1),m=$('hzMap');
@@ -2402,6 +2403,7 @@ function openStartPick(){const L=$('spList');L.innerHTML='';
   const stops=new Set(GAME&&globalThis.MEKKE_OYUN?MEKKE_OYUN.duraklar.map(d=>d.yer):[]);
   if(GAME){const p=P.find(q=>q.id==='mualla');if(p&&p.view)add('spGame','Kervanla şehre gir',"Muallâ'dan başla, ilk ipucunu izle",()=>goTo(p),p)}
   for(const [id,b,sp] of START_CHOICES){if(stops.has(id))continue;const p=P.find(q=>q.id===id);if(p&&p.view&&p.look)add('',b,sp,()=>goTo(p),p)}
+  if(HZ)add('spBolge','Başka bölgeye git',MK?"Medine, mîkatlar ve yollar: Hicaz haritası":"Mekke, mîkatlar ve yollar: Hicaz haritası",()=>HZ.open());
   $('startPick').hidden=false;pickOrbit=airAlt>300;const f=L.querySelector&&L.querySelector('button');if(f&&f.focus)f.focus()}
 $('spStay').onclick=()=>{closeStartPick();toast('Sürükleyerek bak, bir yere dokunarak oraya uç. Aşağı inmek için − düğmesi.',4500)};
 const QS=new URLSearchParams(location.search),VARIS=QS.get('yer');if(QS.get('ihram')==='1')RITE.ihram=true;

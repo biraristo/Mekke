@@ -206,7 +206,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 }
 @media (max-height:500px){
   #brand .seg{display:none}
-  #placesBtn{top:calc(8px + var(--sat));left:calc(var(--sal) + 150px);min-height:40px;padding:6px 10px}#placesBtn .t{display:inline}
+  #placesBtn{top:calc(8px + var(--sat));left:calc(var(--sal) + 250px);min-height:40px;padding:6px 10px}#placesBtn .t{display:inline}
   #brand{top:calc(8px + var(--sat))}
   #hud{top:calc(8px + var(--sat));bottom:auto}#compass{display:none}#alt{font-size:12px;padding:4px 10px}
   #mapbox{top:calc(8px + var(--sat));padding:5px}#mapbox .row{display:none}#minimap{width:108px;height:108px}.mtools button{width:28px;height:28px;font-size:17px}
@@ -337,7 +337,8 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 @media (max-width:640px){#startPick{left:50%;top:auto;bottom:calc(10px + var(--sab));transform:translateX(-50%);width:calc(100% - 20px);max-height:52%;padding:12px;gap:8px}#startPick .spHead p,#spList button span{display:none}#spList{display:grid;grid-template-columns:1fr 1fr}#spList button{min-height:44px}}
 
 /* ---------- bölge düğmesi ve Hicaz haritası ---------- */
-#bolgeBtn{display:flex;align-items:center;gap:7px;margin-top:6px;background:rgba(230,165,58,.14);border:1px solid rgba(230,165,58,.5);color:var(--ink);border-radius:999px;padding:5px 12px 5px 10px;font:600 14px var(--f-body);cursor:pointer;min-height:34px}
+#brand{flex-direction:row;align-items:center;gap:12px}
+#bolgeBtn{display:flex;align-items:center;gap:7px;margin-top:0;background:rgba(230,165,58,.14);border:1px solid rgba(230,165,58,.5);color:var(--ink);border-radius:999px;padding:5px 12px 5px 10px;font:600 14px var(--f-body);cursor:pointer;min-height:34px}
 #bolgeBtn small{color:var(--muted);font-weight:400;font-size:12px;border-left:1px solid var(--line);padding-left:7px}
 #bolgeBtn:hover{background:rgba(230,165,58,.26)}#bolgeBtn svg{color:var(--accent)}
 #hicaz{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 90% at 50% 40%,#2a2236 0%,#14101c 100%);display:flex;flex-direction:column;padding:calc(12px + var(--sat)) var(--sar) calc(10px + var(--sab)) var(--sal);gap:8px}
@@ -381,4 +382,6 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 #yoList li::before{content:"○ ";color:var(--line)}#yoList li.on{color:var(--ink)}#yoList li.on::before{content:"● ";color:var(--accent)}
 #yoMikat{border:1px solid rgba(127,196,154,.5);background:rgba(127,196,154,.1);border-radius:12px;padding:12px}#yoMikat b{color:#9fdcb6}#yoMikat p{margin:6px 0 10px;color:var(--ink)}
 #yoAtla{align-self:flex-end;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:14px var(--f-body);min-height:36px}
-@media (max-width:640px){.hzHead h2{font-size:22px}.hzHead p{font-size:13px}#bolgeBtn{margin-top:4px;min-height:30px;padding:3px 10px 3px 8px;font-size:13px}#bolgeBtn small{display:none}}
+@media (max-width:640px){.hzHead h2{font-size:22px}.hzHead p{font-size:13px}#bolgeBtn{margin-top:0;min-height:30px;padding:3px 10px 3px 8px;font-size:13px}#brand{gap:8px}#bolgeBtn small{display:none}}
+@media (max-height:500px){#bolgeBtn small{display:none}#bolgeBtn{min-height:30px;padding:3px 10px 3px 8px;font-size:13px}}
+#spList .spBolge{border-style:dashed;border-color:rgba(230,165,58,.55)}

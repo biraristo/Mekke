@@ -140,7 +140,7 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 140. 600/605 dönem ayrımı kaldırıldı: Kâbe tek dönemde, Kureyş'in 605'teki yeniden yapımından sonraki hâliyle. Bilgi kartları birleştirildi.
 
 ## Medine ve Hicaz haritası (16 Ekim 2026, öğleden sonra)
-141. **Bölge düğmesi** (sol üstte, başlığın altında): Hicaz haritasını açar.
+141. **Bölge düğmesi** (sol üstte, başlığın yanında): Hicaz haritasını açar.
 142. **Hicaz haritası:** Mekke, Medine ve Tâif arası, kıyı ve dağlar kabartmalı.
 143. Beş mîkat haritada; Harem sınırları da çizili:
    - Zülhuleyfe, Cuhfe, Karnü'l-Menâzil, Yelemlem, Zâtu Irk;
