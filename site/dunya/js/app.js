@@ -390,6 +390,11 @@ const vgeo=(x,z)=>{const k=vgI(x,z);return k<0?1e9:VKAB0.D[k]+40};
   // ana sokaklar (Muallâ, Şi'b, batı, kuzeybatı, Safâ'nın arkası) vadiyi izlesin; Safâ–Merve ve çarşı caddesi düz kalır
   for(const i of[0,3,4,5,6]){const S=streets[i],e=S.pts[S.pts.length-1],q=VG.trace(e[0],e[1],10+i);if(q&&q.length>1)S.pts=q}
 }
+// sel yatağı: Muallâ'dan vadinin en alçak hattını izleyerek Kâbe'nin yanından Mesfele'ye iner (yeni araziden hesaplanır)
+const WADI=(()=>{const a=vgI(330,-1150),b=vgI(-120,1300),{prev}=vgDijkstra(VG.low,[a],b);const pts=[];let k=b,g=0;
+  while(k>=0&&g++<5000){pts.push(vgXZ(k));if(k===a)break;k=prev[k]}
+  if(pts.length<10)return[[330,-1150],[250,-800],[140,-480],[60,-200],[-36,-30],[-48,60],[-28,300],[-40,620],[-70,1000],[-120,1300]];
+  return rdpP(chaikinP(rdpP(pts.reverse(),3),3),1.5).map(([x,z])=>{const r=Math.hypot(x,z);return r<48?[x/r*48,z/r*48]:[x,z]})})();
 /* houses: lined up along the town's streets and lanes, as in an old Hejazi town. Their number and exact places are a reconstruction. */
 const lanes=[...streets.filter(s=>s.w<20).map(s=>s),...Object.values(ROUTES).map(r=>({w:7,pts:r.filter(p=>Math.hypot(p[0],p[1])<1500)})).filter(l=>l.pts.length>1)];
 { // ara sokaklar: vadi tabanında seyrek seçilmiş uçlardan, en uzaktakinden başlayarak; her biri en yakın sokağa bağlanır
@@ -402,6 +407,8 @@ const lanes=[...streets.filter(s=>s.w<20).map(s=>s),...Object.values(ROUTES).map
 // sokak yakınlığı için hızlı ızgara
 const LG=new Map();lanes.forEach((L,li)=>{for(let i=0;i<L.pts.length-1;i++){const [ax,az]=L.pts[i],[bx,bz]=L.pts[i+1],r=L.w/2+3;
   for(let ix=Math.floor((Math.min(ax,bx)-r)/32);ix<=Math.floor((Math.max(ax,bx)+r)/32);ix++)for(let iz=Math.floor((Math.min(az,bz)-r)/32);iz<=Math.floor((Math.max(az,bz)+r)/32);iz++){const k=ix+','+iz;let a=LG.get(k);if(!a){a=[];LG.set(k,a)}a.push([ax,az,bx,bz,L.w/2])}}});
+// sel yatağının ortasına ev yapılmaz (sokak sayılmaz, yalnız yerleşimden düşülür)
+for(let i=0;i<WADI.length-1;i++){const [ax,az]=WADI[i],[bx,bz]=WADI[i+1];for(let ix=Math.floor((Math.min(ax,bx)-10)/32);ix<=Math.floor((Math.max(ax,bx)+10)/32);ix++)for(let iz=Math.floor((Math.min(az,bz)-10)/32);iz<=Math.floor((Math.max(az,bz)+10)/32);iz++){const k=ix+','+iz;let a=LG.get(k);if(!a){a=[];LG.set(k,a)}a.push([ax,az,bx,bz,5])}}
 function laneHit(x,z,pad){const a=LG.get(Math.floor(x/32)+','+Math.floor(z/32));if(!a)return false;for(const s of a)if(segDist(x,z,s[0],s[1],s[2],s[3])<s[4]+pad)return true;return false}
 function laneDist(x,z){let m=1e9;for(let ix=Math.floor(x/32)-2;ix<=Math.floor(x/32)+2;ix++)for(let iz=Math.floor(z/32)-2;iz<=Math.floor(z/32)+2;iz++){const a=LG.get(ix+','+iz);if(a)for(const s of a)m=Math.min(m,segDist(x,z,s[0],s[1],s[2],s[3])-s[4])}return m}
 const houses=[];
@@ -607,15 +614,8 @@ const matStone=tm({color:0x9a948d,map:texStone},2.2),matStoneOld=tm({color:0xa89
 const matWood=tm({color:0x8a603e,map:texWood},1.2),matDark=tm({color:0x4a3322,map:texWood},1.0);
 const matHatim=tm({color:0xc4bbad,map:texStone},1.6),matHacer=MAT({color:0x14100e});
 function bx(w,h,d,mat,x,y,z,parent){const m=new THREE.Mesh(mat.userData.tile?boxUV(w,h,d,mat.userData.tile):new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-const k600=new THREE.Group(),k606=new THREE.Group();
-[k600,k606].forEach(g=>{g.position.set(0,KB,0);g.rotation.y=KT;scene.add(g)});
-{
-  const h=4.5,t=0.9,z0=-KZ/2-3.2,z1=KZ/2,L=z1-z0,zc=(z0+z1)/2;
-  bx(t,h,L,matStoneOld,-KX/2+t/2,h/2,zc,k600);bx(KX,h,t,matStoneOld,0,h/2,z1-t/2,k600);bx(KX,h,t,matStoneOld,0,h/2,z0+t/2,k600);
-  const dz=2.2,dw=1.8,dh=2.6,a1=dz-dw/2,b0=dz+dw/2;
-  bx(t,h,a1-z0,matStoneOld,KX/2-t/2,h/2,(z0+a1)/2,k600);bx(t,h,z1-b0,matStoneOld,KX/2-t/2,h/2,(b0+z1)/2,k600);bx(t,h-dh,dw,matStoneOld,KX/2-t/2,dh+(h-dh)/2,dz,k600);
-  bx(t*0.5,0.25,L,matStoneOld,-KX/2+t/2,h+0.12,zc,k600);bx(t*0.5,0.25,L,matStoneOld,KX/2-t/2,h+0.12,zc,k600);
-}
+// Kâbe tek dönemde: Kureyş'in 605'teki yeniden yapımından sonraki hâli (600'lü yılların Mekke'si)
+const k606=new THREE.Group();k606.position.set(0,KB,0);k606.rotation.y=KT;scene.add(k606);
 {
   let y=0,i=0;const top=9;
   while(y<top-0.01){const st=i%2===0,hh=Math.min(st?0.62:0.2,top-y);bx(st?KX:KX+0.06,hh,st?KZ:KZ+0.06,st?matStone:matWood,0,y+hh/2,0,k606);y+=hh;i++}
@@ -635,8 +635,7 @@ const k600=new THREE.Group(),k606=new THREE.Group();
       const off=0.04+(i%2)*0.03;m.position.set(nx*(KX/2+off)+(nz?c:0),lo+hgt/2,nz*(KZ/2+off)+(nx?c:0));m.rotation.y=rot;m.castShadow=true;m.receiveShadow=true;k606.add(m)}};
   face(KZ,1,0,Math.PI/2,true);face(KZ,-1,0,-Math.PI/2,false);face(KX,0,1,0,false);face(KX,0,-1,Math.PI,false);
 }
-[k600,k606].forEach(g=>{const s=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,8),matHacer);s.scale.set(1,0.8,0.6);s.position.set(KX/2+0.05,1.5,KZ/2+0.05);s.rotation.y=Math.PI/4;g.add(s)});
-k600.visible=false;   // Keşfet'te Kâbe, Kureyş'in 605'teki tamirinden sonraki hâliyle
+{const s=new THREE.Mesh(new THREE.SphereGeometry(0.32,12,8),matHacer);s.scale.set(1,0.8,0.6);s.position.set(KX/2+0.05,1.5,KZ/2+0.05);s.rotation.y=Math.PI/4;k606.add(s)}
 
 /* Zemzem */
 {
@@ -836,7 +835,7 @@ const RC={};for(const k in ROUTES){const pts=ROUTES[k].filter(p=>Math.hypot(p[0]
       if(rnd()<0.4*PF){const sd=rnd()<.5?-1:1,o=w/2+2+rnd()*22,x=x0+ca*o*sd,z=z0-sa*o*sd;if(!boxHit(x,z,1.5)&&slope(x,z)<0.3)shrubs.push([x,z,0.5+rnd()*0.9])}
       if(rnd()<0.035*PF){const sd=rnd()<.5?-1:1,o=w/2+6+rnd()*30,x=x0+ca*o*sd,z=z0-sa*o*sd;if(!boxHit(x,z,3)&&slope(x,z)<0.2)acac.push([x,z])}}}
   // sel yatağı: Muallâ'dan Kâbe'nin batısından geçip Mesfele'ye inen kumlu, çakıllı kuru dere
-  const wadi=window.__wadi=[[330,-1150],[250,-800],[140,-480],[60,-200],[-36,-30],[-48,60],[-28,300],[-40,620],[-70,1000],[-120,1300]];
+  const wadi=window.__wadi=WADI;
   {const S=[];for(let i=0;i<wadi.length-1;i++){const [ax,az]=wadi[i],[bx_,bz]=wadi[i+1],L=Math.hypot(bx_-ax,bz-az),n=Math.ceil(L/4);for(let q=0;q<n;q++)S.push([ax+(bx_-ax)*q/n,az+(bz-az)*q/n])}
     const pos=[],uv=[],ind=[],col=[];const cS=new THREE.Color(0xe4d3b0),cE=new THREE.Color(0xcdb894);
     S.forEach((p,i)=>{const a=S[Math.max(0,i-1)],b=S[Math.min(S.length-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=-tz,nz=tx,w=9+5*Math.sin(i*0.07)+3*Math.sin(i*0.23);
@@ -891,7 +890,7 @@ const CEM=(()=>{const r=RC.hac,s0=nearestS(r.pts,r.cum,4818,-22);
   return[['akabe','Cemre-i Akabe (büyük)',s0],['vusta','Cemre-i Vustâ (orta)',s0+225],['ula','Cemre-i Ûlâ (küçük)',s0+375]].map(([id,name,s])=>{const [x,z,a]=polyAt(r.pts,r.cum,s);const px=x+Math.cos(a)*9,pz=z-Math.sin(a)*9;return{id,name,x:px,z:pz,n:0}})})();
 for(const c of CEM){const g=new THREE.Group();g.position.set(c.x,H(c.x,c.z),c.z);scene.add(g);
   const mound=new THREE.Mesh(new THREE.ConeGeometry(3.4,1.1,16),MAT({color:0x8d857c,map:texStone}));mound.position.y=0.5;mound.receiveShadow=true;g.add(mound);
-  bx(0.9,1.4,0.9,matStoneOld,0,1.2,0,g);c.top=H(c.x,c.z)+1.3;c.g=g}   // 600 yılında cemreler taş yığınları ve küçük işaret taşlarıydı
+  bx(0.9,1.4,0.9,matStoneOld,0,1.2,0,g);c.top=H(c.x,c.z)+1.3;c.g=g}   // 600'lü yıllarda cemreler taş yığınları ve küçük işaret taşlarıydı
 /* sacrificial animals waiting at Mina */
 {
   const sg=mergeGeos([[new THREE.SphereGeometry(0.45,8,6),[0,0.62,0],null,[0.75,0.75,1.15]],[new THREE.SphereGeometry(0.17,6,5),[0,0.82,0.55],null,[0.8,0.9,1.2]],
@@ -1146,24 +1145,20 @@ function toggleSound(){
 /* ---------- places (real coordinates converted to metres from the Kâbe) ---------- */
 const P=[
  {g:'Harem',id:'kabe',name:'Kâbe',kind:'Kutsal mekân',x:0,z:0,my:12,view:[19,-19],look:[0,0,4],
-  text:{600:["Hz. İbrâhim ve oğlu İsmâil'in attığı temeller üzerinde duran Kâbe, bu yıllarda çatısızdı. Duvarları yaklaşık 9 zira (4,5 metre kadar) yüksekliğindeydi ve kapısı yere bitişikti. Bugün Hicr denilen alan da binanın içinde kalıyordu.",
-               "Kâbe vadinin en alçak kesimindedir; yağmurlu yıllarda dağlardan inen seller buraya kadar ulaşırdı. Câhiliye döneminde içinde ve çevresinde putlar bulunuyordu; en büyüklerinden Hübel içerideydi."],
-        606:["605 yılı civarında bir yangın ve ardından gelen sel duvarları zayıflatınca Kureyş, Kâbe'yi yıkıp yeniden yaptı. Şuaybe kıyısında karaya oturan bir geminin kerestesi kullanıldı; duvarlar bir sıra taş, bir sıra ahşap olarak örüldü.",
+  text:["Hz. İbrâhim ve oğlu İsmâil'in attığı temeller üzerinde duran Kâbe, 605'e kadar çatısızdı; duvarları yaklaşık 9 zira (4,5 metre kadar) yüksekliğindeydi ve kapısı yere bitişikti.","605 yılı civarında bir yangın ve ardından gelen sel duvarları zayıflatınca Kureyş, Kâbe'yi yıkıp yeniden yaptı. Şuaybe kıyısında karaya oturan bir geminin kerestesi kullanıldı; duvarlar bir sıra taş, bir sıra ahşap olarak örüldü.",
                "Yükseklik iki katına, 18 zira (yaklaşık 9 metre) çıkarıldı, üstü örtüldü ve kapı yerden yükseğe alındı. Sadece helal kazançla yapılması istendiği için para yetmedi ve Hicr bölümü dışarıda bırakıldı.",
-               "Kâbe'nin üzerine örtü (kisve) asılırdı. Ezrakî'ye göre cahiliyede eski örtü indirilmeden yenisi üstüne asılırdı; Yemen'in çizgili bezleri de kullanılırdı. Burada gösterilen kumaşların renk ve desenleri temsilîdir."]},
+               "Kâbe'nin üzerine örtü (kisve) asılırdı. Ezrakî'ye göre cahiliyede eski örtü indirilmeden yenisi üstüne asılırdı; Yemen'in çizgili bezleri de kullanılırdı. Burada gösterilen kumaşların renk ve desenleri temsilîdir.","Kâbe vadinin en alçak kesimindedir; yağmurlu yıllarda dağlardan inen seller buraya kadar ulaşırdı."],
   src:"Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Kâbe\"."},
  {g:'Harem',id:'hacer',name:"Hacerü'l-Esved",kind:'Kâbe',x:7.6,z:0.6,my:3.2,view:[15,4],look:[7.6,0.6,1.5],
-  text:{600:["Kâbe'nin doğu köşesine yerleştirilmiş siyah taş. Tavaf bu köşeden başlar.","Beş yıl kadar sonraki yeniden inşada bu taşı yerine kimin koyacağı, kabileleri neredeyse savaşın eşiğine getirecek."],
-        606:["Yeniden inşa sırasında taşı yerine koyma şerefi için kabileler arasında anlaşmazlık çıktı. Harem'e ilk giren kişinin hakemliğine başvurmaya karar verdiler; gelen kişi, 35 yaşındaki Muhammed el-Emîn oldu.",
-               "Taşı bir örtünün ortasına koydu, her kabilenin reisine örtünün bir ucundan tutturdu. Taş birlikte kaldırıldı ve onu kendi eliyle yerine yerleştirdi."]},
+  text:["Kâbe'nin doğu köşesine yerleştirilmiş siyah taş. Tavaf bu köşeden başlar.","Yeniden inşa sırasında taşı yerine koyma şerefi için kabileler arasında anlaşmazlık çıktı. Harem'e ilk giren kişinin hakemliğine başvurmaya karar verdiler; gelen kişi, 35 yaşındaki Muhammed el-Emîn oldu.",
+               "Taşı bir örtünün ortasına koydu, her kabilenin reisine örtünün bir ucundan tutturdu. Taş birlikte kaldırıldı ve onu kendi eliyle yerine yerleştirdi."],
   src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Hacerülesved\"."},
  {g:'Harem',id:'makam',name:"Makâm-ı İbrâhim",kind:'Kâbe',x:MAKAM.x,z:MAKAM.z,my:2.5,view:[MAKAM.x+9,MAKAM.z+6],look:[MAKAM.x,MAKAM.z,0.5],
   text:["Hz. İbrâhim'in Kâbe'nin duvarlarını yükseltirken üzerine çıktığı taş. Rivayete göre o dönemde Kâbe'nin duvarının dibinde, kapıya yakın duruyordu; bugünkü yerine Hz. Ömer döneminde alındı.",
         "Tavaftan sonra Makâm-ı İbrâhim'in arkasında iki rekât namaz kılınır (Bakara 2:125). Buradaki yeri temsilîdir."],
   src:"Bakara 2:125; Ezrakî, Ahbâru Mekke; TDV İslâm Ansiklopedisi, \"Makâm-ı İbrâhim\"."},
  {g:'Harem',id:'hatim',name:'Hicr ve Hatîm',kind:'Kâbe',x:-4.8,z:-10.6,my:3,view:[-17,-24],look:[-3,-6,1],
-  text:{600:["Kâbe'nin kuzeybatı tarafındaki bu alan, 600 yılında henüz binanın içindeydi. Hz. İbrâhim'in temelleri buraya kadar uzanıyordu.","605'teki yeniden inşada para yetmeyince bu bölüm dışarıda bırakılacak ve alçak bir duvarla çevrilecek."],
-        606:["Kureyş'in inşasında dışarıda kalan bölüm, alçak ve yarım daire biçimli bir duvarla çevrildi. Bu duvara Hatîm, içindeki alana Hicr denir.","Hicr aslen Kâbe'den sayıldığı için tavaf bugün de bu duvarın dışından yapılır."]},
+  text:["Kureyş'in inşasında dışarıda kalan bölüm, alçak ve yarım daire biçimli bir duvarla çevrildi. Bu duvara Hatîm, içindeki alana Hicr denir.","Hicr aslen Kâbe'den sayıldığı için tavaf bugün de bu duvarın dışından yapılır."],
   src:"Ezrakî, Ahbâru Mekke; TDV İslâm Ansiklopedisi, \"Hicr\"."},
  {g:'Harem',id:'zemzem',name:'Zemzem Kuyusu',kind:'Su kaynağı',x:ZEM[0],z:ZEM[1],my:5,view:[34,14],look:[22,4,1],
   text:["Kâbe'nin yaklaşık 20 metre doğusundaki kutsal kuyu. Hz. Hâcer ile küçük İsmâil'e çölde çıkan bu su, yüzyıllar boyunca toprak altında kaldıktan sonra Hz. Peygamber'in dedesi Abdülmuttalib tarafından yeniden kazılıp bulundu.",
@@ -1178,7 +1173,7 @@ const P=[
         "Câhiliye döneminde üzerinde İsâf adlı bir put dururdu."],
   src:"İbn Hişam, es-Sîre; Vikipedi, \"Safa and Marwa\"."},
  {g:'Şehir',id:'mesa',name:"Mes'â",kind:'Yol',x:98,z:-130,my:6,view:[80,-250],look:[144,88,3],
-  text:["Safâ ile Merve arasındaki yaklaşık 450 metrelik yol. 600 yılında burası evlerin arasından geçen bir sokaktı; kenarlarında dükkânlar vardı. Bugün mescidin içinde, kapalı bir galeridir.",
+  text:["Safâ ile Merve arasındaki yaklaşık 450 metrelik yol. 600'lü yıllarda burası evlerin arasından geçen bir sokaktı; kenarlarında dükkânlar vardı. Bugün mescidin içinde, kapalı bir galeridir.",
         "Hz. Hâcer'in koşuşturmasının hatırası olarak buradaki gidip gelme (sa'y) haccın parçası olacaktı."],
   src:"Ezrakî, Ahbâru Mekke; Vikipedi, \"Safa and Marwa\"."},
  {g:'Şehir',id:'merve',name:'Merve Tepesi',kind:'Tepe',x:MERVE[0],z:MERVE[1],my:12,view:[62,-320],look:[51,-348,5],
@@ -1209,7 +1204,7 @@ const P=[
   src:"İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, \"Akabe Biatları\"."},
  {g:'Hac yolu',id:'mina',name:'Mina',kind:'Vadi',x:6952,z:1017,my:12,view:[6300,700],look:[7600,1250,20],
   text:["Kâbe'nin yaklaşık 7 km doğusunda, iki yanı dağlarla çevrili uzun ve dar vadi. Câhiliye döneminde de hac mevsiminde hacılar burada konaklardı.",
-        "600 yılında burada kalıcı bir yerleşim yoktu; hac mevsiminde kabileler vadiye keçi kılından çadırlarını kurardı. Vadinin güney yamacına sonradan Mescid-i Hayf yapıldı."],
+        "600'lü yıllarda burada kalıcı bir yerleşim yoktu; hac mevsiminde kabileler vadiye keçi kılından çadırlarını kurardı. Vadinin güney yamacına sonradan Mescid-i Hayf yapıldı."],
   src:"TDV İslâm Ansiklopedisi, \"Mina\"."},
  {g:'Hac yolu',id:'muhassir',name:'Muhassir Vadisi',kind:'Vadi',x:9098,z:2985,my:8,view:[8900,2860],look:[9300,3120,4],
   text:["Mina ile Müzdelife arasındaki vadi. Rivayete göre Ebrehe'nin fili, 570 yılında Kâbe'yi yıkmak için gelen ordu burada iken çöküp ilerlemedi.","Hacılar bu vadiden hızla geçer."],
@@ -1347,7 +1342,7 @@ P.forEach(p=>{
 
 /* ---------- state ---------- */
 const player={x:15,z:22,y:0};
-let inMag=0,camT=1;let yaw=0,pitch=0,air=false,era=606,fly=null,started=false,current=null,nearP=null;
+let inMag=0,camT=1;let yaw=0,pitch=0,air=false,fly=null,started=false,current=null,nearP=null;
 {const dx=0-player.x,dz=0-player.z;yaw=Math.atan2(-dx,-dz);pitch=0.08}
 player.y=H(player.x,player.z)+1.65;
 
@@ -1355,9 +1350,9 @@ function blocked(x,z){return boxHit(x,z,0.55)||special(x,z)}
 function special(x,z){
   const r=0.5;
   if(Math.abs(x)<40&&Math.abs(z)<40){
-    const lx=x*Math.cos(KT)-z*Math.sin(KT),lz=x*Math.sin(KT)+z*Math.cos(KT),zmin=era===600?-KZ/2-3.2:-KZ/2;
+    const lx=x*Math.cos(KT)-z*Math.sin(KT),lz=x*Math.sin(KT)+z*Math.cos(KT),zmin=-KZ/2;
     if(Math.abs(lx)<KX/2+r&&lz>zmin-r&&lz<KZ/2+r)return true;
-    if(era===606&&lz<-KZ/2){const a=KX/2+0.6,b=8.6,u=lx/a,v=(lz+KZ/2)/-b,rr=Math.hypot(u,v),t=Math.atan2(v,u);if(Math.abs(rr-1)<0.13&&t>Math.PI*0.1&&t<Math.PI*0.9)return true}
+    if(lz<-KZ/2){const a=KX/2+0.6,b=8.6,u=lx/a,v=(lz+KZ/2)/-b,rr=Math.hypot(u,v),t=Math.atan2(v,u);if(Math.abs(rr-1)<0.13&&t>Math.PI*0.1&&t<Math.PI*0.9)return true}
     if(Math.hypot(x-ZEM[0],z-ZEM[1])<2.4)return true;
   }
   return false;
@@ -1538,10 +1533,6 @@ joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyUpd(e)});
 
 /* ---------- UI ---------- */
 let toastT=0;function toast(s,ms){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,ms||2800)}
-function setEra(e){era=e;k600.visible=e===600;k606.visible=e===606;
-  toast(e===600?"Kâbe 600 yılındaki hâliyle: çatısız ve alçak":"Kâbe Kureyş'in 605 tamirinden sonraki hâliyle");
-  if(!air){const [nx,nz]=freeSpot(player.x,player.z);player.x=nx;player.z=nz}
-  if(current)openCard(current)}
 
 // gezi noktaları: kategori sekmeleri ve arama
 const plist=$('plist'),GORDER=[];P.forEach(p=>{if(!GORDER.includes(p.g))GORDER.push(p.g)});
@@ -1567,7 +1558,7 @@ function openCard(p){
   if(p.id!=='kabe')f.appendChild(fact("Kâbe'ye "+fmtKm(Math.hypot(p.x,p.z))));
   if(p.id!=='kabe'){const dh=p.elev-Y0;f.appendChild(fact((dh>=0?'Kâbe\'den '+dh+' m yüksek':'Kâbe\'den '+(-dh)+' m alçak')))}
   if(p.etiket)f.appendChild(fact('Konum: '+((ATLAS.etiketAd||{})[p.etiket]||p.etiket)));
-  const t=Array.isArray(p.text)?p.text:p.text[era];
+  const t=p.text;
   $('cBody').innerHTML='';t.forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
   $('cSrc').textContent='Kaynak: '+p.src+' Rakım: Copernicus GLO-30 uydu ölçümü.';
   $('cGo').hidden=false;$('cGo').onclick=()=>goTo(p);$('card').hidden=false;
@@ -1583,7 +1574,7 @@ $('aboutBtn').onclick=()=>{
    "Arazi, Avrupa Uzay Ajansı'nın Copernicus GLO-30 yükseklik modeline dayanır (TanDEM-X uydu ölçümü, 2011–2015). Dağlar, vadiler, Mina, Müzdelife ve Arafat gerçek konum ve yüksekliklerindedir. Yerler gerçek enlem ve boylamlarından metreye çevrilerek yerleştirildi.",
    "Uydu ölçümü binaları da zemin sanar. Vadi tabanlarında binalar, yamaçlarda bugünkü evler ve yol yarmaları ayıklandı. Dağlardaki dere yatakları ve sırtlar, suyun aşındırması taklit edilerek yeniden oyuldu; bu ayrıntılar temsilîdir, dağların yeri ve yüksekliği ölçümdür. Kâbe zemini bu veride "+Y0+" m çıkar; bazı kaynaklar 277 m verir. Vadi tabanı birkaç metre farklı olabilir.",
    "Uydu ölçümü sivri zirveleri olduğundan alçak gösterir. Hira (642 m), Sevr (759 m) ve Cebel-i Rahme (ovadan 70 m) bilinen yüksekliklerine getirildi. 20. yüzyılda tıraşlanan Ebû Kubeys, kaynaklardaki 420 metrelik hâline getirildi. Safâ ve Merve'nin eski tepe biçimleri yaklaşık olarak gösterildi.",
-   "Kâbe'nin ölçüleri rivayetlerdeki zira değerlerinden (1 zira ≈ 50 cm) hesaplandı. Mekke'nin 600 yılındaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler, kaynaklarda geçen sokak ve mahalle düzenine göre sokak kenarlarına dizilerek temsilî olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir. Develerin, çadırların ve Harem sınır taşlarının yerleri de temsilîdir. Hira ve Sevr mağaralarının yerleri koordinatlardan alındı; kayaların biçimi temsilîdir. Arazi dokuları ambientCG'nin serbest kullanımlı (CC0) fotoğraf dokularıdır; diğer dokular ve rüzgâr sesi tarayıcıda üretilir.",
+   "Kâbe'nin ölçüleri rivayetlerdeki zira değerlerinden (1 zira ≈ 50 cm) hesaplandı. Mekke'nin 600'lü yıllardaki evlerine dair bir plan ya da kazı bulgusu yoktur. Evler, kaynaklarda geçen sokak ve mahalle düzenine göre sokak kenarlarına dizilerek temsilî olarak yerleştirildi; sayıları ve tek tek yerleri gerçek değildir. Develerin, çadırların ve Harem sınır taşlarının yerleri de temsilîdir. Hira ve Sevr mağaralarının yerleri koordinatlardan alındı; kayaların biçimi temsilîdir. Arazi dokuları ambientCG'nin serbest kullanımlı (CC0) fotoğraf dokularıdır; diğer dokular ve rüzgâr sesi tarayıcıda üretilir.",
    "Hz. Peygamber ve sahâbe tasvir edilmemiş, putlar sahnede gösterilmemiştir."
   ].forEach(s=>{const el=document.createElement('p');el.textContent=s;$('cBody').appendChild(el)});
   $('cSrc').textContent='Kaynaklar: Copernicus GLO-30 (ESA/Airbus); Ezrakî, Ahbâru Mekke; İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi; Vikipedi (Jabal al-Nour, Mount Arafat, Safa and Marwa).';$('card').hidden=false;
@@ -1916,6 +1907,7 @@ function drawVec(b,detail){const g=b.g,k=b.k,X=x=>(x-b.x0)*k,Z=z=>(z-b.z0)*k,lw=
   for(const t of TRAILS)line(t.pts,lw(1.7,1.4),'#6a4a30',[lw(4,3),lw(3,2)]);
   if(!detail)return;
   // sokaklar
+  for(const L of lanes)if(L.ara)line(L.pts,lw(L.w,0.8),'rgba(244,232,206,.55)');
   for(const s of streets)line(s.pts,lw(s.w,1),'rgba(244,232,206,.7)');
   // avlu duvarları, evler, kulübeler
   g.strokeStyle='rgba(120,88,58,.85)';g.lineWidth=lw(0.5,0.7);g.beginPath();
@@ -1980,7 +1972,7 @@ function hideMapCard(){const c=$('mapCard');if(c)c.hidden=true}
 function showMapCard(p,x,z){const c=$('mapCard');if(!c)return;
   const tx=p?p.x:x,tz=p?p.z:z,d=Math.hypot(tx-player.x,tz-player.z);
   $('mcK').textContent=p?(p.kind||''):'Seçilen nokta';$('mcT').textContent=p?(p.id==='kabe'?'Kâbe':p.name):'Rakım '+Math.round(E(tx,tz))+' m';
-  const t=p?(Array.isArray(p.text)?p.text:p.text[era]||[])[0]||'':'';$('mcS').textContent=(t.length>160?t.slice(0,157).replace(/\s\S*$/,'')+'…':t);
+  const t=p?(p.text||[])[0]||'':'';$('mcS').textContent=(t.length>160?t.slice(0,157).replace(/\s\S*$/,'')+'…':t);
   $('mcD').textContent='Buradan '+fmtKm(d);$('mcInfo').hidden=!p;
   $('mcGo').onclick=()=>{closeBig();if(p)goTo(p);else travelTo(tx,tz)};$('mcInfo').onclick=()=>{closeBig();openCard(p)};c.hidden=false}
 // arama

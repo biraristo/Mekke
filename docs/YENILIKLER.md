@@ -129,3 +129,12 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 131. Kâbe çevresinde arazi örgüsü sıklaştırıldı.
 132. Haritalar artık pişirilmiş kabartma görüntüleri kullanıyor: şehir 2 m, bölge 30 m çözünürlükte.
 133. Kervan yolları ve hac yolu yeni arazi üzerinde 30 m'lik ızgarada yeniden hesaplandı.
+
+## Şehir vadiye oturdu (16 Ekim 2026, öğle)
+134. Açılışta kuşbakışı Mekke: "Nereden başlamak istersin?" listesi açıkken kamera şehrin çevresinde yavaşça döner; listede bir yerin üstüne gelince o yer sahnede parlar.
+135. Şehir artık vadiyi izliyor: evler vadi tabanında yoğun, dağ eteğinde (ör. Ebû Kubeys'in dibinde) şehir biter.
+136. Sokaklar araziye göre hesaplanıyor: ana sokaklar vadiler boyunca kıvrılarak Kâbe'ye iner, ara sokaklar onlara dal gibi bağlanır (temsilî).
+137. Merkezden uzakta evler sokak kenarlarına dizilir.
+138. Haritada ara sokaklar da çiziliyor.
+139. Sel yatağı yeni araziden hesaplandı: Muallâ'dan vadinin en alçak hattını izleyerek Kâbe'nin batısından Mesfele'ye iner; yatağın ortasına ev yapılmaz.
+140. 600/605 dönem ayrımı kaldırıldı: Kâbe tek dönemde, Kureyş'in 605'teki yeniden yapımından sonraki hâliyle. Bilgi kartları birleştirildi.

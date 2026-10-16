@@ -85,7 +85,7 @@ Promise.resolve(app).then(() => {
     // her mekânda o yerde yapılan eylem çıkmalı
     need(at(T.MAKAM.x + 3, T.MAKAM.z + 3), 'namaz', 'Makâm');
     if (process.env.DOKUM && T.vgeo) { const o=[]; for (const [x,z] of [[0,200],[0,-300],[200,-800],[-300,0],[-500,500],[100,100]]) o.push(`${x},${z}: geo ${Math.round(T.vgeo(x,z))} şerit ${Math.round(T.laneDist(x,z))}`); console.log(o.join(' | ')); }
-    if (process.env.DOKUM) { fs.writeFileSync(process.env.DOKUM, JSON.stringify({ houses: T.houses.map(h => [h.x, h.z, h.w, h.d, h.ry]), lanes: T.lanes.map(l => l.pts) })); console.log('döküm yazıldı'); process.exit(0); }
+    if (process.env.DOKUM) { fs.writeFileSync(process.env.DOKUM, JSON.stringify({ houses: T.houses.map(h => [h.x, h.z, h.w, h.d, h.ry]), lanes: T.lanes.map(l => l.pts), wadi: (globalThis.window && window.__wadi) || globalThis.__wadi || [] })); console.log('döküm yazıldı'); process.exit(0); }
     if (process.env.DBG2) { console.log('yakın engeller', JSON.stringify(T.obsAt(6, 42, 8).map(o => o.o ? { x: Math.round(o.o.x*10)/10, z: Math.round(o.o.z*10)/10, hw: o.o.hw, hd: o.o.hd } : o))); process.exit(0); }
     if (process.env.OYUN) { const G = T.GAME(); if (!G) fail('oyun modu açılmadı'); let n = 0;
       for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }

@@ -11,6 +11,8 @@ Her kilometre taşı aynı döngüyle ilerler:
 
 ## Kilometre taşları
 
+Temel sahne **600'lü yılların Mekke'si**dir; Kâbe Kureyş'in 605'teki yeniden yapımından sonraki hâliyle tek dönemde gösterilir. Başka dönemler ve olaylar sonradan **katman** olarak eklenir (K1, K2, K3).
+
 | # | Kilometre taşı | Sonunda ne olacak | Durum |
 |---|---|---|---|
 | 0 | **Prototip** | Gerçek arazi, mekânlar, insanlar, ihramlı beden, hac rehberi, telefon modu | ✅ Tamam |
@@ -26,6 +28,9 @@ Her kilometre taşı aynı döngüyle ilerler:
 | 7 | **Kutsal mekânın kuralları** | Harem sınırı, haram aylar, putlar | |
 | 8 | **Karakterler ve diyaloglar** | Konuşulabilen 8–10 karakter | |
 | 9 | **İkinci dönem** | İslâm'ın doğuşu (610–622) ve dönem geçişi | |
+| K1 | **Katman: Putlar dönemi ve put kırma oyunu** | Fetih öncesi Kâbe ve çevresi temsilî putlarla; Fetih'te putların kırılması oyun olarak (kutsal anda puan yok kuralına uygun kurgu) | Sonraki katman |
+| K2 | **Katman: Mekke'nin Fethi sahnesi** | 630 Fethi; kafilelerin şehre dört yönden girişi (kişiler tasvir edilmeden) | Sonraki katman |
+| K3 | **Katman: NPC'lerle birlikte hac** | Bütün kalabalıkla menâsik: ihram, tavaf, sa'y, Arafat, Müzdelife, Mina | Sonraki katman |
 | 10+ | **Ekonomi, toplum, olaylar** | Ticaret, kabileler, itibar, haber; Hilfu'l-Fudûl, Fil Vakası, 605 tamiri | |
 
 ## Uzman desteği gerektirenler (paralel)
