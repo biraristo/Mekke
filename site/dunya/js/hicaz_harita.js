@@ -90,6 +90,7 @@ function cizHemen(){if($('hicaz').hidden)return;const T_=tuval();if(!T_)return;c
   const yolCiz=(pts,kapali)=>{g.beginPath();pts.forEach(([x,z],i)=>{const X=tx+x*s,Y=ty+z*s;i?g.lineTo(X,Y):g.moveTo(X,Y)});if(kapali)g.closePath()};
   g.lineJoin='round';g.lineCap='round';
   for(const c of cizgiler){if(c.duz>duz)continue;yolCiz(c.p,c.kapali);
+    if(c.tur==='nehir'){g.setLineDash([]);g.strokeStyle='rgba(120,150,70,.28)';g.lineWidth=Math.max(5,Math.min(14,s*500));g.stroke();g.strokeStyle='#4f88a6';g.lineWidth=Math.max(1.6,Math.min(4,s*60));g.stroke();continue}
     if(c.tur==='harem'){g.fillStyle='rgba(95,179,166,.18)';g.fill();g.setLineDash([4,3]);g.strokeStyle='#3d8f83';g.lineWidth=1.6;g.stroke()}
     else if(c.tur==='mikat'){g.setLineDash([2,5]);g.strokeStyle='rgba(63,154,99,.9)';g.lineWidth=1.8;g.stroke()}
     else{g.setLineDash([]);g.strokeStyle='rgba(255,246,224,.8)';g.lineWidth=5;g.stroke();if(c.tem){g.setLineDash([6,5]);g.strokeStyle='#8a4f9e'}else g.strokeStyle='#7a4e2a';g.lineWidth=2.2;g.stroke()}}
@@ -135,6 +136,7 @@ function build(){if(built)return;built=true;
   if(mk.length===5){const o=mk.slice().sort((a,b)=>Math.atan2(a.lat-c.lat,a.lon-c.lon)-Math.atan2(b.lat-c.lat,b.lon-c.lon));cizgiler.push({tur:'mikat',duz:2,kapali:true,p:P2(o.map(y=>[y.lat,y.lon]))})}
   const hr=['tenim','cirane','hudeybiye'].map(i=>byId[i]).filter(Boolean);
   if(hr.length===3)cizgiler.push({tur:'harem',duz:2,kapali:true,p:P2([[hr[0].lat,hr[0].lon],[hr[1].lat,hr[1].lon],[21.36,40.0],[21.30,39.86],[hr[2].lat,hr[2].lon]])});
+  for(const [k,n] of Object.entries(B.nehirler||{}))cizgiler.push({tur:'nehir',duz:1,p:P2(n)});
   for(const [k,y] of Object.entries(HC.yollar))cizgiler.push({tur:'yol',tem:!!y.temsili,duz:y.temsili?2:1,p:P2(y.pts)});
   // genel bölge adları (deniz, ova, dağlar)
   const ad=$('hzAdlar');ad.innerHTML='';adlar=[];

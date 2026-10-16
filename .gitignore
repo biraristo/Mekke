@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 Thumbs.db
 tools/terrain/raw/hicaz_glo90_tam.bin
+tools/terrain/raw/sam_misir_glo90_tam.bin

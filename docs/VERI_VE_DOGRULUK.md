@@ -136,3 +136,13 @@ Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevre
 - Kabile yurtları yalnız yön bulmak içindir; sınırları kesin değildir.
 
 **Kaynaklar:** İbn Hişam, *es-Sîre*; Vâkıdî, *el-Megâzî*; İbn Sa'd, *et-Tabakât*; Yâkût, *Mu'cemü'l-büldân*; TDV İslâm Ansiklopedisi ilgili maddeler.
+
+### Genişleme: Şam, Filistin, Sînâ ve Mısır
+- Ek veri: `raw/sam_misir_glo90_tam.bin`. İki parça var: enlem 30–37 × boylam 29–43, ve enlem 19–30 × boylam 29–34. Aynı GLO-90 tam çözünürlükte; depoya konmaz.
+- Harita kapsamı: enlem 19,8–37, boylam 29–42,3. Karolar 8 düzey (z0–z7).
+- Deniz yalnız harita kenarına bağlı su parçalarıdır. Lût gölü ve Taberiye gölü ayrıca su olarak boyanır; Ürdün vadisindeki deniz seviyesi altındaki karalar kara kalır.
+- Eklenen yerler:
+  - Kur'an'da geçen ya da Kur'an kıssalarıyla ilişkilendirilen yerler: Mescid-i Aksâ/Kudüs, Lût kavminin yurdu, Tûr-i Sînâ, Menf (Mısır), er-Rakîm (Ashâb-ı Kehf), Antakya (Yâsîn yorumu).
+  - Erken dönem savaşları: Mûte, Ecnâdeyn, Fıhl, Yermük, Sıffîn.
+  - Şehirler: Gazze, Busrâ, Dımaşk, Humus, Halep, Fustât, İskenderiye, Hafn…
+- İlişkilendirmesi tartışmalı olanların kartlarında bu yazılıdır.

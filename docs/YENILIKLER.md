@@ -231,3 +231,7 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
    - Yazı boyutları: 3B bölgeler büyük, öbür şehirler orta, kalan yerler küçük ve sade yazılır. Yazılar kutusuz, açık hâleli.
    - Renkler türe göre ayrılır: savaşlar kızıl, mîkatlar yeşil, su ve limanlar mavi, antik kentler eğik yazıyla.
    - Yazılar birbirinin üstüne binmez. Yer kalmayınca yalnız nokta görünür; yaklaşınca adı da çıkar.
+185. Uzaklaşınca haritanın dışında kalan düz renkli boşluklar giderildi; yazılar düğmelerin altına düşmez.
+186. **Harita genişledi:** İskenderiye ve Halep'ten Tâif'in güneyine; Mısır, Sînâ, Filistin, Ürdün ve Şam da aynı netlikte (karolar 8 düzey, ≈ 68 MB).
+187. 30 yeni yer: Kudüs (Mescid-i Aksâ), el-Halîl, Beytüllahm, Gazze, Mûte, Yermük, Ecnâdeyn, Fıhl, Busrâ, Dımaşk, Humus, Halep, Antakya, Sıffîn, Tedmür, Tûr-i Sînâ, Arîş, Ferame, Kulzüm, Fustât, İskenderiye, Menf, Hafn, Lût kavminin yurdu, er-Rakîm…; Kur'an bağlantıları ve tartışmalı yerler kartlarda yazılı.
+188. Nil (iki kolu), Fırat, Ürdün ve Asi nehirleri; Lût ve Taberiye gölleri; Akdeniz, Sînâ, Filistin, Şam gibi bölge adları; Şam kervan yolu Dımaşk'a, Mısır yolu İskenderiye'ye uzandı.

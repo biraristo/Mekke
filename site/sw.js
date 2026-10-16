@@ -7,7 +7,7 @@
  *
  * Yeni bir sürümde önbelleği tamamen yenilemek gerekirse SURUM'ü artırın.
  */
-const SURUM = 'mekke600-v27';
+const SURUM = 'mekke600-v28';
 const KABUK = [
   './', './index.html', './hakkinda.html', './manifest.webmanifest',
   './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/apple-touch-icon.png', './ikon/favicon-64.png',
