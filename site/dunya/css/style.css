@@ -455,3 +455,4 @@ body:has(#bigmap:not([hidden])) #menuBtn,body:has(#bigmap:not([hidden])) #tools{
 @media (max-height:500px) and (min-width:761px){#hicaz.intro #hzCard{left:auto;right:calc(62px + var(--sar))}}
 #hzInfo{position:absolute;left:calc(12px + var(--sal,0px));top:calc(12px + var(--sat,0px));width:40px;height:40px;border-radius:50%;background:rgba(30,22,36,.85);border:1px solid var(--line);color:var(--ink);font:italic 700 19px var(--f-title);display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:2}
 #hicaz:not(.intro) #hzInfo{top:12px;left:12px}
+#hzCanvas{position:absolute;left:0;top:0;display:block;touch-action:none}
