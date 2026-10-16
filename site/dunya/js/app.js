@@ -2227,70 +2227,8 @@ function drawMini(){drawMap(mini);if(!$('bigmap').hidden)drawMap(bigM);
 /* ---------- bölge değiştirme: Hicaz haritası ve kervan yolculuğu ----------
    Her bölge ayrı bir dünyadır; yolculuk sayfayı o bölgenin verisiyle yeniden açar (?bolge=…&yer=…). Yolda yürünmez:
    kısa bir geçiş ekranı yolu, durakları, uzaklığı ve kervanla kaç gün sürdüğünü gösterir. Medine'den Mekke'ye giderken Zülhuleyfe'de mîkat durağı. */
-const HZ=(()=>{const B=globalThis.MEKKE_BOLGELER,HC=typeof HICAZ!=='undefined'?HICAZ:globalThis.HICAZ;   // data/hicaz.js 'const' ile tanımlarif(!B||!HC||!$('hicaz'))return null;
-  const here=MK?'mekke':BOLGE,hm=HC.harita,Y=B.yerler,byId=Object.fromEntries(Y.map(y=>[y.id,y]));
-  const TUR={sehir:'Şehir',mikat:'Mîkat',harem:'Harem sınırı',durak:'Yol durağı',savas:'Savaş yeri',olay:'Olay yeri',mescit:'Mescit'};
-  const ETK={olculmus:'yeri ölçülmüş',kaynakta:'kaynakta geçen yer',yaklasik:'yeri yaklaşık'};
-  const U=(lat,lon)=>[(lon-hm.lon0)/(hm.lon1-hm.lon0)*hm.px,(hm.lat1-lat)/(hm.lat1-hm.lat0)*hm.pz];
-  const pp=pts=>pts.map(([a,o])=>U(a,o).map(v=>v.toFixed(1)).join(',')).join(' ');
-  if($('bolgeAd'))$('bolgeAd').textContent=BCFG.ad;
-  let built=false,cur=null;
-  function build(){if(built)return;built=true;
-    $('hzImg').src='assets/harita/hicaz.jpg';const svg=$('hzSvg');svg.setAttribute('viewBox','0 0 '+hm.px+' '+hm.pz);
-    let h='';
-    // mîkat halkası: beş mîkatı birleştiren kesik çizgi; Harem: Mekke çevresindeki sınır noktaları
-    const mk=['zulhuleyfe','cuhfe','yelemlem','karn','zatuirk'].map(i=>byId[i]).filter(Boolean),c=byId.mekke;
-    if(mk.length===5){const o=mk.slice().sort((a,b)=>Math.atan2(a.lat-c.lat,a.lon-c.lon)-Math.atan2(b.lat-c.lat,b.lon-c.lon));h+=`<polygon class="mikat" points="${pp(o.map(y=>[y.lat,y.lon]))}"/>`}
-    const hr=['tenim','cirane','hudeybiye'].map(i=>byId[i]).filter(Boolean);
-    if(hr.length===3){const pts=[[hr[0].lat,hr[0].lon],[hr[1].lat,hr[1].lon],[21.36,40.0],[21.30,39.86],[hr[2].lat,hr[2].lon]];h+=`<polygon class="harem" points="${pp(pts)}"/>`}
-    for(const [k,y] of Object.entries(HC.yollar)){h+=`<polyline class="yol alt" points="${pp(y.pts)}"/><polyline class="yol${y.temsili?' tem':''}" points="${pp(y.pts)}"/>`}
-    h+='<circle id="hzKervan" class="kervan" r="6" cx="-20" cy="-20"/>';svg.innerHTML=h;
-    const pins=$('hzPins');pins.innerHTML='';
-    for(const y of Y){if(y.gizli)continue;   // şehir içindeki yerler şehrin kendi listesinde
-      const [x,z]=U(y.lat,y.lon),b=document.createElement('button');b.className='pin '+y.tur+(y.id===here?' here':'')+(x>hm.px*0.72?' sol':'');b.textContent=y.ad;
-      b.style.left=(x/hm.px*100)+'%';b.style.top=(z/hm.pz*100)+'%';b.onclick=e=>{e.stopPropagation();card(y)};pins.appendChild(b)}
-    fit()}
-  function fit(){const w=$('hzWrap'),W=w.clientWidth||innerWidth,Hh=w.clientHeight||innerHeight*0.7,k=Math.min(W/hm.px,Hh/hm.pz)*(innerWidth<640?1.35:1),m=$('hzMap');
-    m.style.width=Math.round(hm.px*k)+'px';m.style.height=Math.round(hm.pz*k)+'px'}
-  function card(y){cur=y;const yil=y.yil?' · '+y.yil:'';$('hzK').textContent=(TUR[y.tur]||'')+yil+(y.etiket?' · '+(ETK[y.etiket]||''):'');$('hzN').textContent=y.ad;
-    const R=y.bolge&&B.bolgeler[y.bolge];let t=y.bilgi||(y.id===y.bolge&&R?R.bilgi:'')||'';
-    if(!t&&y.bolge){const p=y.bolge===here?P.find(q=>q.id===(y.yer||y.id)):null;t=p&&p.text?p.text[0]:(R?R.ad+' bölgesinde; 3B dünyada gezilebilir.':'')}
-    $('hzB').textContent=t;$('hzS').textContent=y.kaynak?'Kaynak: '+y.kaynak:'';
-    const g=$('hzGo');if(y.bolge){g.hidden=false;g.textContent=y.bolge===here?(y.yer?'Oraya git':'Buradasın'):('Yolculuğa çık: '+B.bolgeler[y.bolge].ad)}else{g.hidden=false;g.textContent='Burası henüz 3B değil · kapat'}
-    $('hzCard').hidden=false}
-  function open(){build();$('hicaz').hidden=false;fit();$('hzCard').hidden=true;const p=byId[here];if(p)setTimeout(()=>{const w=$('hzWrap'),m=$('hzMap'),[x,z]=U(p.lat,p.lon);w.scrollLeft=x/hm.px*m.clientWidth-w.clientWidth/2;w.scrollTop=z/hm.pz*m.clientHeight-w.clientHeight/2},30)}
-  function close(){$('hicaz').hidden=true}
-  // iki bölge arasındaki yol: aynı yol hattında iseler o hattın parçası, değilse düz çizgi (uzaklık yaklaşık)
-  function pathBetween(a,b){const A=byId[a],Bp=byId[b];
-    for(const [k,r] of Object.entries(B.yollar)){const ids=r.nokta.filter(n=>typeof n==='string'),ia=ids.indexOf(a),ib=ids.indexOf(b);if(ia<0||ib<0||!HC.yollar[k])continue;
-      const pts=HC.yollar[k].pts,near=y=>{let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-y.lat,(p[1]-y.lon)*hm.kx);if(d<bd){bd=d;bi=i}});return bi};
-      let i0=near(A),i1=near(Bp),seg=i0<=i1?pts.slice(i0,i1+1):pts.slice(i1,i0+1).reverse();
-      const st=(ia<=ib?ids.slice(ia,ib+1):ids.slice(ib,ia+1).reverse()).map(n=>byId[n]).filter(Boolean);return{pts:[[A.lat,A.lon],...seg,[Bp.lat,Bp.lon]],stops:st,yol:true}}
-    const pts=[];for(let t=0;t<=20;t++)pts.push([A.lat+(Bp.lat-A.lat)*t/20,A.lon+(Bp.lon-A.lon)*t/20]);return{pts,stops:[A,Bp],yol:false}}
-  function travel(to,yer){const from=here,R=pathBetween(from,to),pts=R.pts;
-    const dist=[0];for(let i=1;i<pts.length;i++)dist.push(dist[i-1]+Math.hypot((pts[i][0]-pts[i-1][0])*110.6,(pts[i][1]-pts[i-1][1])*111.3*hm.kx));const L=dist[dist.length-1]*(R.yol?1:1.25);
-    const stops=R.stops;
-    const sd=stops.map(y=>{let b=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.hypot(p[0]-y.lat,(p[1]-y.lon)*hm.kx);if(d<bd){bd=d;b=i}});return dist[b]*(R.yol?1:1.25)});
-    const gun=Math.max(1,Math.round(L/(B.kervanKmGun||40)));
-    $('yoT').textContent=BCFG.ad+' → '+B.bolgeler[to].ad;$('yoS').textContent=(R.yol?'Yaklaşık ':'Kuş uçuşuna göre yaklaşık ')+Math.round(L)+' km · kervanla '+(gun<=1?'bir günden az':(gun-1)+'–'+(gun+1)+' gün')+'.'+(R.yol?' Yol boyunca kuyuları olan konak yerlerinde durulur.':'');
-    const ol=$('yoList');ol.innerHTML='';stops.forEach(y=>{const li=document.createElement('li');li.textContent=y.ad;ol.appendChild(li)});
-    $('yolculuk').hidden=false;$('yoMikat').hidden=true;close();
-    // Mekke'ye giderken yoldaki mîkatta durulur (Medine yolunda Zülhuleyfe, Tâif yolunda Karnü'l-Menâzil)
-    const iM=to==='mekke'?stops.findIndex(y=>y.tur==='mikat'):-1;
-    if(iM>=0){$('yoMikat').querySelector('b').textContent=stops[iM].ad+' · Mîkat';$('yoMikat').querySelector('p').textContent=stops[iM].ad+" mîkattır: hac ya da umre için Mekke'ye gidenler buradan ihramsız geçmez. Gusül alınır, ihram örtüleri giyilir, iki rekât namaz kılınır ve niyet edilir."}
-    let t=0,ihram=RITE.ihram,paused=false,mikatDone=iM<0||RITE.ihram;const dur=Math.min(8000,3500+L*12),go=()=>{const q=new URLSearchParams(location.search);q.set('bolge',to);if(yer)q.set('yer',yer);else q.delete('yer');q.set('gel','1');if(ihram)q.set('ihram','1');else q.delete('ihram');location.href='./?'+q.toString()};
-    $('yoIhram').onclick=()=>{ihram=true;paused=false;$('yoMikat').hidden=true};$('yoGec').onclick=()=>{paused=false;$('yoMikat').hidden=true};$('yoAtla').onclick=()=>{if(!mikatDone&&!$('yoMikat').hidden)return;go()};
-    let last=performance.now();const step=now=>{const dt=now-last;last=now;if(!paused)t+=dt;const s=Math.min(1,t/dur)*L;
-      $('yoBar').firstElementChild.style.width=(s/L*100)+'%';[...ol.children].forEach((li,i)=>li.classList.toggle('on',sd[i]<=s+0.5));
-      if(!mikatDone&&s>=sd[iM]){mikatDone=true;paused=true;$('yoMikat').hidden=false}
-      if(t>=dur&&!paused){go();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
-  $('bolgeBtn').onclick=open;$('hzClose').onclick=close;$('hzCardX').onclick=()=>{$('hzCard').hidden=true};
-  $('hzGo').onclick=()=>{const y=cur;if(!y)return;if(!y.bolge){$('hzCard').hidden=true;return}
-    if(y.bolge===here){close();const p=P.find(q=>q.id===(y.yer||''));if(p)goTo(p);else toast(BCFG.ad+': yukarıdan bakıyorsun.',2500);return}
-    travel(y.bolge,y.yer||null)};
-  addEventListener('resize',()=>{if(!$('hicaz').hidden)fit()});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('hicaz').hidden)close()});
-  return{open,close,travel,card}})();
+const HZ=globalThis.HICAZ_EKRAN||null;   // js/hicaz_harita.js: sayfa açılır açılmaz çalışır; burada gezi noktaları ve ihram bağlanır
+if(HZ)HZ.bagla({P,goTo:p=>goTo(p),toast:(t,ms)=>toast(t,ms),ihram:()=>RITE.ihram});
 /* ---------- compass ---------- */
 const cmp=$('cmp'),cctx=cmp.getContext('2d');
 function drawCompass(){
@@ -2440,6 +2378,6 @@ function openStartPick(){const L=$('spList');L.innerHTML='';
   $('startPick').hidden=false;pickOrbit=airAlt>300;const f=L.querySelector&&L.querySelector('button');if(f&&f.focus)f.focus()}
 $('spStay').onclick=()=>{closeStartPick();toast('Sürükleyerek bak, bir yere dokunarak oraya uç. Aşağı inmek için − düğmesi.',4500)};
 const QS=new URLSearchParams(location.search),VARIS=QS.get('yer');if(QS.get('ihram')==='1'){RITE.ihram=true;if(!MK)buildAvatar(AV.woman)}
-$('startBtn').onclick=()=>{$('intro').hidden=true;started=true;showHint();const vp=VARIS&&P.find(p=>p.id===VARIS);if(QS.get('gel')==='1')toast(BCFG.ad+(RITE.ihram&&MK?": ihramlı olarak vardın. Telbiye getirerek Kâbe'ye yönel.":"'ye hoş geldin. Başka bölgeye geçmek için sol üstteki Bölge düğmesi."),5000);if(vp){goTo(vp)}else if(!window.__MEKKE_TEST__||!window.__MEKKE_TEST__.noPick)openStartPick();if(LOW&&innerHeight>innerWidth)setTimeout(()=>toast('Daha rahat gezmek için telefonu yatay çevirin.',4500),6600)};
+$('startBtn').onclick=()=>{$('intro').hidden=true;started=true;showHint();const vp=VARIS&&P.find(p=>p.id===VARIS);if(QS.get('gel')==='1')toast(BCFG.ad+(RITE.ihram&&MK?": ihramlı olarak vardın. Telbiye getirerek Kâbe'ye yönel.":"'ye hoş geldin. Başka bölgeye geçmek için sol üstteki Bölge düğmesi."),5000);const by=HZ&&HZ.bekleyenYer(),bp=by&&P.find(p=>p.id===by);if(vp){goTo(vp)}else if(bp){goTo(bp)}else if(!window.__MEKKE_TEST__||!window.__MEKKE_TEST__.noPick)openStartPick();if(LOW&&innerHeight>innerWidth)setTimeout(()=>toast('Daha rahat gezmek için telefonu yatay çevirin.',4500),6600)};
 if(QS.get('gel')==='1'&&!window.__MEKKE_TEST__)setTimeout(()=>{if(!started&&!$('startBtn').disabled)$('startBtn').onclick()},60);
 })();

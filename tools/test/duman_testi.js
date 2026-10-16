@@ -39,7 +39,8 @@ Object.assign(global, {
   addEventListener: () => {}, __MEKKE_TEST__: true, location: { href: 'https://ornek.org/', protocol: 'https:' }, localStorage: { getItem: () => null, setItem: () => {} },
 });
 let tick = null;
-global.requestAnimationFrame = f => { if (f.name === 'tick') tick = f; };
+global.requestAnimationFrame = f => { if (f.name === 'tick') tick = f; return 0; };
+global.cancelAnimationFrame = () => {};
 global.THREE = new Proxy({}, { get(t, k) {
   if (k === 'Color') return class { constructor() { this.r = this.g = this.b = 0.5; } set() { return this; } setRGB() { return this; } copy() { return this; } lerp() { return this; } offsetHSL() { return this; } clone() { return this; } multiplyScalar() { return this; } };
   if (k === 'Vector3') return class { constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); } set(x, y, z) { Object.assign(this, { x, y, z }); return this; } normalize() { return this; } transformDirection() { return this; } copy() { return this; } project() { this.z = 0.5; return this; } };
@@ -96,7 +97,7 @@ Promise.resolve(app).then(() => {
       for (let k = 0; k < 40 && G.hedef(); k++) { const p = G.hedef(); T.setPlayer(p.x + 1, p.z + 1); run(25); const ok = [...elements.gqC.children || []]; if (!G.qm.hidden) { n++; G.ok(); run(2); } else { G.st.i++; } }
       T.RITE.busy = false; console.log('oyun: ' + n + ' durak bulundu · puan ' + G.st.puan); if (n < 10) fail('oyun durakları bulunamadı'); }
     T.mapOpen(0, -200, 2); T.mapCard('kabe'); T.layer('kab', false); T.layer('kab', true); run(3); console.log('harita tamam · bulunduğun yer: ' + T.where());
-    { const hz = T.HZ && T.HZ(); if (!hz) fail('Hicaz haritası kurulmadı'); hz.open(); for (const y of globalThis.MEKKE_BOLGELER.yerler) hz.card(y); hz.close(); console.log('Hicaz haritası tamam · ' + globalThis.MEKKE_BOLGELER.yerler.length + ' yer, ' + Object.keys(globalThis.HICAZ.yollar).length + ' yol'); }
+    { const hz = T.HZ && T.HZ(); if (!hz) fail('Hicaz haritası kurulmadı'); hz.open(); for (const y of globalThis.MEKKE_BOLGELER.yerler) hz.card(y); hz.close(); hz.open({ intro: true }); for (const y of globalThis.MEKKE_BOLGELER.yerler) hz.card(y); hz.close(); for (const a of Object.keys(globalThis.MEKKE_BOLGELER.bolgeler)) for (const b of Object.keys(globalThis.MEKKE_BOLGELER.bolgeler)) if (a !== b) { const r = hz.rota(a, b); if (!(r.L > 5 && r.L < 900)) fail('Hicaz yol uzunluğu ' + a + '→' + b + ': ' + r.L); } console.log('Hicaz haritası tamam · ' + globalThis.MEKKE_BOLGELER.yerler.length + ' yer, ' + Object.keys(globalThis.HICAZ.yollar).length + ' yol'); }
     if (process.env.BOLGE && !['mekke', 'medine'].includes(process.env.BOLGE)) {   // küçük bölgeler: yerler, başlangıç listesi, mîkat eylemi
       const RGx = globalThis.MEKKE_BOLGE_ICERIK[process.env.BOLGE], ids = new Set(T.P.map(p => p.id));
       for (const [id] of RGx.baslangic) if (!ids.has(id)) fail('başlangıç yeri eksik: ' + id);

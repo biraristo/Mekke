@@ -26,9 +26,9 @@ B = json.loads(subprocess.check_output(['node', '-e', "require(process.argv[1]);
 Y = {y['id']: y for y in B['yerler']}
 
 # harita kapsamı (kuzey yukarı, boylam enlemin kosinüsüyle ölçeklenir)
-LAT0, LAT1, LON0, LON1 = 20.35, 24.80, 38.40, 41.00
+LAT0, LAT1, LON0, LON1 = 20.25, 24.97, 38.02, 41.98
 KX = math.cos(math.radians((LAT0 + LAT1) / 2))
-HPX = 1800; WPX = int(round(HPX * (LON1 - LON0) * KX / (LAT1 - LAT0)))
+HPX = 2700; WPX = int(round(HPX * (LON1 - LON0) * KX / (LAT1 - LAT0)))
 def rc(lat, lon): return (LATN - lat) / st - 0.5, (lon - LONW) / st - 0.5
 
 # --- yollar: zahmet = 1 + eğim cezası; deniz geçilmez
@@ -62,28 +62,35 @@ for k, y in B['yollar'].items():
     yollar[k] = {'ad': y['ad'], 'temsili': bool(y.get('temsili')), 'km': round(L), 'pts': [[round(a, 4), round(c, 4)] for a, c in sm]}
     print(f"{y['ad']}: {round(L)} km, {len(sm)} nokta")
 
-# --- pişirme
+# --- pişirme: yumuşak kabartma + yükseklik renkleri (eski harita tonları); deniz kıyıdan açığa koyulaşır
 la = LAT1 - (np.arange(HPX) + 0.5) * (LAT1 - LAT0) / HPX; lo = LON0 + (np.arange(WPX) + 0.5) * (LON1 - LON0) / WPX
 LO, LA = np.meshgrid(lo, la); R, C = rc(LA, LO)
-Hm = nd.map_coordinates(nd.gaussian_filter(A, 0.6), [R, C], order=3)
+Hm = nd.map_coordinates(nd.gaussian_filter(A, 0.7), [R, C], order=3)
 pc = (LAT1 - LAT0) / HPX * 110600
-gz, gxx = np.gradient(Hm, pc); ex = 3.0
-L = np.array([-0.55, 0.75, -0.45]); L /= np.linalg.norm(L)
-nx, nz = -gxx * ex, -gz * ex; nl = np.sqrt(nx * nx + 1 + nz * nz)
-sh = np.clip((nx * L[0] + L[1] + nz * L[2]) / nl / L[1], 0, 1.6)
-slp = nd.gaussian_filter(np.hypot(gxx, gz), 1.5)
-rock = np.clip((slp - 0.06) / 0.14, 0, 1)
-hi = np.clip((Hm - 300) / 1500, 0, 1)
-sand = np.array([226, 204, 162.]); rk = np.array([150, 128, 106.]); high = np.array([196, 176, 146.])
-col = sand[None, None] * (1 - hi[..., None]) + high * hi[..., None]
-col = col * (1 - rock[..., None] * 0.8) + rk * rock[..., None] * 0.8
-lit = 1 + (sh - 1) * 0.55
+gz, gxx = np.gradient(Hm, pc)
+def shade(az, alt, ex):
+    L = np.array([math.cos(alt) * math.sin(az), math.sin(alt), -math.cos(alt) * math.cos(az)])
+    nx, nz = -gxx * ex, -gz * ex; nl = np.sqrt(nx * nx + 1 + nz * nz)
+    return (nx * L[0] + L[1] + nz * L[2]) / nl
+sh = 0.62 * shade(math.radians(315), math.radians(42), 3.2) + 0.25 * shade(math.radians(260), math.radians(55), 3.2) + 0.13 * shade(math.radians(0), math.radians(70), 3.2)
+sh = sh / max(np.percentile(sh, 50), 1e-3)
+slp = nd.gaussian_filter(np.hypot(gxx, gz), 1.2)
+rock = np.clip((slp - 0.05) / 0.16, 0, 1)
+stops = [(0, (233, 214, 172)), (250, (228, 205, 160)), (700, (214, 188, 142)), (1200, (196, 170, 128)), (1800, (176, 152, 118)), (2600, (160, 140, 112))]
+hs = np.array([q[0] for q in stops], float); cs = np.array([q[1] for q in stops], float)
+col = np.stack([np.interp(Hm, hs, cs[:, i]) for i in range(3)], -1)
+rk = np.array([138, 116, 96.])
+col = col * (1 - rock[..., None] * 0.55) + rk * rock[..., None] * 0.55
+lit = np.clip(1 + (sh - 1) * 0.62, 0.45, 1.35)
 img = col * lit[..., None]
 sea = Hm <= 1.5
-shore = nd.gaussian_filter(sea.astype(float), 3)
-seac = np.array([92, 128, 146.]) * (1 + 0.12 * (1 - shore))[..., None]
+dsea = nd.distance_transform_edt(sea) * pc / 1000          # kıyıdan km
+t = np.clip(dsea / 40, 0, 1)[..., None]
+seac = np.array([138, 176, 186.]) * (1 - t) + np.array([78, 116, 138.]) * t
 img = np.where(sea[..., None], seac, img)
-Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(SITE, 'assets', 'harita', 'hicaz.jpg'), quality=86)
+coast = nd.binary_dilation(sea, iterations=1) & ~sea
+img[coast] = img[coast] * 0.55 + np.array([70, 58, 46.]) * 0.45
+Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(os.path.join(SITE, 'assets', 'harita', 'hicaz.jpg'), quality=84)
 out = {'harita': {'lat0': LAT0, 'lat1': LAT1, 'lon0': LON0, 'lon1': LON1, 'kx': round(KX, 5), 'px': WPX, 'pz': HPX}, 'yollar': yollar}
 with open(os.path.join(SITE, 'data', 'hicaz.js'), 'w') as f:
     f.write('/* Üretildi: tools/terrain/06_hicaz.py — elle düzenlemeyin */\nconst HICAZ=' + json.dumps(out, ensure_ascii=False) + ';\n')

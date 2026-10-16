@@ -102,3 +102,11 @@ Hedefi en zayıf cihaz belirler (okul tahtası).
 ## Prototipten hedef yapıya geçiş
 
 Bugünkü `site/dunya/` tek dosyalık bir uygulamadır. Kilometre taşı 3'ten itibaren yeni yapı (`src/`) kurulur ve prototipteki parçalar sırayla taşınır: arazi, sunum, insanlar, hac rehberi, arayüz. Prototip, yeni yapı onun bütün özelliklerini karşılayana kadar çalışır hâlde kalır.
+
+## Hicaz haritası (açılış ve bölge geçişi)
+- `site/dunya/js/hicaz_harita.js` 3B dünyadan bağımsızdır. Bölge verisinden önce yüklenir, sayfa açılır açılmaz çalışır.
+- Uygulama yüklenince `HICAZ_EKRAN.bagla({P, goTo, toast, ihram})` ile gezi noktalarını ve ihram durumunu verir.
+- Adres çubuğunda `bolge`, `yer`, `gel` ya da `oda` yoksa harita "Nereden başlamak istersin?" kipinde açılır:
+  - başka bölge seçilirse sayfa doğrudan o bölgeyle açılır;
+  - bulunulan bölge seçilirse harita kapanır, giriş ekranı görünür.
+- Metinler ve genel bölge adları (`adlar`) `icerik/bolgeler.js`'te durur. Harita resmi ve yollar `tools/terrain/06_hicaz.py` ile üretilir.

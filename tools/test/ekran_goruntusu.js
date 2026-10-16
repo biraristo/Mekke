@@ -109,7 +109,7 @@ function sunucu() {
     return rota.abort(); // yazı tipleri vb. dış kaynaklar bu ortamda yok
   });
   await sayfa.addInitScript(() => { window.__MEKKE_TEST__ = true; });
-  await sayfa.goto(`http://localhost:${port}/dunya/` + (BOLGE ? '?bolge=' + BOLGE : ''));
+  await sayfa.goto(`http://localhost:${port}/dunya/` + '?bolge=' + (BOLGE || 'mekke'));
   await sayfa.waitForFunction(() => !document.getElementById('startBtn').disabled, null, { timeout: 180000 });
   await sayfa.evaluate(() => document.getElementById('startBtn').click());
   if (process.argv.includes('--golgesiz')) await sayfa.evaluate(() => document.getElementById('qBtn').click());

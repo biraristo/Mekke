@@ -29,6 +29,15 @@ globalThis.MEKKE_BOLGELER = {
     taif: { ad: 'Tâif', alt: 'Sur, bağlar, Sakîf yurdu', lat: 21.2703, lon: 40.4158,
       veri: ['data/taif/dem.js', 'data/taif/routes.js', 'icerik/taif.js'], bilgi: "Serât dağlarında, bağları ve bahçeleriyle serin şehir; Sakîf'in yurdu." },
   },
+  // haritadaki genel bölge adları (yalnız yön bulmak için; sınırları kesin değildir)
+  adlar: [
+    { ad: 'Kızıldeniz', tur: 'deniz', lat: 22.15, lon: 38.72 },
+    { ad: 'Tihâme', tur: 'ova', lat: 22.75, lon: 39.22 },
+    { ad: 'Hicaz dağları', tur: 'dag', lat: 23.35, lon: 39.62 },
+    { ad: 'Serât', tur: 'dag', lat: 20.75, lon: 40.62 },
+    { ad: 'Harretü Rahât', tur: 'ova', lat: 22.85, lon: 40.25 },
+    { ad: 'Necid yönü →', tur: 'yon', lat: 23.6, lon: 41.45 },
+  ],
   // haritada yolculuk süresi hesabı: kervan günde yaklaşık 40 km
   kervanKmGun: 40,
   // haritadaki yerler. bolge: dokununca o 3D dünyaya gider (yer: o dünyadaki gezi noktası)

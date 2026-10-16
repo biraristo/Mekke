@@ -180,3 +180,15 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 167. Tâif'ten Mekke'ye giderken **Karnü'l-Menâzil**, Medine'den giderken **Zülhuleyfe** mîkat durağı.
 168. **Günlük kıyafetli beden:** Mekke dışındaki bölgelerde erkek oyuncu entari ve sarıkla gezer; ihrama girince ihramlı bedene geçer.
 169. Pusulada kıble yönü bütün bölgelerde (Mekke dışında) görünür.
+170. **Açılışta Hicaz haritası:** Site ilk açıldığında önce Hicaz haritası gelir ("Nereden başlamak istersin?"). Harita, 3B arazi yüklenmeden de çalışır (`js/hicaz_harita.js`).
+171. **Haritanın yenilenmesi:**
+   - Kaydırma, fare tekerleği, iki parmakla yakınlaştırma, +/− düğmeleri ve "bütün Hicaz" düğmesi.
+   - Adlar birbirinin üstüne binmez: önemli yerler önce yazılır; uzaktan bakınca küçük yerlerin yalnız noktası görünür.
+   - 3B bölgeler "3B" rozetiyle işaretlidir.
+   - Yanda bölge listesi var (telefonda yatay şerit). Her bölgenin uzaklığı ve kervanla kaç gün sürdüğü yazar.
+   - Seçilen yere giden yol turuncu çizgiyle gösterilir.
+   - Tür süzgeçleri (mîkat, yol durağı, savaş, olay), ölçek çubuğu ve kuzey işareti.
+   - Genel bölge adları: Kızıldeniz, Tihâme, Hicaz dağları, Harretü Rahât, Serât.
+   - Kabartma resmi daha net (2091×2700) ve yükseklik renkli; deniz kıyıdan açığa koyulaşır.
+172. Ci'râne başlangıç noktası tepeden, Seref vadisinin düz tabanına alındı (yaklaşık 1,3 km batı).
+173. Küçük bölgelerin açılış kamerası alçaltıldı; yerler artık kuşbakışında seçilebiliyor.
