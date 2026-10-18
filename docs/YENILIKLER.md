@@ -235,3 +235,4 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 186. **Harita genişledi:** İskenderiye ve Halep'ten Tâif'in güneyine; Mısır, Sînâ, Filistin, Ürdün ve Şam da aynı netlikte (karolar 8 düzey, ≈ 68 MB).
 187. 30 yeni yer: Kudüs (Mescid-i Aksâ), el-Halîl, Beytüllahm, Gazze, Mûte, Yermük, Ecnâdeyn, Fıhl, Busrâ, Dımaşk, Humus, Halep, Antakya, Sıffîn, Tedmür, Tûr-i Sînâ, Arîş, Ferame, Kulzüm, Fustât, İskenderiye, Menf, Hafn, Lût kavminin yurdu, er-Rakîm…; Kur'an bağlantıları ve tartışmalı yerler kartlarda yazılı.
 188. Nil (iki kolu), Fırat, Ürdün ve Asi nehirleri; Lût ve Taberiye gölleri; Akdeniz, Sînâ, Filistin, Şam gibi bölge adları; Şam kervan yolu Dımaşk'a, Mısır yolu İskenderiye'ye uzandı.
+189. Hicaz haritasındaki her yerin kartında "Google Haritalar'da gör" bağlantısı: aynı koordinatı uydu görünümünde açar. Yeri yaklaşık olanlarda bağlantı "yaklaşık yer" diye yazar.

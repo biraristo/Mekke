@@ -165,6 +165,9 @@ function card(y,uc){cur=y;const yil=y.yil?' · '+y.yil:'';$('hzK').textContent=(
   const R=y.bolge&&BG[y.bolge];let t=y.bilgi||(y.id===y.bolge&&R?R.bilgi:'')||'';
   if(!t&&y.bolge){const p=y.bolge===here?ctx.P.find(q=>q.id===(y.yer||y.id)):null;t=p&&p.text?p.text[0]:(R?R.ad+' bölgesinde; 3B dünyada gezilebilir.':'')}
   $('hzB').textContent=t;$('hzS').textContent=y.kaynak?'Kaynak: '+y.kaynak:'';
+  // gerçek konum: Google Haritalar'da aynı koordinat (uydu görünümü); yeri yaklaşık olanlarda uyarı
+  const gm=$('hzGmap');if(gm){gm.href='https://www.google.com/maps/@?api=1&map_action=map&center='+y.lat.toFixed(5)+','+y.lon.toFixed(5)+'&zoom='+(y.tur==='sehir'?12:14)+'&basemap=satellite';
+    gm.textContent=y.etiket==='yaklasik'?"Google Haritalar'da gör (yaklaşık yer)":"Google Haritalar'da gör";gm.title=y.ad+': '+y.lat.toFixed(4)+'° K, '+y.lon.toFixed(4)+'° D'}
   const g=$('hzGo'),u=$('hzU');
   if(y.bolge){g.hidden=false;const ad=BG[y.bolge].ad;
     g.textContent=y.bolge===here?(intro?(y.yer?'Buradan başla':ad+"'den başla"):(y.yer?'Oraya git':'Buradasın · kapat')):(intro?'Git: '+ad:'Yolculuğa çık: '+ad);
