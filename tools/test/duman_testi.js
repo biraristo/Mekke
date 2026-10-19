@@ -52,7 +52,8 @@ process.on('uncaughtException', e => fail('yakalanmamış hata', e));
 // --- sayfanın yerel betiklerini sırayla çalıştır --------------------------
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 if (process.env.OYUN) globalThis.__MEKKE_MOD__ = 'oyun';
-const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(s => !/^https?:/.test(s) && !s.startsWith('vendor/'));
+const ucB = JSON.parse(html.match(/<script id="ucBDosyalar" type="application\/json">([^<]+)<\/script>/)[1]);   // 3B dosyaları sayfada sonradan eklenir
+const local = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).concat(ucB).filter(s => !/^https?:/.test(s) && !s.startsWith('vendor/'));
 let app = null;
 for (const src of local) {
   let code = fs.readFileSync(path.join(ROOT, src), 'utf8');

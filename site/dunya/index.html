@@ -208,17 +208,13 @@
 <script src="data/hicaz.js"></script>
 <!-- Hicaz haritası arazi yüklenmeden açılır -->
 <script src="js/hicaz_harita.js"></script>
-<!-- bölge verisi: ?bolge=medine → Medine dünyası; yalnız seçilen bölgenin arazisi yüklenir -->
-<script>(function(){var B=window.MEKKE_BOLGELER,b=(new URLSearchParams(location.search).get('bolge')||'mekke').toLowerCase();if(!B.bolgeler[b])b='mekke';window.__MEKKE_BOLGE__=b;
-  B.bolgeler[b].veri.forEach(function(s){document.write('<script src="'+s+'"><\/script>')})})();</script>
-<!-- kütüphaneler -->
-<script src="vendor/three.r170.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<!-- uygulama -->
-<script src="icerik/atlas.js"></script>
-<script src="icerik/oyun.js"></script>
-<script src="js/insan.js"></script>
-<script src="js/app.js"></script>
+<!-- 3B dünya: yalnız bir bölge seçilince yüklenir. Siteye ilk girişte (adres çubuğunda bolge/yer/gel/oda yoksa) yalnız Hicaz haritası açılır;
+     arazi, three.js ve uygulama hiç indirilmez. Bölge seçilince sayfa ?bolge=…&gel=1 ile yeniden açılır. -->
+<script id="ucBDosyalar" type="application/json">["vendor/three.r170.min.js","https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js","icerik/atlas.js","icerik/oyun.js","js/insan.js","js/app.js"]</script>
+<script>(function(){var q=new URLSearchParams(location.search),B=window.MEKKE_BOLGELER,b=(q.get('bolge')||'mekke').toLowerCase();if(!B.bolgeler[b])b='mekke';window.__MEKKE_BOLGE__=b;
+  if(!q.has('bolge')&&!q.has('yer')&&!q.has('gel')&&!q.has('oda')){window.__YALNIZ_HARITA__=true;document.getElementById('intro').hidden=true;return}
+  var L=B.bolgeler[b].veri.concat(JSON.parse(document.getElementById('ucBDosyalar').textContent));
+  L.forEach(function(s){document.write('<script src="'+s+'"><\/script>')})})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));</script>
 </body>
 </html>

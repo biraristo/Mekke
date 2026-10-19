@@ -236,3 +236,4 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 187. 30 yeni yer: Kudüs (Mescid-i Aksâ), el-Halîl, Beytüllahm, Gazze, Mûte, Yermük, Ecnâdeyn, Fıhl, Busrâ, Dımaşk, Humus, Halep, Antakya, Sıffîn, Tedmür, Tûr-i Sînâ, Arîş, Ferame, Kulzüm, Fustât, İskenderiye, Menf, Hafn, Lût kavminin yurdu, er-Rakîm…; Kur'an bağlantıları ve tartışmalı yerler kartlarda yazılı.
 188. Nil (iki kolu), Fırat, Ürdün ve Asi nehirleri; Lût ve Taberiye gölleri; Akdeniz, Sînâ, Filistin, Şam gibi bölge adları; Şam kervan yolu Dımaşk'a, Mısır yolu İskenderiye'ye uzandı.
 189. Hicaz haritasındaki her yerin kartında "Google Haritalar'da gör" bağlantısı: aynı koordinatı uydu görünümünde açar. Yeri yaklaşık olanlarda bağlantı "yaklaşık yer" diye yazar.
+190. **Hızlı açılış:** İlk girişte yalnız Hicaz haritası indirilir (~0,7 MB); 3B arazi, three.js ve uygulama bölge seçilince yüklenir. Çevrimdışı önbellek de artık ilk ziyarette 3B dosyalarını indirmiyor.

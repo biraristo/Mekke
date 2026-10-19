@@ -207,7 +207,8 @@ function travel(to,yer){const R=rota(here,to),L=R.L,stops=R.stops,sd=R.sd;
     if(!mikatDone&&sv>=sd[iM]){mikatDone=true;paused=true;$('yoMikat').hidden=false}
     if(t>=dur&&!paused){git();return}requestAnimationFrame(step)};requestAnimationFrame(step)}
 function sec(){const y=cur;if(!y||!y.bolge){$('hzCard').hidden=true;return}
-  if(y.bolge===here){const yer=y.yer||null;if(intro){bekleyenYer=yer;close();return}
+  if(intro){go(y.bolge,y.yer||null);return}   // açılışta 3B henüz yüklenmedi: seçilen bölge ayrı sayfada açılır
+  if(y.bolge===here){const yer=y.yer||null;
     close();const p=yer&&ctx.P.find(q=>q.id===yer);if(p&&ctx.goTo)ctx.goTo(p);else if(ctx.toast)ctx.toast(BG[here].ad+': yukarıdan bakıyorsun.',2500);return}
   if(intro){go(y.bolge,y.yer||null);return}
   travel(y.bolge,y.yer||null)}
