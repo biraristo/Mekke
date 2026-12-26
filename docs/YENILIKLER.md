@@ -243,3 +243,4 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
    - Buvât Medine'nin güneybatısından kuzeybatısına, kaynağın verdiği 80 km uzaklığa taşındı (TDV "Buvât Gazvesi").
    - Kudeyd vadinin denize açılan ağzındaydı, yolun geçtiği iç kesime alındı. Hamrâü'l-Esed Medine'ye 13 km uzaklığa çekildi (TDV: 8 mil).
    - Mekke–Medine, Tâif ve Hicret yolları bu yerlere göre yeniden çizildi.
+   - Rûme kuyusu iki haritada iki ayrı noktadaydı. İkisi de Kıbleteyn'in kuzeyindeki tek noktaya alındı (24.4933 K, 39.5851 D; yaklaşık).

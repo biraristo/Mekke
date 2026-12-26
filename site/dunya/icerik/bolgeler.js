@@ -149,7 +149,7 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Medine'nin mezarlığı (Bakîu'l-Garkad); sahâbeden pek çok kişi burada defnedildi.", kaynak: 'TDV İslâm Ansiklopedisi, "Bakî Mezarlığı"' },
     { id: 'akik', onem: 4, ad: 'Akîk vadisi', tur: 'vadi', lat: 24.47, lon: 39.565, etiket: 'olculmus', bolge: 'medine', yer: 'akik',
       bilgi: "Medine'nin batısından geçen vadi; hadiste 'mübarek vadi' diye anılır.", kaynak: 'Buhârî, Hac 16; TDV İslâm Ansiklopedisi, "Akîk"' },
-    { id: 'rume', onem: 4, ad: 'Rûme kuyusu', tur: 'kuyu', lat: 24.503, lon: 39.578, etiket: 'yaklasik',
+    { id: 'rume', onem: 4, ad: 'Rûme kuyusu', tur: 'kuyu', lat: 24.4933, lon: 39.5851, etiket: 'yaklasik',
       bilgi: "Medine'nin kuzeybatısında tatlı sulu kuyu. Hz. Osman satın alıp Müslümanların kullanımına bağışladı.", kaynak: 'Tirmizî, Menâkıb 18; TDV İslâm Ansiklopedisi, "Bi\'ru Rûme"' },
     { id: 'ayr', onem: 4, ad: 'Ayr dağı', tur: 'dag', lat: 24.385, lon: 39.565, etiket: 'kaynakta',
       bilgi: "Medine'nin güneyindeki dağ; hadiste Medine Harem'inin bir ucu olarak geçer (Ayr ile Sevr arası).", kaynak: 'Buhârî, Fedâilü\'l-Medîne 1' },
