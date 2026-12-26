@@ -237,3 +237,10 @@ Yeni mahalle, vadi, geçit ve konak yerleri: 115 Ma'lâ · 116 Mesfele · 117 Ec
 188. Nil (iki kolu), Fırat, Ürdün ve Asi nehirleri; Lût ve Taberiye gölleri; Akdeniz, Sînâ, Filistin, Şam gibi bölge adları; Şam kervan yolu Dımaşk'a, Mısır yolu İskenderiye'ye uzandı.
 189. Hicaz haritasındaki her yerin kartında "Google Haritalar'da gör" bağlantısı: aynı koordinatı uydu görünümünde açar. Yeri yaklaşık olanlarda bağlantı "yaklaşık yer" diye yazar.
 190. **Hızlı açılış:** İlk girişte yalnız Hicaz haritası indirilir (~0,7 MB); 3B arazi, three.js ve uygulama bölge seçilince yüklenir. Çevrimdışı önbellek de artık ilk ziyarette 3B dosyalarını indirmiyor.
+191. **Harita düzeltmeleri:**
+   - Ci'râne yaklaşık 8 km batıya, Mekke'nin kuzeydoğusundaki vadiye taşındı (kaynaklar 21°34′ K, 39°57′ D verir). 3B arazisi yeni yerinde Copernicus verisinden yeniden işlendi. Huneyn'in yeri değişmedi.
+   - Radvâ dağı ovada duruyordu, yükseklik verisindeki 2.200 metrelik zirveye alındı.
+   - Buvât Medine'nin güneybatısından kuzeybatısına, kaynağın verdiği 80 km uzaklığa taşındı (TDV "Buvât Gazvesi").
+   - Kudeyd vadinin denize açılan ağzındaydı, yolun geçtiği iç kesime alındı. Hamrâü'l-Esed Medine'ye 13 km uzaklığa çekildi (TDV: 8 mil).
+   - Mekke–Medine, Tâif ve Hicret yolları bu yerlere göre yeniden çizildi.
+   - Rûme kuyusu iki haritada iki ayrı noktadaydı. İkisi de Kıbleteyn'in kuzeyindeki tek noktaya alındı (24.4933 K, 39.5851 D; yaklaşık).

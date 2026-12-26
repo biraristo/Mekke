@@ -10,7 +10,7 @@ import sys
 BOLGELER = {   # başlangıç noktası (lat, lon) ve şehir ızgarasının yarı genişliği (m)
     'bedir': (23.7792, 38.7914, 4000),       # Bedir kuyuları
     'hudeybiye': (21.4440, 39.6110, 3500),   # Hudeybiye (eş-Şümeysî)
-    'cirane': (21.5617, 40.0255, 3500),      # Ci'râne (Seref vadisinin düz tabanı)
+    'cirane': (21.5690, 39.9480, 3500),      # Ci'râne (Mekke'nin kuzeydoğusunda, vadi tabanı)
     'taif': (21.2703, 40.4158, 3500),        # Tâif
 }
 if len(sys.argv) < 2:

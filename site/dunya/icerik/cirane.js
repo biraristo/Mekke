@@ -1,6 +1,6 @@
 /*
- * Mekke 600+ — Ci'râne ve Huneyn bölgesi (elle yazılır). Başlangıç noktası: Ci'râne (21.5617 K, 40.0255 D).
- * Huneyn vadisinin tam yeri tartışmalıdır; burada Mekke–Tâif yönünde, Ci'râne'nin yaklaşık 9 km güneydoğusunda gösterilir.
+ * Mekke 600+ — Ci'râne ve Huneyn bölgesi (elle yazılır). Başlangıç noktası: Ci'râne (21.5690 K, 39.9480 D).
+ * Huneyn vadisinin tam yeri tartışmalıdır; burada Mekke–Tâif yönünde, Ci'râne'nin yaklaşık 16 km güneydoğusunda gösterilir.
  * Kaynaklar: Tevbe 9:25–26; İbn Hişam, es-Sîre; Vâkıdî, el-Megâzî; TDV İslâm Ansiklopedisi, "Ci'râne", "Huneyn Gazvesi".
  */
 (globalThis.MEKKE_BOLGE_ICERIK = globalThis.MEKKE_BOLGE_ICERIK || {}).cirane = {
@@ -14,7 +14,7 @@
       text: ["Huneyn'de ele geçen çok sayıda deve ve koyun burada toplandı ve paylaştırıldı. Kaynaklar binlerce deveden ve on binlerce koyundan söz eder.",
         "Esirler, Hevâzin heyetinin isteği üzerine burada serbest bırakıldı. Kampın yeri ve düzeni temsilîdir."],
       src: 'İbn Hişam, es-Sîre; Vâkıdî, el-Megâzî.' },
-    { g: 'Huneyn', id: 'huneyn', name: 'Huneyn vadisi', kind: 'Vadi', x: 4600, z: 9090, my: 8, view: [4500, 8960], look: [4600, 9090, 2],
+    { g: 'Huneyn', id: 'huneyn', name: 'Huneyn vadisi', kind: 'Vadi', x: 12623, z: 9897, my: 8, view: [12523, 9767], look: [12623, 9897, 2],
       text: ["Mekke ile Tâif arasındaki dar vadi. 630'da Mekke'nin fethinden birkaç hafta sonra, Hevâzin ve Sakîf kabileleriyle burada savaşıldı.",
         "Pusuya düşen ordunun önce dağıldığını, sonra toparlandığını Kur'an anlatır: 'Huneyn gününde çokluğunuz sizi böbürlendirmişti…' (Tevbe 9:25–26). Vadinin tam yeri tartışmalıdır; burada yaklaşık gösterilmiştir."],
       src: 'Tevbe 9:25–26; İbn Hişam, es-Sîre; TDV, "Huneyn Gazvesi".' },
@@ -26,7 +26,7 @@
     vg: { s: 12, x0: -2500, z0: -2500, nx: 418, nz: 418 }, rl: 2500,
     uclar: { st: 200, xr: 0, z0: 0, z1: 0, g: 0, n: 0 },
     ev: [-1, 1, 1, 0, 1, 0],
-    vx: [-6000, 9000, -6000, 12000],
+    vx: [-6000, 16000, -6000, 13000],
     develer: [[380, 330, 90, 0, 'herd'], [200, 500, 40, 0, 'herd']],
     suruler: [[500, 250], [250, 480], [600, 450], [420, 600], [150, 350]],
     toplanma: [],

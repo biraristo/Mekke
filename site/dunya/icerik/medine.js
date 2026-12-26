@@ -89,7 +89,7 @@ globalThis.MEKKE_MEDINE = {
     etiketAd: { olculmus: 'ölçülmüş', kaynakta: 'kaynakta geçen', temsili: 'temsilî', yaklasik: 'yaklaşık' },
     kabileler: [],
     kayitlar: [
-      { id: 'ruma', tur: 'kuyu', ad: 'Rûme kuyusu', sahip: 'Önce bir Yahudi; sonra Hz. Osman satın alıp halka bağışladı', yer: 'Akîk vadisinin kuzeyi', kaynak: 'Tirmizî, Menâkıb 18; SM', etiket: 'yaklasik', xz: [-2140, -3300],
+      { id: 'ruma', tur: 'kuyu', ad: 'Rûme kuyusu', sahip: 'Önce bir Yahudi; sonra Hz. Osman satın alıp halka bağışladı', yer: 'Akîk vadisinin kuzeyi', kaynak: 'Tirmizî, Menâkıb 18; SM', etiket: 'yaklasik', xz: [-2634, -2886],
         bilgi: 'Tatlı suyu parayla satılan kuyu, satın alınıp herkesin kullanımına bırakıldı.' },
       { id: 'eris', tur: 'kuyu', ad: 'Erîs kuyusu', sahip: '', yer: 'Kubâ Mescidi yakını', kaynak: 'SM; TDV "Erîs Kuyusu"', etiket: 'yaklasik', xz: [446, 2952],
         bilgi: 'Kubâ yakınındaki bahçe kuyusu; Hz. Peygamber\'in mührünün bu kuyuya düştüğü anlatılır.' },
