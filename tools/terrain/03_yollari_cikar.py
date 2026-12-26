@@ -87,7 +87,7 @@ elif BOLGE!='medine':
     # küçük bölgeler: yön yolları (Mekke, Medine, sahil ve komşu yerlere doğru; hatlar temsilî)
     W={'bedir':{'medine':[(0,0),(16500,-16500)],'mekke':[(0,0),(5000,16500)],'sahil':[(0,0),(-16500,2500)]},
        'hudeybiye':{'mekke':[(0,0),(14500,800)],'cidde':[(0,0),(-14800,-3000)]},
-       'cirane':{'mekke':[(0,0),(-12200,1500)],'huneyn':[(0,0),(4600,9090)],'taif':[(4600,9090),(19300,15000)]},
+       'cirane':{'mekke':[(0,0),low((-12000,15300))],'huneyn':[(0,0),(12623, 9897)],'taif':[(12623, 9897),(27322,15807)]},
        'taif':{'mekke':[(0,0),(-14200,-12000)],'ukaz':[(0,0),(16000,-15500)]}}[BOLGE]
     for k,w in W.items():R[k]=route(w)
 else:

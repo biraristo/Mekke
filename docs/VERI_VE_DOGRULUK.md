@@ -105,7 +105,7 @@ Hira ve Sevr zirveleri ölçümden yükseltildiği için uygulamada zirve çevre
 - **Başlangıç noktaları:**
   - Bedir kuyuları (23.7792, 38.7914)
   - Hudeybiye / eş-Şümeysî (21.444, 39.611)
-  - Ci'râne (21.5617, 40.0255; vadinin düz tabanı, yaklaşık)
+  - Ci'râne (21.5690, 39.9480; vadi tabanı, yaklaşık)
   - Tâif (21.2703, 40.4158)
 - **Yeri yaklaşık ya da temsilî olanlar:** Bedir'deki iki yamaç, Arîş ve kuyular; Rıdvân ağacı; Huneyn vadisi (yeri tartışmalı); Tâif suru, bağlar ve ordugâh. İçerik dosyalarında (`icerik/<bölge>.js`) her yerin etiketi ve kaynağı yazılıdır.
 

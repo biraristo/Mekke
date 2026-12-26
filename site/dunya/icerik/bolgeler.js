@@ -24,7 +24,7 @@ globalThis.MEKKE_BOLGELER = {
       veri: ['data/bedir/dem.js', 'data/bedir/routes.js', 'icerik/bedir.js'], bilgi: "Kuyuları olan panayır yeri; 624'te Bedir Savaşı." },
     hudeybiye: { ad: 'Hudeybiye', alt: 'Rıdvân ağacı, antlaşma', lat: 21.4440, lon: 39.6110,
       veri: ['data/hudeybiye/dem.js', 'data/hudeybiye/routes.js', 'icerik/hudeybiye.js'], bilgi: "Harem sınırındaki su başı; 628'de Rıdvân Biatı ve Hudeybiye Antlaşması." },
-    cirane: { ad: "Ci'râne", alt: 'Umre ihramı, Huneyn vadisi', lat: 21.5617, lon: 40.0255,
+    cirane: { ad: "Ci'râne", alt: 'Umre ihramı, Huneyn vadisi', lat: 21.5690, lon: 39.9480,
       veri: ['data/cirane/dem.js', 'data/cirane/routes.js', 'icerik/cirane.js'], bilgi: "Harem dışındaki su başı; 630'da Huneyn'den sonra umre buradan yapıldı." },
     taif: { ad: 'Tâif', alt: 'Sur, bağlar, Sakîf yurdu', lat: 21.2703, lon: 40.4158,
       veri: ['data/taif/dem.js', 'data/taif/routes.js', 'icerik/taif.js'], bilgi: "Serât dağlarında, bağları ve bahçeleriyle serin şehir; Sakîf'in yurdu." },
@@ -110,7 +110,7 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Harem'in Mekke'ye en yakın sınırı (Medine yolu üzerinde). Mekke'de bulunanlar umre için ihrama burada, Harem'in dışında girer. Bugün Mescid-i Âişe buradadır.", kaynak: 'TDV İslâm Ansiklopedisi, "Harem"' },
     { id: 'hudeybiye', ad: 'Hudeybiye', tur: 'olay', yil: 628, lat: 21.444, lon: 39.611, etiket: 'kaynakta', bolge: 'hudeybiye',
       bilgi: "Harem sınırında, Cidde yolunda. 628'de umre için gelen Müslümanlar burada durduruldu; Rıdvân Biatı ve Hudeybiye Antlaşması burada oldu. Bugün eş-Şümeysî.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Hudeybiye Antlaşması"' },
-    { id: 'cirane', ad: "Ci'râne", tur: 'harem', yil: 630, lat: 21.5617, lon: 40.0255, etiket: 'kaynakta', bolge: 'cirane',
+    { id: 'cirane', ad: "Ci'râne", tur: 'harem', yil: 630, lat: 21.5690, lon: 39.9480, etiket: 'kaynakta', bolge: 'cirane',
       bilgi: "Harem sınırında. 630'da Huneyn'den sonra ganimetler burada paylaştırıldı; buradan umre için ihrama girildi.", kaynak: 'TDV İslâm Ansiklopedisi, "Ci\'râne"' },
 
     // Mekke'ye yakın olay yerleri
@@ -128,7 +128,7 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Usfân ile Mekke arasında, Hedde yakınındaki su başı. 625'te Recî' olayı burada yaşandı.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Recî Vak\'ası"' },
     { id: 'usfan', ad: 'Usfân', tur: 'durak', lat: 21.92, lon: 39.36, etiket: 'kaynakta',
       bilgi: "Mekke–Medine yolunda kuyuları olan konak yeri, Mekke'ye yaklaşık 80 km. Korku namazının ilk kılındığı yerlerden biri olarak anılır.", kaynak: 'TDV İslâm Ansiklopedisi, "Usfân"' },
-    { id: 'kudeyd', ad: 'Kudeyd', tur: 'durak', yil: 622, lat: 22.35, lon: 39.12, etiket: 'yaklasik',
+    { id: 'kudeyd', ad: 'Kudeyd', tur: 'durak', yil: 622, lat: 22.35, lon: 39.33, etiket: 'yaklasik',
       bilgi: "Mekke–Medine yolunda konak yeri. Hicret yolculuğunda Ümmü Ma'bed'in çadırı bu çevrede anlatılır.", kaynak: 'İbn Hişam, es-Sîre; TDV İslâm Ansiklopedisi, "Ümmü Ma\'bed"' },
     { id: 'gadir', ad: 'Gadîr-i Hum', tur: 'durak', yil: 632, lat: 22.76, lon: 39.20, etiket: 'yaklasik',
       bilgi: "Cuhfe yakınında bir su birikintisi. Veda Haccı dönüşünde burada konaklanıp hutbe okundu.", kaynak: 'TDV İslâm Ansiklopedisi, "Gadîr-i Hum"' },
@@ -153,7 +153,7 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Medine'nin kuzeybatısında tatlı sulu kuyu. Hz. Osman satın alıp Müslümanların kullanımına bağışladı.", kaynak: 'Tirmizî, Menâkıb 18; TDV İslâm Ansiklopedisi, "Bi\'ru Rûme"' },
     { id: 'ayr', onem: 4, ad: 'Ayr dağı', tur: 'dag', lat: 24.385, lon: 39.565, etiket: 'kaynakta',
       bilgi: "Medine'nin güneyindeki dağ; hadiste Medine Harem'inin bir ucu olarak geçer (Ayr ile Sevr arası).", kaynak: 'Buhârî, Fedâilü\'l-Medîne 1' },
-    { id: 'hamraulesed', onem: 3, ad: "Hamrâü'l-Esed", tur: 'savas', yil: 625, lat: 24.36, lon: 39.47, etiket: 'yaklasik',
+    { id: 'hamraulesed', onem: 3, ad: "Hamrâü'l-Esed", tur: 'savas', yil: 625, lat: 24.36, lon: 39.56, etiket: 'yaklasik',
       bilgi: "Medine'nin yaklaşık 12 km güneyi. Uhud'un ertesi günü geri dönen Kureyş ordusu buraya kadar izlendi; Kureyş Mekke'ye çekildi (Âl-i İmrân 3:172–174).", kaynak: 'Âl-i İmrân 3:172; Vâkıdî, el-Megâzî' },
 
     // ---- Mekke içindeki ve çevresindeki yerler (3B Mekke'de gezi noktası) ----
@@ -197,11 +197,11 @@ globalThis.MEKKE_BOLGELER = {
       bilgi: "Hicret yolculuğunda uğranılan çadır; Ümmü Ma'bed'in Hz. Peygamber'i anlatışı meşhurdur. Kudeyd çevresinde.", kaynak: 'İbn Sa\'d, et-Tabakât; TDV İslâm Ansiklopedisi, "Ümmü Ma\'bed"' },
     { id: 'revha', onem: 3, ad: 'Revhâ', tur: 'durak', lat: 23.76, lon: 39.15, etiket: 'yaklasik',
       bilgi: "Mekke–Medine yolunda kuyulu konak. Bedir'e giderken ordu burada durdu; Hz. Mûsâ'nın da buradan geçtiği rivayet edilir.", kaynak: 'Müslim, Hac 216; Yâkût, Mu\'cemü\'l-büldân' },
-    { id: 'buvat', onem: 3, ad: 'Buvât', tur: 'savas', yil: 623, lat: 24.27, lon: 38.80, etiket: 'yaklasik',
+    { id: 'buvat', onem: 3, ad: 'Buvât', tur: 'savas', yil: 623, lat: 24.85, lon: 38.95, etiket: 'yaklasik',
       bilgi: "Radvâ dağı yakınında. 623'te Kureyş kervanını karşılamak için çıkılan gazve; karşılaşma olmadı.", kaynak: 'İbn Hişam, es-Sîre' },
     { id: 'useyre', onem: 3, ad: 'Uşeyre', tur: 'savas', yil: 624, lat: 24.10, lon: 38.45, etiket: 'yaklasik',
       bilgi: "Yenbu yakınında. 624'te Kureyş kervanı için çıkılan gazve; Benî Müdlic ve Benî Damre ile antlaşma yapıldı.", kaynak: 'İbn Hişam, es-Sîre' },
-    { id: 'radva', onem: 3, ad: 'Radvâ dağı', tur: 'dag', lat: 24.40, lon: 38.55, etiket: 'yaklasik',
+    { id: 'radva', onem: 3, ad: 'Radvâ dağı', tur: 'dag', lat: 24.56, lon: 38.21, etiket: 'olculmus',
       bilgi: "Yenbu'nun doğusundaki büyük dağ; Cüheyne yurdunda. Kaynaklarda suları ve vadileriyle anılır.", kaynak: 'Yâkût, Mu\'cemü\'l-büldân' },
     { id: 'yenbu', onem: 3, ad: 'Yenbû', tur: 'sehir', lat: 24.15, lon: 38.30, etiket: 'yaklasik',
       bilgi: "Cüheyne yurdunda hurmalıklı vaha (Yenbûu'n-Nahl); kıyısında bugünkü Yenbu limanı.", kaynak: 'TDV İslâm Ansiklopedisi, "Yenbû"' },
@@ -312,7 +312,7 @@ globalThis.MEKKE_BOLGELER = {
   yollar: {
     medineyolu: { ad: 'Mekke–Medine yolu', nokta: ['mekke', 'merruzzahran', 'usfan', 'kudeyd', 'cuhfe', 'ebva', [23.95, 39.25], [24.25, 39.45], 'zulhuleyfe', 'medine'] },
     bedir: { ad: 'Bedir yolu', nokta: ['medine', 'zulhuleyfe', [24.05, 39.15], 'bedir'] },
-    taif: { ad: 'Tâif yolu', nokta: ['mekke', 'cirane', 'huneyn', 'nahle', 'karn', 'taif'] },
+    taif: { ad: 'Tâif yolu', nokta: ['mekke', 'huneyn', 'nahle', 'karn', 'taif'] },
     hayber: { ad: 'Hayber yolu', nokta: ['medine', 'hayber'] },
     sam: { ad: 'Şam kervan yolu', nokta: ['medine', 'vadilkura', 'hicr', [27.40, 37.60], 'tebuk', 'ezruh', 'busra', 'dimask'] },
     eyle: { ad: 'Eyle ve Gazze yolu', nokta: ['tebuk', 'eyle', 'gazze'] },
